@@ -367,6 +367,11 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
 footer a { text-decoration: none; }
 footer a:hover { color: var(--ink); }
+
+/* Scroll reveal: content below the fold fades up quickly as it enters the screen */
+.js-reveal .rv { opacity: 0; transform: translateY(14px); transition: opacity .35s ease-out, transform .35s ease-out; }
+.js-reveal .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js-reveal .rv { opacity: 1; transform: none; transition: none; } }
 </style>
 </head>
 <body>
@@ -925,6 +930,25 @@ footer a:hover { color: var(--ink); }
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? go() : v.pause(); }); }, { threshold: 0.2 }).observe(v);
   ["touchstart", "pointerdown", "scroll"].forEach(function (t) { window.addEventListener(t, function once() { if (v.paused) go(); window.removeEventListener(t, once); }, { passive: true }); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) go(); });
+})();
+
+// Scroll reveal. Anything already on screen shows at once; the rest fades in as it scrolls into view.
+(function () {
+  if (!("IntersectionObserver" in window)) return;
+  try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+  var sel = ".section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
+  var els = Array.prototype.slice.call(document.querySelectorAll(sel));
+  var vh = window.innerHeight || 800;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target, sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.classList.contains("rv"); });
+      el.style.transitionDelay = Math.min(sibs.indexOf(el), 4) * 60 + "ms";
+      el.classList.add("in"); io.unobserve(el);
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.06 });
+  els.forEach(function (el) { el.classList.add("rv"); if (el.getBoundingClientRect().top < vh) el.classList.add("in"); else io.observe(el); });
+  document.documentElement.classList.add("js-reveal");
 })();
 </script>
 <script>
