@@ -199,6 +199,16 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 
 /* Programs */
 .programs { background: var(--surface); border-block: 1px solid var(--line); }
+.workflow { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: clamp(20px, 4vw, 48px); margin-bottom: clamp(32px, 5vw, 48px); padding: clamp(22px, 3vw, 32px); border-radius: 10px; background: var(--ink); color: var(--bg); }
+@media (max-width: 900px) { .workflow { grid-template-columns: minmax(0, 1fr); } }
+.workflow-head { display: grid; gap: 10px; align-content: start; }
+.workflow-head h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
+.workflow-head p { color: color-mix(in srgb, var(--bg) 75%, var(--ink)); font-size: .9375rem; }
+.workflow-list { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; }
+@media (max-width: 560px) { .workflow-list { grid-template-columns: minmax(0, 1fr); } }
+.workflow-list div { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--bg) 25%, var(--ink)); }
+.workflow-list dt { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+.workflow-list dd { margin: 0; font-size: .9375rem; color: color-mix(in srgb, var(--bg) 78%, var(--ink)); }
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 @media (max-width: 960px) { .plans { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
 .plan { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
@@ -404,7 +414,7 @@ footer a:hover { color: var(--ink); }
         </div>
       </div>
 
-      <article class="log" aria-label="Example of a client's day in the coaching app">
+      <article class="log" aria-label="Example of a day in a client's workflow">
         <div class="log-top"><span><strong>Week 06</strong> · Build block</span><span>Tue · Lower A</span></div>
         <div class="log-block">
           <span class="track track-body">Body</span>
@@ -529,7 +539,19 @@ footer a:hover { color: var(--ink); }
       <div class="section-head">
         <p class="eyebrow">Programs</p>
         <h2>Pick your level of support</h2>
-        <p class="lede">Every program includes the coaching app, both tracks and a free consult first. You can change plans at any time.</p>
+        <p class="lede">Every program includes your own client workflow, both tracks and a free consult first. You can change plans at any time.</p>
+      </div>
+      <div class="workflow">
+        <div class="workflow-head">
+          <h3>Your own client workflow</h3>
+          <p>Personal training comes with a private profile where everything about your progress lives. When I log a session, it lands in your profile right away.</p>
+        </div>
+        <dl class="workflow-list">
+          <div><dt>Workouts &amp; routines</dt><dd>Every exercise, set, rep and weight from our sessions, tracked over time, plus your routines for the days you train alone.</dd></div>
+          <div><dt>Nutrition</dt><dd>Your targets and check-ins in one place, adjusted as your body and schedule change.</dd></div>
+          <div><dt>Goals</dt><dd>The physique and performance goals we set together, with the progress toward each one.</dd></div>
+          <div><dt>AI form tracker</dt><dd>Film a set and the tracking rig measures your form rep by rep. Then I review it myself.</dd></div>
+        </dl>
       </div>
       <div class="plans">
         <div class="plan">
