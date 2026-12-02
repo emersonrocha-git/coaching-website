@@ -1,8 +1,8 @@
-# Ironroot Coaching website
+# MrShoulders.com
 
 The website for an online fitness and mindset coaching business: method, programs, coach bio, FAQ and an application form for a free video consult.
 
-"Ironroot Coaching" and "Jordan Hale" are placeholder names.
+"Jordan Hale" is a placeholder coach name.
 
 ## How it's built
 
@@ -10,7 +10,7 @@ The whole site is one file, `index.html`, with no build step. Open it in a brows
 
 ## Before launch
 
-- [ ] Replace the business name, coach name, bio and credentials
+- [ ] Replace the coach name, bio and credentials
 - [ ] Add a coach photo (it replaces the "Coach photo goes here" box in the "Your coach" section)
 - [ ] Set your real prices in the Programs section
 - [ ] Replace the three placeholder testimonials with real client quotes, used with permission
@@ -30,6 +30,7 @@ Applications then go to your inbox. Until you connect it, the form shows a note 
 
 1. Sign in at [vercel.com](https://vercel.com) with **Continue with GitHub**.
 2. Click **Add New → Project** and pick the `coaching-website` repository. Leave Framework Preset set to **Other** and click **Deploy**.
-3. To use your own domain, open **Settings → Domains** in the project.
+3. Connect the domain: in the project open **Settings → Domains**, add `mrshoulders.com`, and let Vercel also add `www.mrshoulders.com`.
+4. Vercel then lists the DNS records to create. Add them where you bought MrShoulders.com (usually an **A** record for `mrshoulders.com` and a **CNAME** for `www`). The site goes live once DNS updates, usually within an hour, and Vercel sets up HTTPS on its own.
 
 Every push to `main` redeploys the site automatically.
