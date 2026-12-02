@@ -1,4 +1,6 @@
-# MrShoulders.com
+# Mr. Shoulders Performance
+
+mrshoulders.com
 
 The website for an online fitness and mindset coaching business: method, programs, coach bio, FAQ and an application form for a free video consult.
 
@@ -36,7 +38,8 @@ Every push to `main` redeploys the site automatically.
 
 ## Logo
 
-The mark is a lean, long-armed figure with the shoulders picked out in grey. Files in `logo/`:
+The mark is an "M" drawn as a pair of broad shoulders on long, lean arms. The head sits above it as the period in "Mr." Files in `logo/`:
 
-- `mark-black.svg`, `mark-white.svg`: the mark for light and dark backgrounds
-- `profile-light.png`, `profile-dark.png`: 1024 × 1024 versions for Instagram, TikTok and other profile pictures
+- `mark-black.svg`, `mark-white.svg`: the mark for light and dark backgrounds (sharp at any size, for print and merch)
+- `profile-light.png`, `profile-dark.png`: 1024 × 1024 profile pictures for Instagram, TikTok and others
+- `lockup-light.png`, `lockup-dark.png`: the mark with "Mr. Shoulders Performance", for banners and posts

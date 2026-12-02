@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Ccircle cx='32' cy='7' r='5.2'/%3E%3Cpath d='M29 13.5H35L35.8 17L45 19.8C46.6 24.5 45 30.5 41.8 36.2C39.6 40.2 38.5 43.2 38.5 47V62H25.5V47C25.5 43.2 24.4 40.2 22.2 36.2C19 30.5 17.4 24.5 19 19.8L28.2 17Z'/%3E%3Ccircle fill='%238A8A8A' cx='17' cy='23' r='6.4'/%3E%3Ccircle fill='%238A8A8A' cx='47' cy='23' r='6.4'/%3E%3Cpath d='M11.6 32.2C11.2 40 11.7 50 12.8 59M52.4 32.2C52.8 40 52.3 50 51.2 59' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
-<title>MrShoulders</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Cpath d='M10 27C10 19 13.5 14.5 19 14.5C23.5 14.5 26.5 18 29 22.5L32 28L35 22.5C37.5 18 40.5 14.5 45 14.5C50.5 14.5 54 19 54 27' fill='none' stroke='currentColor' stroke-width='7.6' stroke-linecap='butt' stroke-linejoin='round'/%3E%3Cpath d='M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z'/%3E%3Ccircle cx='32' cy='8.6' r='5.4'/%3E%3C/svg%3E">
+<title>Mr. Shoulders Performance</title>
 <meta name="description" content="Online fitness and mindset coaching. Apply for a free video consultation.">
 <link rel="canonical" href="https://mrshoulders.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mrshoulders.com/">
-<meta property="og:title" content="MrShoulders: online fitness &amp; mindset coaching with Emerson Rocha">
+<meta property="og:title" content="Mr. Shoulders Performance: online fitness &amp; mindset coaching with Emerson Rocha">
 <meta property="og:description" content="Stronger body. Steadier mind. 1:1 online coaching. Apply for a free video consult.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,10 +103,10 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-stretch: 118%; font-size: 1.125rem; letter-spacing: .01em; }
-.logo > span { font-weight: 500; }
-.logo .logo-strong { font-weight: 900; }
+.logo-text { display: grid; line-height: 1; gap: 4px; }
+.logo-name { font-weight: 900; font-size: 1.125rem; }
+.logo-sub { font-weight: 500; font-stretch: 125%; font-size: .625rem; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
 .logo-mark { width: 34px; height: 34px; flex: none; }
-.logo-mark .delt { fill: color-mix(in srgb, var(--ink) 50%, var(--bg)); }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a { text-decoration: none; font-size: .9375rem; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
@@ -314,9 +314,9 @@ footer a:hover { color: var(--ink); }
 
 <header class="bar">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="MrShoulders, back to top">
-      <svg class="logo-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><circle cx="32" cy="7" r="5.2"/><path d="M29 13.5H35L35.8 17L45 19.8C46.6 24.5 45 30.5 41.8 36.2C39.6 40.2 38.5 43.2 38.5 47V62H25.5V47C25.5 43.2 24.4 40.2 22.2 36.2C19 30.5 17.4 24.5 19 19.8L28.2 17Z"/><circle class="delt" cx="17" cy="23" r="6.4"/><circle class="delt" cx="47" cy="23" r="6.4"/><path d="M11.6 32.2C11.2 40 11.7 50 12.8 59M52.4 32.2C52.8 40 52.3 50 51.2 59" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg>
-      <span>Mr<span class="logo-strong">Shoulders</span></span>
+    <a class="logo" href="#top" aria-label="Mr. Shoulders Performance, back to top">
+      <svg class="logo-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M10 27C10 19 13.5 14.5 19 14.5C23.5 14.5 26.5 18 29 22.5L32 28L35 22.5C37.5 18 40.5 14.5 45 14.5C50.5 14.5 54 19 54 27" fill="none" stroke="currentColor" stroke-width="7.6" stroke-linecap="butt" stroke-linejoin="round"/><path d="M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z"/><circle cx="32" cy="8.6" r="5.4"/></svg>
+      <span class="logo-text"><span class="logo-name">Mr. Shoulders</span><span class="logo-sub">Performance</span></span>
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#method">Method</a>
@@ -494,7 +494,7 @@ footer a:hover { color: var(--ink); }
         <p class="eyebrow">Your coach</p>
         <h2>Hi, I'm Emerson Rocha</h2>
         <p>Both photos are me. I started out skinny, and I built my frame, shoulders first, through steady training, eating to grow and showing up week after week.</p>
-        <p>What changed my body was a good plan. What kept me on it was the mental side: habits, routines and how I talked to myself on bad weeks. MrShoulders coaches both, so the results you build actually stick.</p>
+        <p>What changed my body was a good plan. What kept me on it was the mental side: habits, routines and how I talked to myself on bad weeks. Mr. Shoulders Performance coaches both, so the results you build actually stick.</p>
         <div class="creds">
           <span>ISSA Certified Personal Trainer</span>
           <span>Fitness &amp; mindset coaching</span>
@@ -661,7 +661,7 @@ footer a:hover { color: var(--ink); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> MrShoulders.com. Online fitness &amp; mindset coaching.</span>
+    <span>© <span id="year">2026</span> Mr. Shoulders Performance · mrshoulders.com. Online fitness &amp; mindset coaching.</span>
     <nav aria-label="Footer">
       <a href="#programs">Programs</a>
       <a href="#faq">FAQ</a>
