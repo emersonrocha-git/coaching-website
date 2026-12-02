@@ -290,8 +290,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .video-note { font-size: var(--step--1); color: var(--muted); padding: 0 12px; margin-top: -6px; }
 .ig-wrap { overflow: hidden; border-radius: 6px; }
 .ig-wrap .instagram-media { margin: 0 !important; min-width: 0 !important; width: 100% !important; }
-.ig-wrap blockquote.instagram-media { aspect-ratio: 4 / 5; display: grid; place-items: center; background: var(--ink); border-radius: 6px; }
-.ig-wrap blockquote.instagram-media a { display: grid; justify-items: center; gap: 12px; color: var(--bg); text-decoration: none; font-weight: 600; text-align: center; padding: 24px; }
+.ig-wrap blockquote.instagram-media { aspect-ratio: 4 / 5; display: grid; place-items: center; border-radius: 6px; background: linear-gradient(180deg, rgb(0 0 0 / .15), rgb(0 0 0 / .55)), url("img/andrea-thumb.jpg") center / cover, #111; }
+.ig-wrap blockquote.instagram-media a { display: grid; justify-items: center; gap: 12px; color: #fff; text-decoration: none; font-weight: 600; text-align: center; padding: 24px; text-shadow: 0 1px 8px rgb(0 0 0 / .6); width: 100%; height: 100%; align-content: center; }
 .ig-wrap blockquote.instagram-media svg { width: 56px; height: 56px; }
 .quote { margin: 0; padding: 24px; border-top: 2px solid var(--ink); background: var(--surface); display: flex; flex-direction: column; gap: 16px; border-radius: 0 0 8px 8px; }
 .quote figcaption { margin-top: auto; }
@@ -379,7 +379,7 @@ footer a:hover { color: var(--ink); }
 
 /* About: photo band with a soft greyscale gradient that fades into the page */
 .about { position: relative; overflow: hidden; background: #050505; color: #F2F2F2; padding-block: clamp(96px, 14vw, 180px); isolation: isolate; }
-.about-photo { position: absolute; top: 0; bottom: 0; left: 34%; width: 66%; height: 100%; max-width: 66%; object-fit: cover; object-position: 45% 66%; filter: grayscale(1) contrast(1.05); z-index: -2; }
+.about-photo { position: absolute; top: 0; bottom: 0; left: 34%; width: 66%; height: 100%; max-width: 66%; object-fit: cover; object-position: 50% 6%; filter: grayscale(1) contrast(1.05); z-index: -2; }
 .about::before { content: ""; position: absolute; inset: 0; z-index: -1;
   background:
     linear-gradient(90deg, #050505 0%, #050505 34%, rgb(5 5 5 / .55) 44%, rgb(5 5 5 / 0) 58%),
@@ -390,7 +390,7 @@ footer a:hover { color: var(--ink); }
 .about-copy p { color: rgb(242 242 242 / .86); font-size: var(--step-1); line-height: 1.55; }
 .about-copy .about-line { color: #fff; font-family: var(--f-display); font-weight: 700; font-stretch: 110%; font-size: var(--step-1); padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .25); }
 @media (max-width: 1100px) {
-  .about-photo { left: 0; width: 100%; max-width: 100%; object-position: 50% 68%; }
+  .about-photo { left: 0; width: 100%; max-width: 100%; object-position: 50% 18%; }
   .about::before { background: linear-gradient(180deg, var(--bg) 0%, rgb(5 5 5 / .55) 14%, rgb(5 5 5 / .78) 55%, rgb(5 5 5 / .92) 85%, var(--bg) 100%); }
 }
 </style>
@@ -454,7 +454,7 @@ footer a:hover { color: var(--ink); }
   </section>
 
   <section class="about" id="about">
-    <img class="about-photo" src="img/about.jpg" alt="Emerson and a client passing a medicine ball in the gym, seen in the mirror" width="1135" height="1651" loading="lazy">
+    <img class="about-photo" src="img/about.jpg" alt="Emerson flexing both arms in the gym" width="1260" height="1654" loading="lazy">
     <div class="wrap about-inner">
       <div class="about-copy">
         <p class="eyebrow">About</p>
@@ -704,7 +704,7 @@ footer a:hover { color: var(--ink); }
             <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/Dfp8NioqUDr/" data-instgrm-version="14">
               <a href="https://www.instagram.com/reel/Dfp8NioqUDr/" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>
-                <span>Watch the session on Instagram</span>
+                <span>Play the session</span>
               </a>
             </blockquote>
           </div>
@@ -1007,7 +1007,21 @@ footer a:hover { color: var(--ink); }
 </script>
 <script>
 
+
+// Andrea's reel: show our own thumbnail, and load Instagram's player only when someone taps play.
+(function () {
+  var a = document.querySelector(".ig-wrap .instagram-media a"); if (!a) return;
+  a.addEventListener("click", function (e) {
+    if (a.dataset.fallback) return;
+    e.preventDefault(); a.querySelector("span").textContent = "Loading…";
+    var s = document.createElement("script"); s.async = true; s.src = "https://www.instagram.com/embed.js";
+    var timer = setTimeout(fail, 6000);
+    s.onload = function () { clearTimeout(timer); if (window.instgrm) window.instgrm.Embeds.process(); else fail(); };
+    s.onerror = function () { clearTimeout(timer); fail(); };
+    function fail() { a.dataset.fallback = "1"; a.querySelector("span").textContent = "Watch on Instagram"; }
+    document.body.appendChild(s);
+  });
+})();
 </script>
-<script async src="https://www.instagram.com/embed.js"></script>
 </body>
 </html>
