@@ -227,7 +227,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 /* Proof */
 .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 @media (max-width: 900px) { .quotes { grid-template-columns: minmax(0, 1fr); } }
-.quote { margin: 0; padding: 24px; border-top: 2px solid var(--ink); background: var(--surface); display: grid; gap: 16px; align-content: space-between; border-radius: 0 0 8px 8px; }
+.quote { margin: 0; padding: 24px; border-top: 2px solid var(--ink); background: var(--surface); display: flex; flex-direction: column; gap: 16px; border-radius: 0 0 8px 8px; }
+.quote figcaption { margin-top: auto; }
 .quote blockquote { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
 .quote figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: var(--step--1); color: var(--muted); }
 .quote figcaption b { color: var(--ink); font-weight: 600; }
@@ -238,6 +239,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .msg.client + .msg.coach, .msg.coach + .msg.client { margin-top: 6px; }
 .chat-who { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .quote figcaption .role { display: block; font-size: var(--step--1); color: var(--muted); font-weight: 400; }
+.quote-photo img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 30%; border-radius: 6px; filter: grayscale(1); background: var(--sunk); }
 .sample { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--danger); }
 
 /* FAQ */
@@ -524,6 +526,9 @@ footer a:hover { color: var(--ink); }
           <figcaption><span><b>Hugo D. Almonte</b><span class="role">Influencer &amp; recording artist</span></span><span class="sample">Real text message</span></figcaption>
         </figure>
         <figure class="quote">
+          <div class="quote-photo">
+            <img src="img/with-brian.jpg" alt="Emerson and Brian Buckmire smiling together at the gym. Emerson gives a thumbs up and Brian points to him." width="900" height="1200" loading="lazy">
+          </div>
           <blockquote>Brian's review is on its way.</blockquote>
           <figcaption><span><b>Brian Buckmire</b><span class="role">Attorney &amp; ABC News journalist</span></span><span class="sample">Quote coming</span></figcaption>
         </figure>
