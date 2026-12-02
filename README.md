@@ -33,3 +33,10 @@ Applications then go to your inbox. Until you connect it, the form shows a note 
 4. Vercel then lists the DNS records to create. Add them where you bought MrShoulders.com (usually an **A** record for `mrshoulders.com` and a **CNAME** for `www`). The site goes live once DNS updates, usually within an hour, and Vercel sets up HTTPS on its own.
 
 Every push to `main` redeploys the site automatically.
+
+## Logo
+
+The mark is a lean, long-armed figure with the shoulders picked out in grey. Files in `logo/`:
+
+- `mark-black.svg`, `mark-white.svg`: the mark for light and dark backgrounds
+- `profile-light.png`, `profile-dark.png`: 1024 × 1024 versions for Instagram, TikTok and other profile pictures

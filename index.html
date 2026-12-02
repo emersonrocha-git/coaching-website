@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%275%27 width=%2724%27 height=%275%27 rx=%271.5%27 fill=%27%230E0E0E%27/%3E%3Crect x=%2713.5%27 y=%2710%27 width=%275%27 height=%2711%27 fill=%27%23595959%27/%3E%3Cpath d=%27M16 21v6M16 23l-6 4M16 23l6 4%27 stroke=%27%230E0E0E%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Ccircle cx='32' cy='7' r='5.2'/%3E%3Cpath d='M29 13.5H35L35.8 17L45 19.8C46.6 24.5 45 30.5 41.8 36.2C39.6 40.2 38.5 43.2 38.5 47V62H25.5V47C25.5 43.2 24.4 40.2 22.2 36.2C19 30.5 17.4 24.5 19 19.8L28.2 17Z'/%3E%3Ccircle fill='%238A8A8A' cx='17' cy='23' r='6.4'/%3E%3Ccircle fill='%238A8A8A' cx='47' cy='23' r='6.4'/%3E%3Cpath d='M11.6 32.2C11.2 40 11.7 50 12.8 59M52.4 32.2C52.8 40 52.3 50 51.2 59' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
 <title>MrShoulders</title>
 <meta name="description" content="Online fitness and mindset coaching. Apply for a free video consultation.">
 <link rel="canonical" href="https://mrshoulders.com/">
@@ -105,7 +105,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-stretch: 118%; font-size: 1.125rem; letter-spacing: .01em; }
 .logo > span { font-weight: 500; }
 .logo .logo-strong { font-weight: 900; }
-.logo-mark { width: 28px; height: 28px; flex: none; }
+.logo-mark { width: 34px; height: 34px; flex: none; }
+.logo-mark .delt { fill: color-mix(in srgb, var(--ink) 50%, var(--bg)); }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a { text-decoration: none; font-size: .9375rem; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
@@ -314,11 +315,7 @@ footer a:hover { color: var(--ink); }
 <header class="bar">
   <div class="wrap">
     <a class="logo" href="#top" aria-label="MrShoulders, back to top">
-      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="4" y="5" width="24" height="5" rx="1.5" fill="var(--body)"/>
-        <rect x="13.5" y="10" width="5" height="11" fill="var(--muted)"/>
-        <path d="M16 21v6M16 23l-6 4M16 23l6 4" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-      </svg>
+      <svg class="logo-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><circle cx="32" cy="7" r="5.2"/><path d="M29 13.5H35L35.8 17L45 19.8C46.6 24.5 45 30.5 41.8 36.2C39.6 40.2 38.5 43.2 38.5 47V62H25.5V47C25.5 43.2 24.4 40.2 22.2 36.2C19 30.5 17.4 24.5 19 19.8L28.2 17Z"/><circle class="delt" cx="17" cy="23" r="6.4"/><circle class="delt" cx="47" cy="23" r="6.4"/><path d="M11.6 32.2C11.2 40 11.7 50 12.8 59M52.4 32.2C52.8 40 52.3 50 51.2 59" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg>
       <span>Mr<span class="logo-strong">Shoulders</span></span>
     </a>
     <nav class="nav" aria-label="Main">
