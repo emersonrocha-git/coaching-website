@@ -109,10 +109,10 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .logo-sub { font-weight: 500; font-stretch: 125%; font-size: .625rem; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
 .logo-mark { width: 34px; height: 34px; flex: none; }
 .nav { display: flex; align-items: center; gap: 28px; }
-.nav a { text-decoration: none; font-size: .9375rem; color: var(--muted); }
+.nav a { white-space: nowrap; text-decoration: none; font-size: .9375rem; color: var(--muted); }
 .nav a:hover { color: var(--ink); }
 .bar .btn { padding: 11px 16px; font-size: .9375rem; }
-@media (max-width: 820px) { .nav { display: none; } }
+@media (max-width: 1060px) { .nav { display: none; } }
 
 /* Hero */
 .hero { padding-block: 0 clamp(56px, 8vw, 104px); }
@@ -376,6 +376,23 @@ footer a:hover { color: var(--ink); }
 .js-reveal .rv { opacity: 0; transform: translateY(14px); transition: opacity .35s ease-out, transform .35s ease-out; }
 .js-reveal .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js-reveal .rv { opacity: 1; transform: none; transition: none; } }
+
+/* About: photo band with a soft greyscale gradient that fades into the page */
+.about { position: relative; overflow: hidden; background: #050505; color: #F2F2F2; padding-block: clamp(96px, 14vw, 180px); isolation: isolate; }
+.about-photo { position: absolute; top: 0; bottom: 0; left: 34%; width: 66%; height: 100%; max-width: 66%; object-fit: cover; object-position: 45% 66%; filter: grayscale(1) contrast(1.05); z-index: -2; }
+.about::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(90deg, #050505 0%, #050505 34%, rgb(5 5 5 / .55) 44%, rgb(5 5 5 / 0) 58%),
+    linear-gradient(180deg, var(--bg) 0%, transparent 16%, transparent 80%, var(--bg) 100%); }
+.about-copy { max-width: 500px; display: grid; gap: 18px; }
+.about .eyebrow { color: rgb(242 242 242 / .7); }
+.about h2 { color: #fff; font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem); font-stretch: 118%; font-weight: 900; }
+.about-copy p { color: rgb(242 242 242 / .86); font-size: var(--step-1); line-height: 1.55; }
+.about-copy .about-line { color: #fff; font-family: var(--f-display); font-weight: 700; font-stretch: 110%; font-size: var(--step-1); padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .25); }
+@media (max-width: 1100px) {
+  .about-photo { left: 0; width: 100%; max-width: 100%; object-position: 50% 68%; }
+  .about::before { background: linear-gradient(180deg, var(--bg) 0%, rgb(5 5 5 / .55) 14%, rgb(5 5 5 / .78) 55%, rgb(5 5 5 / .92) 85%, var(--bg) 100%); }
+}
 </style>
 </head>
 <body>
@@ -393,12 +410,11 @@ footer a:hover { color: var(--ink); }
       <span class="logo-text"><span class="logo-name">Mr. Shoulders</span><span class="logo-sub">Performance</span></span>
     </a>
     <nav class="nav" aria-label="Main">
+      <a href="#about">About</a>
       <a href="#method">Method</a>
       <a href="#form">Form analysis</a>
-      <a href="#how">How it works</a>
       <a href="#programs">Programs</a>
       <a href="#coach">Coach</a>
-      <a href="#philosophy">Philosophy</a>
       <a href="#faq">FAQ</a>
       <a href="/client/">Client login</a>
     </nav>
@@ -434,6 +450,19 @@ footer a:hover { color: var(--ink); }
         </div>
         <div class="coach-note"><small>Coach note</small>Strong session. Next week we add 5 lb to the squat.</div>
       </article>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <img class="about-photo" src="img/about.jpg" alt="Emerson and a client passing a medicine ball in the gym, seen in the mirror" width="1135" height="1651" loading="lazy">
+    <div class="wrap about-inner">
+      <div class="about-copy">
+        <p class="eyebrow">About</p>
+        <h2>More than a coaching service</h2>
+        <p>Mr. Shoulders Performance sits at the intersection of fitness, science, the future of AI and entrepreneurism. It started with my own transformation and grew into a way of coaching built on genuine work: real relationships, programs written for one person at a time, and technology that makes every rep count.</p>
+        <p>The goal is simple. Build your dream body while developing the habits necessary to sustain it.</p>
+        <p class="about-line">Genuine work, authenticity and meaningful transformation deserve to be rewarded.</p>
+      </div>
     </div>
   </section>
 
@@ -961,7 +990,7 @@ footer a:hover { color: var(--ink); }
 (function () {
   if (!("IntersectionObserver" in window)) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  var sel = ".founding, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
+  var sel = ".about-copy, .founding, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var vh = window.innerHeight || 800;
   var io = new IntersectionObserver(function (entries) {
