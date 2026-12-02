@@ -2,6 +2,12 @@
 
 Written by Emerson Rocha. Use this as the guide for all website copy, messaging and client experience.
 
+## Slogan
+
+> The intersection between fitness, the future of AI & entrepreneurism.
+
+Shown above the headline at the top of the website and in the footer.
+
 ## Founder's background
 
 As a former personal trainer at Equinox, I gained valuable experience in the luxury fitness industry, client development, and personalized training. While I respect Equinox and the opportunities it provided me, I ultimately realized that my personal vision of coaching did not align with its business philosophy.
