@@ -3,7 +3,7 @@
   "use strict";
   var M = window.MSP, V = window.MSPViews, h = M.h, clear = M.clear;
   var root = document.getElementById("app");
-  var sb, email, clients = [], cur = null, data = {}, tab = "log";
+  var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], view = "client";
   var TABS = [["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
@@ -15,7 +15,7 @@
     var ok = (await sb.rpc("is_coach")).data;
     if (!ok) return clear(root).append(M.topbar("Coach", signOut, email), h("main", { class: "wrap" }, h("div", { class: "card" }, h("h1", { text: "This account isn't a coach" }),
       h("p", null, "Add ", h("b", { text: email }), " to the coaches table in Supabase (see the README), then sign in again."))));
-    await loadClients();
+    await loadClients(); await loadApps();
     var last = store("msp-coach-client"); cur = clients.find(function (c) { return c.id === last; }) || clients[0] || null;
     tab = store("msp-coach-tab") || tab;
     if (cur) await loadClient();
@@ -24,6 +24,7 @@
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the dashboard" }), h("p", { text: msg })))); }
   async function signOut() { await sb.auth.signOut(); location.reload(); }
 
+  async function loadApps() { var r = await sb.from("applications").select("*").order("created_at", { ascending: false }).limit(300); apps = r.error ? [] : r.data; }
   async function loadClients() { clients = M.check(await sb.from("clients").select("*").order("full_name")); }
   async function loadClient() {
     var id = cur.id;
@@ -46,7 +47,12 @@
       h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" })),
         h("span", { class: "muted mono", text: clients.length + " client" + (clients.length === 1 ? "" : "s") })),
       clients.length ? h("label", { class: "f" }, "Client", picker) : null, addClientForm());
+    var newCount = apps.filter(function (x) { return x.status === "new"; }).length;
+    head.appendChild(h("div", { class: "actions" },
+      h("button", { class: "btn" + (view === "apps" ? "" : " ghost"), type: "button", onclick: function () { view = view === "apps" ? "client" : "apps"; render(); } },
+        view === "apps" ? "Back to clients" : "Applications" + (newCount ? " (" + newCount + " new)" : ""))));
     var main = h("main", { class: "wrap" }, head);
+    if (view === "apps") { main.appendChild(appsView()); clear(root).append(M.topbar("Coach", signOut, email), main); return; }
     if (cur) {
       main.appendChild(h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
         return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === t[0]), onclick: function () { tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
@@ -55,6 +61,36 @@
       ({ log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
     }
     clear(root).append(M.topbar("Coach", signOut, email), main);
+  }
+
+  var APP_STATUS = [["new", "New"], ["deposit_paid", "Deposit paid"], ["booked", "Consult booked"], ["joined", "Joined"], ["declined", "Didn't join"], ["refunded", "Deposit refunded"]];
+  function appsView() {
+    var card = h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Consult applications" }), h("span", { class: "muted mono", text: apps.length + " total" })),
+      h("p", { class: "muted", text: "Check deposits in your Stripe dashboard, then update the status here. Refund deposits from Stripe for anyone who doesn't join." }));
+    if (!apps.length) card.appendChild(h("div", { class: "empty", text: "No applications yet. They appear here as soon as someone applies on the homepage." }));
+    apps.forEach(function (a) {
+      var st = h("select", { "aria-label": "Status for " + a.full_name, style: "max-width:200px" }, APP_STATUS.map(function (x) { return h("option", { value: x[0], selected: a.status === x[0], text: x[1] }); }));
+      var notes = h("input", { value: a.coach_notes || "", placeholder: "Notes", "aria-label": "Notes for " + a.full_name });
+      var isClient = clients.some(function (c) { return c.email === a.email; });
+      card.appendChild(h("details", { class: "workout" },
+        h("summary", null, h("span", null, h("b", { text: a.full_name }), h("span", { class: "muted", text: " · " + (a.plan || "No plan picked") })),
+          h("span", { class: "pill" + (a.status === "new" ? " solid" : ""), text: (APP_STATUS.find(function (x) { return x[0] === a.status; }) || [0, a.status])[1] })),
+        h("div", { class: "body" },
+          h("p", { class: "mono muted", text: a.email + " · applied " + M.fmtDate(a.created_at) }),
+          a.goal ? h("p", { style: "white-space:pre-wrap", text: a.goal }) : null,
+          h("p", { class: "muted", text: [(a.focus || []).join(", "), a.experience, a.timezone, (a.call_times || []).join(", ")].filter(Boolean).join(" · ") }),
+          h("div", { class: "actions" }, st, notes,
+            h("button", { class: "btn small", type: "button", onclick: async function () { try { M.check(await sb.from("applications").update({ status: st.value, coach_notes: notes.value.trim() || null }).eq("id", a.id)); M.toast("Saved"); await loadApps(); render(); } catch (ex) { M.toast(ex.message); } } }, "Save"),
+            isClient ? h("span", { class: "pill", text: "Already a client" }) : h("button", { class: "btn ghost small", type: "button", onclick: async function () {
+              try {
+                var row = M.check(await sb.from("clients").insert({ full_name: a.full_name, email: a.email }).select().single());
+                await sb.from("applications").update({ status: "joined" }).eq("id", a.id);
+                await loadClients(); await loadApps(); cur = row; store("msp-coach-client", row.id); view = "client"; await loadClient(); render();
+                M.toast(a.full_name + " added as a client");
+              } catch (ex) { M.toast(ex.message); }
+            } }, "Add as client")))));
+    });
+    return card;
   }
 
   function addClientForm() {

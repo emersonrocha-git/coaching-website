@@ -24,9 +24,8 @@ No build step. Push to `main` and Vercel redeploys.
 ## Before launch
 
 - [ ] Check the bio wording in the "Your coach" section
-- [ ] Set your real prices in the Programs section
 - [ ] Confirm Brian Buckmire is happy with his quote and photo; add one more client quote (get each client's OK to use their name)
-- [ ] Connect the application form (below)
+- [ ] Create the Stripe deposit link and add `DEPOSIT_PAYMENT_LINK` in Vercel (below)
 - [ ] Set up Supabase and add the two Vercel variables (below)
 - [ ] Put your contact email in `privacy.html` (replace `[CONTACT EMAIL]`)
 
@@ -58,15 +57,15 @@ In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and 
 
 Who can see what is enforced by the database, not the website: you see everything, each client sees only their own records, and anyone else who signs in sees nothing.
 
-## Connect the application form
+## Consult applications and the $50 deposit
 
-The form checks the answers, but it doesn't send them anywhere until you connect it:
+Applications from the homepage form save straight into Supabase (no form service needed) and show up under **Applications** in your coach dashboard. After applying, the visitor gets a **Pay $50 deposit** button.
 
-1. Create a free form at [formspree.io](https://formspree.io) (or any service that accepts JSON posts).
-2. Copy the form's endpoint URL, for example `https://formspree.io/f/abcdwxyz`.
-3. In `index.html`, find `var FORM_ENDPOINT = "";` near the bottom and paste the URL between the quotes.
+1. In [Stripe](https://dashboard.stripe.com), create a **Payment Link** for a $50 product called "Consult deposit".
+2. Copy the link (it looks like `https://buy.stripe.com/...`) and add it in Vercel as `DEPOSIT_PAYMENT_LINK`, then redeploy. The button fills in the applicant's email for you.
+3. When a deposit comes in, set that application to **Deposit paid** and email them call times. If they join, take $50 off their first month. If they don't, refund the deposit from Stripe and mark it **Deposit refunded**.
 
-Applications then go to your inbox. Until you connect it, the form shows a note saying that nothing was sent.
+Until `DEPOSIT_PAYMENT_LINK` is set, applications still save, and the confirmation says you'll email them the deposit link.
 
 ## Put it online (Vercel, about 5 minutes)
 

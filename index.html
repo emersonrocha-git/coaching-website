@@ -210,6 +210,9 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .workflow-list div { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--bg) 25%, var(--ink)); }
 .workflow-list dt { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
 .workflow-list dd { margin: 0; font-size: .9375rem; color: color-mix(in srgb, var(--bg) 78%, var(--ink)); }
+.founding { display: grid; gap: 6px; margin-bottom: 20px; padding: 16px 20px; border: 1.5px dashed var(--ink); border-radius: 10px; }
+.founding p:last-child { max-width: 70ch; }
+.price-note { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .02em; margin-top: -8px; }
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 @media (max-width: 960px) { .plans { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
 .plan { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
@@ -354,6 +357,7 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width
 .error::before { content: "! "; }
 .form-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .form-foot small { color: var(--muted); font-size: var(--step--1); }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .success { display: grid; gap: 14px; background: var(--surface); color: var(--ink); border-radius: 12px; padding: clamp(24px, 4vw, 40px); }
 .success h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
 .success p { color: var(--muted); }
@@ -411,13 +415,13 @@ footer a:hover { color: var(--ink); }
         <h1><span class="t-body">Stronger body.</span><br><span class="t-mind">Steadier mind.</span></h1>
         <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, shaped around your goals, your schedule and the person behind the physique.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#apply"><svg aria-hidden="true"><use href="#i-video"/></svg>Book a free video consult</a>
+          <a class="btn btn-primary" href="#apply"><svg aria-hidden="true"><use href="#i-video"/></svg>Book a video consult</a>
           <a class="btn btn-ghost" href="#method">See the method</a>
         </div>
         <div class="hero-facts">
-          <span>20-minute call, no cost</span>
+          <span>20-minute video call</span>
           <span>Fully remote, any time zone</span>
-          <span>Coached 1:1 by Emerson</span>
+          <span>Coached 1:1 by Emerson · limited spots</span>
         </div>
       </div>
 
@@ -524,7 +528,7 @@ footer a:hover { color: var(--ink); }
       </div>
       <div class="steps">
         <div class="step"><span class="n">1</span><h3>Apply</h3><p>Tell us your goals, schedule and training history.</p><span class="time">~4 min</span></div>
-        <div class="step"><span class="n">2</span><h3>Video consult</h3><p>A free call to see if we're a fit. No sales pressure.</p><span class="time">20 min</span></div>
+        <div class="step"><span class="n">2</span><h3>Video consult</h3><p>A call to see if we're a fit. Your $50 deposit comes off your first month, or is refunded.</p><span class="time">20 min</span></div>
         <div class="step"><span class="n">3</span><h3>Your plan</h3><p>Training, nutrition and habit targets land in your profile.</p><span class="time">Within 24 hrs</span></div>
         <div class="step"><span class="n">4</span><h3>Weekly check-ins</h3><p>Review the week, adjust the plan and talk through what got in the way.</p><span class="time">Every week</span></div>
       </div>
@@ -536,7 +540,7 @@ footer a:hover { color: var(--ink); }
       <div class="section-head">
         <p class="eyebrow">Programs</p>
         <h2>Pick your level of support</h2>
-        <p class="lede">Every program includes your own client workflow, both tracks and a free consult first. You can change plans at any time.</p>
+        <p class="lede">Every program includes your own client workflow and both tracks, and starts with a video consult. You can change plans at any time.</p>
       </div>
       <div class="workflow">
         <div class="workflow-head">
@@ -551,46 +555,52 @@ footer a:hover { color: var(--ink); }
           <div><dt>AI form tracker</dt><dd>Film a set and the tracking rig measures your form rep by rep. Then I review it myself.</dd></div>
         </dl>
       </div>
+      <div class="founding">
+        <p class="eyebrow">Founding members · 10 spots</p>
+        <p><b>The first 10 clients get Transformation for $199/month</b>, locked in for six months. After that, Transformation is $249/month for new clients.</p>
+      </div>
       <div class="plans">
         <div class="plan">
-          <span class="tag">Self-paced</span>
-          <h3>Foundations</h3>
+          <span class="tag">Essential</span>
+          <h3>Essential</h3>
           <div class="price"><b>$149</b><span>/ month</span></div>
           <ul>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Custom training program, updated monthly</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Daily mindset check-ins and prompts</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Written feedback on your weekly check-in</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Monthly 30-min video call</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Personalized workout program</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Monthly program adjustments</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client profile</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>General nutritional guidance</span></li>
           </ul>
-          <a class="btn btn-ghost" href="#apply" data-plan="Foundations">Apply for Foundations</a>
+          <a class="btn btn-ghost" href="#apply" data-plan="Essential">Apply for Essential</a>
         </div>
         <div class="plan featured">
-          <span class="tag">Weekly coaching</span>
-          <h3>1:1 Coaching</h3>
-          <div class="price"><b>$349</b><span>/ month</span></div>
+          <span class="tag">Recommended</span>
+          <h3>Transformation</h3>
+          <div class="price"><b>$249</b><span>/ month</span></div>
+          <p class="price-note">Founding members: $199/month for six months</p>
           <ul>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Foundations</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly 30-min video coaching session</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Form review on every logged lift</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Message your coach, replies within 24 hrs</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program changes any time life shifts</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly personal check-ins</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Habit and lifestyle coaching</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Exercise form assessments with the AI form tracker</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Direct messaging support</span></li>
           </ul>
-          <a class="btn btn-primary" href="#apply" data-plan="1:1 Coaching">Apply for 1:1 Coaching</a>
+          <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply for Transformation</a>
         </div>
         <div class="plan">
-          <span class="tag">12 weeks</span>
-          <h3>The Intensive</h3>
-          <div class="price"><b>$2,400</b><span>one time</span></div>
+          <span class="tag">Private</span>
+          <h3>Private Coaching</h3>
+          <div class="price"><b>$449</b><span>/ month</span></div>
           <ul>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in 1:1 Coaching for 12 weeks</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Two video sessions a week</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Full movement and lifestyle assessment</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A written plan for the 12 weeks after</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Transformation</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly private video consultation</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Priority communication</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>More frequent program adjustments</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Enhanced accountability</span></li>
           </ul>
-          <a class="btn btn-ghost" href="#apply" data-plan="The Intensive">Apply for the Intensive</a>
+          <a class="btn btn-ghost" href="#apply" data-plan="Private Coaching">Apply for Private Coaching</a>
         </div>
       </div>
-      <p class="plans-note">Prices in USD. Monthly plans cancel any time before your next billing date.</p>
+      <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention.</p>
     </div>
   </section>
 
@@ -687,9 +697,10 @@ footer a:hover { color: var(--ink); }
         <details><summary>Do I need a gym membership?</summary><p>No. We can build your program around a full gym, a few dumbbells at home or bodyweight only. If your setup changes, the program changes with it.</p></details>
         <details><summary>I've never lifted before. Is this for me?</summary><p>Yes. Beginners often do best, because we teach each lift properly from day one. You'll send short videos and get feedback on form before we add weight.</p></details>
         <details><summary>Is the mindset part therapy?</summary><p>No. Coaching focuses on habits, routines, goals and the thinking patterns that affect them. It is not a substitute for mental health treatment, and we'll point you to a licensed professional if that would serve you better.</p></details>
-        <details><summary>What happens on the free video consult?</summary><p>We talk about your goals, what's worked and what hasn't, and what a realistic first 12 weeks looks like. If it's not a fit, we'll tell you and suggest what might be.</p></details>
+        <details><summary>What happens on the video consult?</summary><p>We talk about your goals, what's worked and what hasn't, and what a realistic first 12 weeks looks like. If it's not a fit, we'll tell you and suggest what might be.</p></details>
         <details><summary>How much time does it take each week?</summary><p>Most clients train 3 to 4 times a week for 45 to 60 minutes, plus about 2 minutes a day for check-ins and 15 minutes for the weekly review.</p></details>
-        <details><summary>Can I cancel?</summary><p>Monthly plans cancel any time before your next billing date. The Intensive is a fixed 12-week commitment, paid up front.</p></details>
+        <details><summary>Why is there a $50 deposit?</summary><p>It holds your consult time. If you join, the $50 comes off your first month. If you decide not to, it's refunded in full.</p></details>
+        <details><summary>Can I cancel?</summary><p>Yes. Plans are monthly and cancel any time before your next billing date.</p></details>
       </div>
     </div>
   </section>
@@ -698,12 +709,12 @@ footer a:hover { color: var(--ink); }
     <div class="wrap">
       <div class="apply-intro">
         <p class="eyebrow">Apply</p>
-        <h2>Book your free video consult</h2>
-        <p class="lede">Fill this in and we'll email you within one business day with times for a 20-minute video call.</p>
+        <h2>Book your video consult</h2>
+        <p class="lede">Fill this in, then pay a $50 deposit to hold your 20-minute video call. We'll email you with times.</p>
         <ul class="expect">
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A real conversation with your coach, not a sales rep</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A clear recommendation on which program fits, if any</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Nothing to pay until you decide to start</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>$50 deposit: it comes off your first month if you join, and is refunded in full if you don't</span></li>
         </ul>
       </div>
 
@@ -754,9 +765,9 @@ footer a:hover { color: var(--ink); }
               <label for="f-plan">Program you're interested in</label>
               <select id="f-plan" name="plan">
                 <option>Not sure yet</option>
-                <option>Foundations</option>
-                <option>1:1 Coaching</option>
-                <option>The Intensive</option>
+                <option>Essential</option>
+                <option>Transformation</option>
+                <option>Private Coaching</option>
               </select>
             </div>
           </div>
@@ -777,6 +788,7 @@ footer a:hover { color: var(--ink); }
             </fieldset>
           </div>
 
+          <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
           <div class="field" data-field="consent">
             <label class="consent" for="f-consent"><input type="checkbox" id="f-consent" name="consent"><span>I understand coaching isn't medical advice or therapy, and I'll check with a doctor before starting a new exercise program if I have a health condition.</span></label>
             <span class="error" id="e-consent" hidden></span>
@@ -792,8 +804,9 @@ footer a:hover { color: var(--ink); }
           <span class="track track-mind">Application complete</span>
           <h3 id="success-title">Thanks. Here's what you sent.</h3>
           <dl id="success-summary"></dl>
-          <p>Next step: watch your inbox for an email with video call times. It usually arrives within one business day.</p>
-          <p class="preview-note" id="preview-note">Preview site: this form isn't connected to an inbox yet, so nothing was sent. Connect a form service before going live.</p>
+          <p id="success-next">Next step: pay the $50 deposit to hold your consult. It comes off your first month if you join, and is refunded in full if you don't.</p>
+          <a class="btn btn-primary" id="deposit-btn" href="#" target="_blank" rel="noopener" hidden>Pay $50 deposit</a>
+          <p class="preview-note" id="preview-note">This form isn't connected yet, so nothing was sent. It starts saving applications once Supabase is set up.</p>
           <button class="btn btn-ghost" type="button" id="apply-again">Edit my answers</button>
         </div>
       </div>
@@ -816,8 +829,6 @@ footer a:hover { color: var(--ink); }
 
 <script>
 (function () {
-  // Set this to your form service URL (Formspree, Basin, your own API) when the site goes live.
-  var FORM_ENDPOINT = "";
   function $(id) { return document.getElementById(id); }
 
   var yearEl = document.getElementById("year");
@@ -899,20 +910,34 @@ footer a:hover { color: var(--ink); }
     });
 
     function show(sent) {
-      document.getElementById("success-title").textContent = sent ? "Thanks, " + name.split(" ")[0] + ". You're on the list." : "Thanks. Here's what you entered.";
+      document.getElementById("success-title").textContent = sent ? "Thanks, " + name.split(" ")[0] + ". Your application is in." : "Thanks. Here's what you entered.";
       document.getElementById("preview-note").hidden = sent;
+      document.getElementById("apply-again").hidden = sent;
       form.hidden = true;
       success.hidden = false;
       success.focus();
     }
 
-    if (FORM_ENDPOINT) {
-      fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
-        .then(function (r) { if (!r.ok) throw new Error(); show(true); })
-        .catch(function () { setError("consent", "We couldn't send your application. Check your connection and try again."); });
-    } else {
-      show(false);
-    }
+    // Save the application to Supabase (anyone may add one; only the coach can read them),
+    // then show the $50 deposit button, a Stripe Payment Link with the email prefilled.
+    var btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+    fetch("/api/config", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (cfg) {
+        if (!cfg || !cfg.url) { show(false); return; }
+        return fetch(cfg.url.replace(/\/$/, "") + "/rest/v1/applications", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey, Prefer: "return=minimal" },
+          body: JSON.stringify({ full_name: name, email: email.toLowerCase(), focus: focus, goal: goal, experience: data.Experience, plan: data.Program, timezone: data["Time zone"], call_times: times, website: $('f-website').value })
+        }).then(function (r) {
+          if (!r.ok) throw new Error();
+          var dep = document.getElementById("deposit-btn");
+          if (cfg.depositLink) { dep.href = cfg.depositLink + (cfg.depositLink.indexOf("?") < 0 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(email); dep.hidden = false; }
+          else document.getElementById("success-next").textContent = "Next step: we'll email you a link for the $50 deposit to hold your consult. It comes off your first month if you join, and is refunded in full if you don't.";
+          show(true);
+        });
+      })
+      .catch(function () { setError("consent", "We couldn't send your application. Check your connection and try again."); })
+      .then(function () { btn.disabled = false; });
   });
 
   document.getElementById("apply-again").addEventListener("click", function () {
@@ -936,7 +961,7 @@ footer a:hover { color: var(--ink); }
 (function () {
   if (!("IntersectionObserver" in window)) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  var sel = ".section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
+  var sel = ".founding, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var vh = window.innerHeight || 800;
   var io = new IntersectionObserver(function (entries) {

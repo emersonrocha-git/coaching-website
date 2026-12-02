@@ -230,6 +230,32 @@ drop trigger if exists goals_client_guard on public.goals;
 create trigger goals_client_guard before update on public.goals
   for each row execute function public.goals_client_guard();
 
+-- ---------------------------------------------------------------- consult applications
+-- Submitted from the homepage by anyone (anon key); only the coach can read or change them.
+create table if not exists public.applications (
+  id          uuid primary key default gen_random_uuid(),
+  created_at  timestamptz not null default now(),
+  full_name   text not null check (length(full_name) between 1 and 120),
+  email       text not null check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$' and length(email) <= 200),
+  focus       text[] not null default '{}',
+  goal        text check (length(goal) <= 4000),
+  experience  text check (length(experience) <= 100),
+  plan        text check (length(plan) <= 100),
+  timezone    text check (length(timezone) <= 100),
+  call_times  text[] not null default '{}',
+  website     text,          -- honeypot: real people never fill this in
+  status      text not null default 'new' check (status in ('new','deposit_paid','booked','joined','declined','refunded')),
+  coach_notes text
+);
+alter table public.applications enable row level security;
+drop policy if exists applications_public_insert on public.applications;
+create policy applications_public_insert on public.applications for insert to anon, authenticated
+  with check (status = 'new' and coach_notes is null and coalesce(website, '') = ''
+              and coalesce(array_length(focus, 1), 0) <= 10 and coalesce(array_length(call_times, 1), 0) <= 5);
+drop policy if exists applications_coach on public.applications;
+create policy applications_coach on public.applications for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+
 -- ---------------------------------------------------------------- video storage
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('form-videos', 'form-videos', false, 209715200, array['video/mp4','video/quicktime','video/webm'])
