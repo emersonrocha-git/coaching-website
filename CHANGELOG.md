@@ -1,0 +1,22 @@
+# Changelog
+
+What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
+
+## 1.0.0 — 2026-12-02 · Launch
+
+### Website
+- Greyscale brand, the shoulder-M logo with a V-taper torso, and the name Mr. Shoulders Performance.
+- Slogan: the intersection between fitness, science, the future of AI & entrepreneurism.
+- Lower Manhattan skyline header, About section and a large before and after, each fading into the page.
+- Form analysis: a 1080p, 30 fps looping curl clip with the tracking rig on every rep and slow-motion negatives.
+- Programs: Essential $149, Transformation $249 (recommended), Private Coaching $449, and a founding members offer of $199/month for six months for the first 10 clients.
+- Consult applications with a $50 deposit that comes off the first month or is refunded in full.
+- Reviews from Hugo D. Almonte, Brian Buckmire and Andrea Tomasetti.
+- Sections fade in quickly as you scroll.
+
+### Client workflow
+- One log in page with emailed codes. The coach lands on the dashboard; clients land on their portal.
+- Coach dashboard: clients, workout logger, history with progress charts, routines, nutrition targets, goals, form videos with reviews, and an applications inbox.
+- Client portal: workouts, routines, nutrition check-ins, goals and form check.
+- Record a set: the camera opens in the page, the clip saves straight to the client's profile, and AI form tracking runs in the background.
+- Privacy enforced by the database: clients see only their own records.

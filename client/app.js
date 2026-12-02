@@ -11,10 +11,10 @@
   async function start() {
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
     var s = (await sb.auth.getSession()).data.session;
-    if (!s) return M.signInScreen(root, { eyebrow: "Client portal", title: "Sign in to your workflow", intro: "Use the email you gave Emerson. We'll send you a code, no password needed.", onSignedIn: start });
+    if (!s) return location.replace("/login/");
     await sb.rpc("link_client");
     var rows = M.check(await sb.from("clients").select("*").limit(1));
-    if (!rows.length) return notSetUp(s.user.email);
+    if (!rows.length) { if ((await sb.rpc("is_coach")).data) return location.replace("/coach/"); return notSetUp(s.user.email); }
     me = rows[0];
     await load();
     render();
@@ -39,7 +39,7 @@
       h("h1", { text: "Your workflow isn't set up yet" }),
       h("p", null, "You're signed in as ", h("b", { text: email }), ". Ask Emerson to add this email to your client profile, then sign in again."))));
   }
-  async function signOut() { await sb.auth.signOut(); location.reload(); }
+  async function signOut() { await sb.auth.signOut(); location.replace("/login/"); }
 
   function render() {
     var tabs = h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {

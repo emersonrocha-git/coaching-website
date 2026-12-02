@@ -10,10 +10,13 @@ Brand guide: [BRAND.md](BRAND.md). Coach: Emerson Rocha, ISSA Certified Personal
 
 No build step. Push to `main` and Vercel redeploys.
 
+What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at mrshoulders.com/changelog.html. **With every release:** add a changelog entry and bump the version in two places in `index.html` (`<meta name="msp-version">` and the `v1.0.0` in the footer).
+
 | Piece | What it does | Where |
 | --- | --- | --- |
 | Website | The public homepage | `index.html` |
-| Client portal | Clients sign in to see their workouts, routines, nutrition, goals and form videos | `client/` → mrshoulders.com/client |
+| Log in | One page for everyone: the coach lands on the dashboard, clients on their portal | `login/` → mrshoulders.com/login |
+| Client portal | Clients see their workouts, routines, nutrition, goals and form videos | `client/` → mrshoulders.com/client |
 | Coach dashboard | You add clients and log everything that shows up in their portal | `coach/` → mrshoulders.com/coach |
 | Shared code | Sign-in, views, styles | `app/core.js`, `app/views.js`, `app/styles.css` |
 | AI form tracker | Pose tracking that runs in the browser (Google MediaPipe), rig overlay, slowed negatives | `app/tracker.js`, model in `app/vendor/mediapipe/` |
@@ -49,7 +52,7 @@ In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and 
 ### 3. Day to day
 
 - **Add a client:** sign in at mrshoulders.com/coach, open **Add a client**, enter their name and email. You can log sessions for them right away.
-- **Client sign-in:** they go to mrshoulders.com/client, enter that same email, and type the code they're emailed.
+- **Logging in:** everyone uses mrshoulders.com/login (the **Log in** button in the header). Enter the email, type the emailed code, and you land on the dashboard; clients land on their portal.
 - **Log a session:** pick the client, open **Log workout**, add exercises and sets, and save. It appears in their portal immediately. Drafts are kept on your phone if you get interrupted.
 - **Record a set:** on a client's **Form videos** tab, tap **Record a set**. The camera opens full screen; tap the button to start and again to stop. The clip is in that client's profile right away, and the AI tracking is added a few seconds later in the background (a bar at the bottom shows progress). Clients can do the same from **Form check** in their portal, or upload a video they already have.
 - **Review:** open a video, watch the rig with slowed negatives, and write your review. If the tracker couldn't follow a video, it says so and you review it by eye.

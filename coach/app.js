@@ -10,11 +10,10 @@
   async function start() {
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
     var s = (await sb.auth.getSession()).data.session;
-    if (!s) return M.signInScreen(root, { eyebrow: "Coach", title: "Coach sign-in", intro: "Sign in with your coach email to manage client workflows.", onSignedIn: start });
+    if (!s) return location.replace("/login/");
     email = s.user.email;
     var ok = (await sb.rpc("is_coach")).data;
-    if (!ok) return clear(root).append(M.topbar("Coach", signOut, email), h("main", { class: "wrap" }, h("div", { class: "card" }, h("h1", { text: "This account isn't a coach" }),
-      h("p", null, "Add ", h("b", { text: email }), " to the coaches table in Supabase (see the README), then sign in again."))));
+    if (!ok) return location.replace("/client/");
     await loadClients(); await loadApps();
     var last = store("msp-coach-client"); cur = clients.find(function (c) { return c.id === last; }) || clients[0] || null;
     tab = store("msp-coach-tab") || tab;
@@ -22,7 +21,7 @@
     render();
   }
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the dashboard" }), h("p", { text: msg })))); }
-  async function signOut() { await sb.auth.signOut(); location.reload(); }
+  async function signOut() { await sb.auth.signOut(); location.replace("/login/"); }
 
   async function loadApps() { var r = await sb.from("applications").select("*").order("created_at", { ascending: false }).limit(300); apps = r.error ? [] : r.data; }
   async function loadClients() { clients = M.check(await sb.from("clients").select("*").order("full_name")); }
