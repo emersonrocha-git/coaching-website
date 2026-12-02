@@ -479,7 +479,7 @@ footer a:hover { color: var(--ink); }
     <div class="wrap form-grid">
       <figure class="player-wrap">
         <div class="player">
-          <video src="img/curl.mp4" autoplay muted loop playsinline preload="auto" aria-label="Emerson doing barbell curls from the side. Each time the bar comes down, the clip slows to 0.3 times speed and an AI tracking rig follows his shoulder, elbow and wrist with the live elbow angle."></video>
+          <video id="form-video" src="img/curl.mp4" poster="img/curl-poster.jpg" width="842" height="1080" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Emerson doing barbell curls from the side. Each time the bar comes down, the clip slows to 0.3 times speed and an AI tracking rig follows his shoulder, elbow and wrist with the live elbow angle."></video>
         </div>
         <figcaption>AI tracking rig on the way down, slowed to 0.3×.</figcaption>
       </figure>
@@ -897,6 +897,17 @@ footer a:hover { color: var(--ink); }
     success.hidden = true; form.hidden = false; $('f-name').focus();
   });
 
+})();
+
+// Keep the form-analysis clip playing like a GIF: retry autoplay when visible, and on the first tap if the browser blocked it.
+(function () {
+  var v = document.getElementById("form-video"); if (!v) return;
+  v.muted = true; v.defaultMuted = true; v.setAttribute("muted", "");
+  function go() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  go(); v.addEventListener("canplay", go, { once: true });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? go() : v.pause(); }); }, { threshold: 0.2 }).observe(v);
+  ["touchstart", "pointerdown", "scroll"].forEach(function (t) { window.addEventListener(t, function once() { if (v.paused) go(); window.removeEventListener(t, once); }, { passive: true }); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) go(); });
 })();
 </script>
 <script>
