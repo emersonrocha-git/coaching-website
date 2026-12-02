@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%275%27 width=%2724%27 height=%275%27 rx=%271.5%27 fill=%27%232342E8%27/%3E%3Crect x=%2713.5%27 y=%2710%27 width=%275%27 height=%2711%27 fill=%27%230F1F1A%27/%3E%3Cpath d=%27M16 21v6M16 23l-6 4M16 23l6 4%27 stroke=%27%231C6A4F%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%275%27 width=%2724%27 height=%275%27 rx=%271.5%27 fill=%27%230E0E0E%27/%3E%3Crect x=%2713.5%27 y=%2710%27 width=%275%27 height=%2711%27 fill=%27%23595959%27/%3E%3Cpath d=%27M16 21v6M16 23l-6 4M16 23l6 4%27 stroke=%27%230E0E0E%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
 <title>MrShoulders</title>
 <meta name="description" content="Online fitness and mindset coaching. Apply for a free video consultation.">
 <link rel="canonical" href="https://mrshoulders.com/">
@@ -18,19 +18,20 @@
 /* Layout: sticky bar, split hero (thesis left, a real training-and-mindset log right), then
    two-track method, a 12-week block, 4-step process, offers, coach, proof, FAQ, application. */
 :root {
-  --bg: #F1F4F2;
+  /* Greyscale only: the brand. Body track = solid black, mind track = mid grey. */
+  --bg: #F2F2F2;
   --surface: #FFFFFF;
-  --sunk: #E6ECE8;
-  --ink: #0F1F1A;
-  --muted: #4B5E57;
-  --line: #D3DDD8;
-  --body: #2342E8;      /* cobalt: the training track + primary actions */
-  --body-soft: #E3E8FF;
-  --mind: #1C6A4F;      /* spruce: the mindset track */
-  --mind-soft: #DCEFE6;
+  --sunk: #E6E6E6;
+  --ink: #0E0E0E;
+  --muted: #595959;
+  --line: #D2D2D2;
+  --body: #0E0E0E;      /* the training track + primary actions */
+  --body-soft: #E4E4E4;
+  --mind: #5E5E5E;      /* the mindset track */
+  --mind-soft: #EEEEEE;
   --on-accent: #FFFFFF;
-  --danger: #B42318;
-  --shadow: 0 1px 2px rgb(15 31 26 / .06), 0 12px 32px -12px rgb(15 31 26 / .18);
+  --danger: #0E0E0E;
+  --shadow: 0 1px 2px rgb(0 0 0 / .06), 0 12px 32px -12px rgb(0 0 0 / .2);
 
   --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --f-text: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -49,16 +50,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0C1411; --surface: #131E1A; --sunk: #0F1916; --ink: #E5EDE9; --muted: #9BAEA6;
-    --line: #243530; --body: #8197FF; --body-soft: #1B2350; --mind: #5FCB9F; --mind-soft: #12322A;
-    --on-accent: #0A0F2E; --danger: #FF8A7A; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -12px rgb(0 0 0 / .6);
+    --bg: #0C0C0C; --surface: #161616; --sunk: #111111; --ink: #EDEDED; --muted: #A0A0A0;
+    --line: #2B2B2B; --body: #F2F2F2; --body-soft: #262626; --mind: #B4B4B4; --mind-soft: #1E1E1E;
+    --on-accent: #0C0C0C; --danger: #FFFFFF; --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 12px 32px -12px rgb(0 0 0 / .7);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0C1411; --surface: #131E1A; --sunk: #0F1916; --ink: #E5EDE9; --muted: #9BAEA6;
-  --line: #243530; --body: #8197FF; --body-soft: #1B2350; --mind: #5FCB9F; --mind-soft: #12322A;
-  --on-accent: #0A0F2E; --danger: #FF8A7A; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -12px rgb(0 0 0 / .6);
+  --bg: #0C0C0C; --surface: #161616; --sunk: #111111; --ink: #EDEDED; --muted: #A0A0A0;
+    --line: #2B2B2B; --body: #F2F2F2; --body-soft: #262626; --mind: #B4B4B4; --mind-soft: #1E1E1E;
+    --on-accent: #0C0C0C; --danger: #FFFFFF; --shadow: 0 1px 2px rgb(0 0 0 / .5), 0 12px 32px -12px rgb(0 0 0 / .7);
   color-scheme: dark;
 }
 
@@ -103,7 +104,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-stretch: 118%; font-size: 1.125rem; letter-spacing: .01em; }
 .logo > span { font-weight: 500; }
-.logo .logo-strong { font-weight: 900; color: var(--body); }
+.logo .logo-strong { font-weight: 900; }
 .logo-mark { width: 28px; height: 28px; flex: none; }
 .nav { display: flex; align-items: center; gap: 28px; }
 .nav a { text-decoration: none; font-size: .9375rem; color: var(--muted); }
@@ -211,9 +212,12 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 /* Coach */
 .coach .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
 @media (max-width: 860px) { .coach .wrap { grid-template-columns: minmax(0, 1fr); } }
-.portrait { aspect-ratio: 4 / 5; max-width: 100%; border-radius: 10px; background: var(--sunk); border: 1px solid var(--line); position: relative; overflow: hidden; display: grid; place-items: center; }
-.portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.portrait .ph { position: relative; font-family: var(--f-mono); font-size: .75rem; color: var(--muted); background: var(--surface); padding: 6px 10px; border-radius: 4px; border: 1px solid var(--line); }
+.ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; min-width: 0; }
+.ba figure { margin: 0; position: relative; min-width: 0; }
+.ba img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; filter: grayscale(1); background: var(--sunk); }
+.ba figcaption { position: absolute; left: 10px; top: 10px; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border-radius: 3px; background: var(--surface); color: var(--ink); }
+.ba figure:last-child figcaption { background: var(--ink); color: var(--bg); }
+.ba-note { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); }
 .coach-copy { display: grid; gap: 20px; min-width: 0; }
 .coach-copy p { color: var(--muted); max-width: 60ch; }
 .creds { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -272,7 +276,9 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width
 .consent { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: .875rem; color: var(--muted); }
 .consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--body); }
 .error { color: var(--danger); font-size: var(--step--1); min-height: 0; }
-.invalid input, .invalid select, .invalid textarea { border-color: var(--danger); }
+.invalid input, .invalid select, .invalid textarea { border: 2px dashed var(--ink); }
+.error { font-weight: 600; }
+.error::before { content: "! "; }
 .form-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .form-foot small { color: var(--muted); font-size: var(--step--1); }
 .success { display: grid; gap: 14px; background: var(--surface); color: var(--ink); border-radius: 12px; padding: clamp(24px, 4vw, 40px); }
@@ -303,8 +309,8 @@ footer a:hover { color: var(--ink); }
     <a class="logo" href="#top" aria-label="MrShoulders, back to top">
       <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
         <rect x="4" y="5" width="24" height="5" rx="1.5" fill="var(--body)"/>
-        <rect x="13.5" y="10" width="5" height="11" fill="var(--ink)"/>
-        <path d="M16 21v6M16 23l-6 4M16 23l6 4" stroke="var(--mind)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        <rect x="13.5" y="10" width="5" height="11" fill="var(--muted)"/>
+        <path d="M16 21v6M16 23l-6 4M16 23l6 4" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
       </svg>
       <span>Mr<span class="logo-strong">Shoulders</span></span>
     </a>
@@ -475,20 +481,19 @@ footer a:hover { color: var(--ink); }
 
   <section class="coach" id="coach">
     <div class="wrap">
-      <div class="portrait">
-        <canvas id="portrait-art" aria-hidden="true"></canvas>
-        <span class="ph">Coach photo goes here</span>
+      <div class="ba">
+        <figure><img src="img/before.jpg" alt="Emerson before training: slim build in a t-shirt and shorts" width="800" height="1000" loading="lazy"><figcaption>Before</figcaption></figure>
+        <figure><img src="img/after.jpg" alt="Emerson after training: broader shoulders and arms in a gym mirror photo" width="800" height="1000" loading="lazy"><figcaption>After</figcaption></figure>
+        <p class="ba-note">My own before and after. Individual results vary with training, nutrition, sleep and consistency.</p>
       </div>
       <div class="coach-copy">
         <p class="eyebrow">Your coach</p>
         <h2>Hi, I'm Emerson Rocha</h2>
-        <p>I spent ten years coaching in gyms and kept seeing the same thing. People had good programs and still quit, usually around week six, usually for reasons that had nothing to do with their squat.</p>
-        <p>So I built MrShoulders to coach the whole person. We train hard and we track the numbers, and we also talk about sleep, stress and the stories you tell yourself when a week goes sideways. That second part is what makes the first part last.</p>
+        <p>Both photos are me. I started out skinny, and I built my frame, shoulders first, through steady training, eating to grow and showing up week after week.</p>
+        <p>What changed my body was a good plan. What kept me on it was the mental side: habits, routines and how I talked to myself on bad weeks. MrShoulders coaches both, so the results you build actually stick.</p>
         <div class="creds">
-          <span>Certified Personal Trainer</span>
-          <span>Certified Life Coach</span>
-          <span>Precision Nutrition L1</span>
-          <span>10+ yrs coaching</span>
+          <span>ISSA Certified Personal Trainer</span>
+          <span>Fitness &amp; mindset coaching</span>
         </div>
       </div>
     </div>
@@ -757,39 +762,6 @@ footer a:hover { color: var(--ink); }
     success.hidden = true; form.hidden = false; $('f-name').focus();
   });
 
-  // Portrait placeholder: quiet contour lines in the two track colors.
-  var cv = document.getElementById("portrait-art");
-  function drawPortrait() {
-    if (!cv) return;
-    var r = cv.getBoundingClientRect();
-    var dpr = window.devicePixelRatio || 1;
-    cv.width = Math.max(1, Math.round(r.width * dpr));
-    cv.height = Math.max(1, Math.round(r.height * dpr));
-    var ctx = cv.getContext("2d");
-    var cs = getComputedStyle(document.documentElement);
-    var cBody = cs.getPropertyValue("--body").trim();
-    var cMind = cs.getPropertyValue("--mind").trim();
-    ctx.scale(dpr, dpr);
-    ctx.lineWidth = 1.2;
-    var w = r.width, h = r.height;
-    for (var i = 0; i < 22; i++) {
-      ctx.beginPath();
-      ctx.strokeStyle = i % 2 ? cMind : cBody;
-      ctx.globalAlpha = 0.18 + (i % 5) * 0.04;
-      var base = h * 0.15 + i * (h * 0.034);
-      for (var x = 0; x <= w; x += 6) {
-        var y = base + Math.sin(x / (40 + i * 2) + i * 0.6) * (10 + i * 0.6) + Math.cos(x / 90 - i) * 8;
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  }
-  drawPortrait();
-  window.addEventListener("resize", drawPortrait);
-  try {
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawPortrait);
-    new MutationObserver(drawPortrait).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  } catch (e) {}
 })();
 </script>
 </body>

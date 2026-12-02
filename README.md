@@ -2,7 +2,7 @@
 
 The website for an online fitness and mindset coaching business: method, programs, coach bio, FAQ and an application form for a free video consult.
 
-Coach: Emerson Rocha. The bio text, credentials, prices and testimonials are still drafts to replace.
+Coach: Emerson Rocha, ISSA Certified Personal Trainer. The site is greyscale by design. Prices and testimonials are still drafts to replace.
 
 ## How it's built
 
@@ -10,8 +10,7 @@ The whole site is one file, `index.html`, with no build step. Open it in a brows
 
 ## Before launch
 
-- [ ] Replace the draft bio and credentials with your own
-- [ ] Add a coach photo (it replaces the "Coach photo goes here" box in the "Your coach" section)
+- [ ] Check the bio wording in the "Your coach" section
 - [ ] Set your real prices in the Programs section
 - [ ] Replace the three placeholder testimonials with real client quotes, used with permission
 - [ ] Connect the application form (below)
