@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Cpath d='M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5' fill='none' stroke='currentColor' stroke-width='7.6'/%3E%3Cpath d='M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z'/%3E%3Cpath d='M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z'/%3E%3Ccircle cx='32' cy='8.6' r='5.4'/%3E%3C/svg%3E">
 <title>Mr. Shoulders Performance</title>
-<meta name="description" content="Online fitness and mindset coaching. Apply for a free video consultation.">
+<meta name="description" content="Building your dream body while developing the habits necessary to sustain it. 1:1 coaching with Emerson Rocha.">
 <link rel="canonical" href="https://mrshoulders.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://mrshoulders.com/">
 <meta property="og:title" content="Mr. Shoulders Performance: online fitness &amp; mindset coaching with Emerson Rocha">
-<meta property="og:description" content="Stronger body. Steadier mind. 1:1 online coaching. Apply for a free video consult.">
+<meta property="og:description" content="Building your dream body while developing the habits necessary to sustain it. 1:1 coaching with Emerson Rocha.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
@@ -224,6 +224,14 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .creds { display: flex; flex-wrap: wrap; gap: 8px; }
 .creds span { font-family: var(--f-mono); font-size: .75rem; padding: 5px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 
+.philosophy { background: var(--surface); border-block: 1px solid var(--line); }
+.values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; border-top: 2px solid var(--ink); }
+@media (max-width: 860px) { .values { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .values { grid-template-columns: minmax(0, 1fr); } }
+.value { padding: 22px 24px 26px 0; border-bottom: 1px solid var(--line); display: grid; gap: 8px; align-content: start; }
+.value dt { font-family: var(--f-display); font-weight: 800; font-stretch: 112%; font-size: var(--step-1); }
+.value dd { margin: 0; color: var(--muted); font-size: .9375rem; max-width: 36ch; }
+
 /* Proof */
 .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; }
 .quote-video { padding: 12px 12px 24px; }
@@ -333,6 +341,7 @@ footer a:hover { color: var(--ink); }
       <a href="#how">How it works</a>
       <a href="#programs">Programs</a>
       <a href="#coach">Coach</a>
+      <a href="#philosophy">Philosophy</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-primary" href="#apply">Apply now</a>
@@ -345,7 +354,7 @@ footer a:hover { color: var(--ink); }
       <div class="hero-copy">
         <p class="eyebrow">Online fitness &amp; mindset coaching</p>
         <h1><span class="t-body">Stronger body.</span><br><span class="t-mind">Steadier mind.</span></h1>
-        <p class="lede">A 1:1 coaching program that trains both. You get a lifting plan written for your body and schedule, plus the habits and headspace to stick with it after the motivation wears off.</p>
+        <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, shaped around your goals, your schedule and the person behind the physique.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#apply"><svg aria-hidden="true"><use href="#i-video"/></svg>Book a free video consult</a>
           <a class="btn btn-ghost" href="#method">See the method</a>
@@ -353,7 +362,7 @@ footer a:hover { color: var(--ink); }
         <div class="hero-facts">
           <span>20-minute call, no cost</span>
           <span>Fully remote, any time zone</span>
-          <span>Limited to 20 active clients</span>
+          <span>Coached 1:1 by Emerson</span>
         </div>
       </div>
 
@@ -384,7 +393,7 @@ footer a:hover { color: var(--ink); }
       <div class="section-head">
         <p class="eyebrow">The method</p>
         <h2>Two tracks, one plan</h2>
-        <p class="lede">Most programs stop at sets and reps. Ours treats sleep, stress and self-talk as part of training, because they decide whether you show up on Thursday.</p>
+        <p class="lede">Your physique and your habits are trained together. Sleep, stress and self-talk are part of the plan, because they decide whether you show up on Thursday.</p>
       </div>
       <div class="tracks">
         <div class="track-card is-body">
@@ -464,7 +473,7 @@ footer a:hover { color: var(--ink); }
           <a class="btn btn-ghost" href="#apply" data-plan="Foundations">Apply for Foundations</a>
         </div>
         <div class="plan featured">
-          <span class="tag">Most chosen</span>
+          <span class="tag">Weekly coaching</span>
           <h3>1:1 Coaching</h3>
           <div class="price"><b>$349</b><span>/ month</span></div>
           <ul>
@@ -504,7 +513,8 @@ footer a:hover { color: var(--ink); }
         <p class="eyebrow">Your coach</p>
         <h2>Hi, I'm Emerson Rocha</h2>
         <p>Both photos are me. I started out skinny, and I built my frame, shoulders first, through steady training, eating to grow and showing up week after week.</p>
-        <p>What changed my body was a good plan. What kept me on it was the mental side: habits, routines and how I talked to myself on bad weeks. Mr. Shoulders Performance coaches both, so the results you build actually stick.</p>
+        <p>What changed my body was a good plan. What kept me on it was the mental side: habits, routines and how I talked to myself on bad weeks. Physical transformation and personal development go hand in hand, and neither should come at the expense of the other.</p>
+        <p>I worked as a personal trainer at Equinox, where I gained valuable experience in luxury fitness, client development and personalized training. I respect the opportunities it gave me. Over time I realized my own vision of coaching needed its own home, so I built Mr. Shoulders Performance to pursue it independently.</p>
         <div class="creds">
           <span>ISSA Certified Personal Trainer</span>
           <span>Fitness &amp; mindset coaching</span>
@@ -513,7 +523,25 @@ footer a:hover { color: var(--ink); }
     </div>
   </section>
 
-  <section id="results" style="padding-top:0">
+  <section class="philosophy" id="philosophy">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Philosophy</p>
+        <h2>Genuine work deserves to be rewarded</h2>
+        <p class="lede">My purpose is not simply to sell training sessions. It is to build real professional relationships with my clients and help each of them work toward their dream physique while developing sustainable habits, discipline and confidence.</p>
+      </div>
+      <dl class="values">
+        <div class="value"><dt>Authenticity</dt><dd>Genuine relationships, without manufactured personalities or surface-level check-ins.</dd></div>
+        <div class="value"><dt>Quality</dt><dd>The effectiveness of the coaching and your experience come first.</dd></div>
+        <div class="value"><dt>Individuality</dt><dd>Every client has different goals, circumstances and aspirations, and the plan reflects that.</dd></div>
+        <div class="value"><dt>Sustainability</dt><dd>Habits built to last well beyond the length of any program.</dd></div>
+        <div class="value"><dt>Integrity</dt><dd>The quality of the work speaks for itself.</dd></div>
+        <div class="value"><dt>Transformation</dt><dd>Developing both the physique and the person behind it.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="results">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Client stories</p>

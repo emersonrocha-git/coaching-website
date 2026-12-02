@@ -4,7 +4,7 @@ mrshoulders.com
 
 The website for an online fitness and mindset coaching business: method, programs, coach bio, FAQ and an application form for a free video consult.
 
-Coach: Emerson Rocha, ISSA Certified Personal Trainer. The site is greyscale by design. Prices and testimonials are still drafts to replace.
+Brand guide: [BRAND.md](BRAND.md). Coach: Emerson Rocha, ISSA Certified Personal Trainer. The site is greyscale by design. Prices and testimonials are still drafts to replace.
 
 ## How it's built
 
