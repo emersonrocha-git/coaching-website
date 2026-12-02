@@ -8,7 +8,18 @@ Brand guide: [BRAND.md](BRAND.md). Coach: Emerson Rocha, ISSA Certified Personal
 
 ## How it's built
 
-The whole site is one file, `index.html`, with no build step. Open it in a browser to see it.
+No build step. Push to `main` and Vercel redeploys.
+
+| Piece | What it does | Where |
+| --- | --- | --- |
+| Website | The public homepage | `index.html` |
+| Client portal | Clients sign in to see their workouts, routines, nutrition, goals and form videos | `client/` → mrshoulders.com/client |
+| Coach dashboard | You add clients and log everything that shows up in their portal | `coach/` → mrshoulders.com/coach |
+| Shared code | Sign-in, views, styles | `app/core.js`, `app/views.js`, `app/styles.css` |
+| AI form tracker | Pose tracking that runs in the browser (Google MediaPipe), rig overlay, slowed negatives | `app/tracker.js`, model in `app/vendor/mediapipe/` |
+| Database + sign-in | Supabase. Row-level security: clients see only their own records | `supabase/schema.sql` |
+| Public settings | Gives the browser the Supabase address | `api/config.js` |
+| Privacy policy | Required because the portal stores health-related data | `privacy.html` |
 
 ## Before launch
 
@@ -16,6 +27,34 @@ The whole site is one file, `index.html`, with no build step. Open it in a brows
 - [ ] Set your real prices in the Programs section
 - [ ] Confirm Brian Buckmire is happy with his quote and photo; add one more client quote (get each client's OK to use their name)
 - [ ] Connect the application form (below)
+- [ ] Set up Supabase and add the two Vercel variables (below)
+- [ ] Put your contact email in `privacy.html` (replace `[CONTACT EMAIL]`)
+
+## Set up the client workflow (about 20 minutes)
+
+### 1. Supabase (database, sign-in, video storage)
+
+1. Create a free account at [supabase.com](https://supabase.com) and click **New project**. Use a strong database password and a US region.
+2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and click **Run**.
+3. Make yourself the coach: in the SQL editor run this line with your own email:
+   `insert into public.coaches (email) values (lower('you@example.com'));`
+4. Sign-in codes: open **Authentication → Emails → Magic Link** and put `{{ .Token }}` in the email body (for example "Your Mr. Shoulders sign-in code: {{ .Token }}"). The portal asks for the code, not a link.
+5. Open **Authentication → URL Configuration** and set **Site URL** to `https://mrshoulders.com`.
+6. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
+7. Supabase's built-in email sender is limited to a few emails an hour. Before you have more than a handful of clients, add your own email sender under **Authentication → SMTP Settings** (Resend, Postmark or similar).
+
+### 2. Vercel
+
+In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` with the two values from step 6, then redeploy.
+
+### 3. Day to day
+
+- **Add a client:** sign in at mrshoulders.com/coach, open **Add a client**, enter their name and email. You can log sessions for them right away.
+- **Client sign-in:** they go to mrshoulders.com/client, enter that same email, and type the code they're emailed.
+- **Log a session:** pick the client, open **Log workout**, add exercises and sets, and save. It appears in their portal immediately. Drafts are kept on your phone if you get interrupted.
+- **Form videos:** clients upload from **Form check**. The tracker runs on their phone, then the video uploads privately. You open it under **Form videos**, watch the rig with slowed negatives, and write your review.
+
+Who can see what is enforced by the database, not the website: you see everything, each client sees only their own records, and anyone else who signs in sees nothing.
 
 ## Connect the application form
 
