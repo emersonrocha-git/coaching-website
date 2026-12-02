@@ -4,7 +4,7 @@ Written by Emerson Rocha. Use this as the guide for all website copy, messaging 
 
 ## Slogan
 
-> The intersection between fitness, the future of AI & entrepreneurism.
+> The intersection between fitness, science, the future of AI & entrepreneurism.
 
 Shown above the headline at the top of the website and in the footer.
 
