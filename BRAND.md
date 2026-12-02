@@ -10,7 +10,7 @@ Shown above the headline at the top of the website and in the footer.
 
 ## Founder's background
 
-As a former personal trainer at Equinox, I gained valuable experience in the luxury fitness industry, client development, and personalized training. While I respect Equinox and the opportunities it provided me, I ultimately realized that my personal vision of coaching did not align with its business philosophy.
+As a former personal trainer at a luxury fitness brand, I gained valuable experience in the luxury fitness industry, client development, and personalized training. While I respect that brand and the opportunities it provided me, I ultimately realized that my personal vision of coaching did not align with its business philosophy.
 
 Mr. Shoulders represents my desire to pursue that vision independently.
 
@@ -35,7 +35,7 @@ Physical transformation and personal development go hand in hand. Neither should
 
 Mr. Shoulders should represent a premium yet approachable coaching experience centered on authenticity, physical excellence, and personal evolution.
 
-The brand should not position itself against Equinox or any other fitness establishment. Instead, it should communicate an independent philosophy and a genuine commitment to the individual.
+The brand should not position itself against any other fitness establishment. Instead, it should communicate an independent philosophy and a genuine commitment to the individual.
 
 ## Creative direction
 
@@ -51,3 +51,7 @@ Mr. Shoulders is more than a fitness coaching service. It is a reflection of the
 
 - Greyscale only: black, white and greys.
 - Logo: an "M" made of broad shoulders on long, lean arms, with a slim V taper in the middle and the head as the period in "Mr." Files are in `logo/`.
+
+## Naming
+
+The website and public copy refer to the previous employer only as "a luxury fitness brand". Don't name it.
