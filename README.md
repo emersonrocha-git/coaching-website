@@ -14,7 +14,7 @@ The whole site is one file, `index.html`, with no build step. Open it in a brows
 
 - [ ] Check the bio wording in the "Your coach" section
 - [ ] Set your real prices in the Programs section
-- [ ] Add Brian Buckmire's review and one more client quote (get each client's OK to use their name)
+- [ ] Confirm Brian Buckmire is happy with his quote and photo; add one more client quote (get each client's OK to use their name)
 - [ ] Connect the application form (below)
 
 ## Connect the application form
