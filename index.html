@@ -140,7 +140,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .track { display: inline-flex; align-self: start; justify-self: start; padding: 2px 8px; border-radius: 3px; font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
 .track-body { background: var(--body-soft); color: var(--body); }
 .track-mind { background: var(--mind-soft); color: var(--mind); }
-.lift { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.lift { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; font-variant-numeric: tabular-nums; }
 .lift .name { color: var(--ink); font-family: var(--f-text); font-size: .875rem; font-weight: 600; }
 .lift .rx { color: var(--ink); }
 .lift .meta { color: var(--muted); grid-column: 1 / -1; font-size: .75rem; margin-top: -2px; }
@@ -416,24 +416,14 @@ footer a:hover { color: var(--ink); }
         </div>
       </div>
 
-      <article class="log" aria-label="Example of a day in a client's workflow">
-        <div class="log-top"><span><strong>Week 06</strong> · Build block</span><span>Tue · Lower A</span></div>
+      <article class="log" aria-label="Example session in a client's profile">
+        <div class="log-top"><span><strong>Lower body</strong></span><span>Tue, Dec 1</span></div>
         <div class="log-block">
-          <span class="track track-body">Body</span>
-          <div class="lift"><span class="name">Back squat</span><span class="rx">4 × 6 @ RPE 7</span><span class="done">✓</span><span class="meta">185 lb · tempo 3-1-1-0 · rest 2:30</span></div>
-          <div class="lift"><span class="name">Romanian deadlift</span><span class="rx">3 × 8 @ RPE 6</span><span class="done">✓</span><span class="meta">135 lb · tempo 3-0-1-0</span></div>
-          <div class="lift"><span class="name">Zone 2 walk</span><span class="rx">35 min</span><span class="done">✓</span><span class="meta">avg HR 128 bpm</span></div>
+          <div class="lift"><span class="name">Back squat</span><span class="rx">4 × 6 · 185 lb</span></div>
+          <div class="lift"><span class="name">Romanian deadlift</span><span class="rx">3 × 8 · 135 lb</span></div>
+          <div class="lift"><span class="name">Walking lunge</span><span class="rx">3 × 10 · 40 lb</span></div>
         </div>
-        <div class="log-block">
-          <span class="track track-mind">Mind</span>
-          <div class="scales">
-            <div class="scale"><div class="scale-row"><span>Energy</span><b>7/10</b></div><div class="meter"><i style="width:70%"></i></div></div>
-            <div class="scale"><div class="scale-row"><span>Stress</span><b>4/10</b></div><div class="meter"><i style="width:40%"></i></div></div>
-          </div>
-          <p class="prompt">“Where did I keep a promise to myself today?”</p>
-          <div class="streak"><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="miss"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>13 of 14 days journaled</span></div>
-        </div>
-        <div class="coach-note"><small>Coach note</small>Bar speed looked crisp on set 4. Keep the 3-second lower; next week we add 5 lb.</div>
+        <div class="coach-note"><small>Coach note</small>Strong session. Next week we add 5 lb to the squat.</div>
       </article>
     </div>
   </section>
