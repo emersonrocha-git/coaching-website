@@ -226,10 +226,17 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 /* Proof */
 .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 @media (max-width: 900px) { .quotes { grid-template-columns: minmax(0, 1fr); } }
-.quote { margin: 0; padding: 24px; border-top: 2px solid var(--mind); background: var(--surface); display: grid; gap: 16px; align-content: space-between; border-radius: 0 0 8px 8px; }
+.quote { margin: 0; padding: 24px; border-top: 2px solid var(--ink); background: var(--surface); display: grid; gap: 16px; align-content: space-between; border-radius: 0 0 8px 8px; }
 .quote blockquote { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
 .quote figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: var(--step--1); color: var(--muted); }
 .quote figcaption b { color: var(--ink); font-weight: 600; }
+.chat { display: grid; gap: 6px; margin: 0; font-size: .9375rem; line-height: 1.35; }
+.msg { max-width: 82%; padding: 8px 12px; border-radius: 16px; overflow-wrap: anywhere; }
+.msg.client { justify-self: start; background: var(--sunk); color: var(--ink); border-bottom-left-radius: 4px; }
+.msg.coach { justify-self: end; background: var(--ink); color: var(--bg); border-bottom-right-radius: 4px; }
+.msg.client + .msg.coach, .msg.coach + .msg.client { margin-top: 6px; }
+.chat-who { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.quote figcaption .role { display: block; font-size: var(--step--1); color: var(--muted); font-weight: 400; }
 .sample { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--danger); }
 
 /* FAQ */
@@ -507,12 +514,21 @@ footer a:hover { color: var(--ink); }
       </div>
       <div class="quotes">
         <figure class="quote">
-          <blockquote>Replace with a real client's words about their training results, e.g. strength gained or consistency.</blockquote>
-          <figcaption><b>Client name</b><span class="sample">Placeholder</span></figcaption>
+          <div class="chat-who" aria-hidden="true"><span>Hugo</span><span>Emerson</span></div>
+          <div class="chat" role="group" aria-label="Text messages between Hugo and Emerson after a training session">
+            <p class="msg coach">Now you need a masseuse</p>
+            <p class="msg client">My sh*t is so sore</p>
+            <p class="msg coach">That's good tho</p>
+            <p class="msg coach">Means I worked you right</p>
+            <p class="msg client">Yes</p>
+            <p class="msg client">You did</p>
+            <p class="msg client">Did your little one two</p>
+          </div>
+          <figcaption><span><b>Hugo D. Almonte</b><span class="role">Influencer &amp; recording artist</span></span><span class="sample">Real text message</span></figcaption>
         </figure>
         <figure class="quote">
-          <blockquote>Replace with a real client's words about the mindset side, e.g. stress, confidence or habits.</blockquote>
-          <figcaption><b>Client name</b><span class="sample">Placeholder</span></figcaption>
+          <blockquote>Brian's review goes here.</blockquote>
+          <figcaption><span><b>Brian Buck</b><span class="role">MrShoulders client</span></span><span class="sample">Quote coming</span></figcaption>
         </figure>
         <figure class="quote">
           <blockquote>Replace with a real client's words about working with you 1:1 over video.</blockquote>
