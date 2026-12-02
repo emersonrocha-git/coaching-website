@@ -56,13 +56,22 @@ function seek(video, t) {
   return new Promise((res) => { const done = () => { video.removeEventListener("seeked", done); res(); }; video.addEventListener("seeked", done); video.currentTime = t; });
 }
 
-export async function analyze(file, exercise, onProgress) {
+// Recordings made in the browser (WebM) often report an unknown length until the end is
+// read once; seeking far past the end makes the browser work it out.
+async function fixDuration(video, hint) {
+  if (isFinite(video.duration) && video.duration > 0) return video.duration;
+  await new Promise((res) => { const done = () => { video.removeEventListener("durationchange", chk); res(); };
+    const chk = () => { if (isFinite(video.duration)) done(); }; video.addEventListener("durationchange", chk); video.currentTime = 1e101; setTimeout(done, 4000); });
+  return isFinite(video.duration) && video.duration > 0 ? video.duration : (hint || 0);
+}
+
+export async function analyze(file, exercise, onProgress, opts = {}) {
   const cfg = EXERCISES[exercise] || EXERCISES["Biceps curl"];
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
   video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
   await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error("This video format can't be read in this browser. Try an MP4.")); });
-  const duration = Math.min(video.duration || 0, MAX_SECONDS);
+  const duration = Math.min(await fixDuration(video, opts.duration), MAX_SECONDS);
   if (!duration) throw new Error("The video has no length.");
   const aspect = video.videoWidth / video.videoHeight;
   onProgress && onProgress(0, "Loading the tracker");
@@ -77,7 +86,7 @@ export async function analyze(file, exercise, onProgress) {
   const cx = canvas.getContext("2d", { willReadFrequently: true });
   for (let i = 0; i <= total; i++) {
     const t = i / SAMPLE_FPS;
-    await seek(video, Math.min(t, video.duration - 0.01));
+    await seek(video, Math.min(t, duration - 0.01));
     if (video.requestVideoFrameCallback) await new Promise((res) => { let done = false; video.requestVideoFrameCallback(() => { done = true; res(); }); setTimeout(() => { if (!done) res(); }, 120); });
     cx.drawImage(video, 0, 0, canvas.width, canvas.height);
     const r = lm.detectForVideo(canvas, Math.round(t * 1000) + 1);

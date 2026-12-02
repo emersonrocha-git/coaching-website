@@ -42,40 +42,98 @@
       h("p", { class: "muted", text: "Heaviest set per session." }), holder);
   }
 
-  // Upload + analyze. onSaved(row) after insert.
-  function videoUploader(sb, clientId, onSaved) {
+  // Record or upload a set. The video is saved to the client's profile first (so it's there
+  // instantly), then the AI tracker runs and attaches its measurements a few seconds later.
+  // onSaved() is called after each step so the list refreshes.
+  function videoUploader(sb, clientId, onSaved, opts) {
+    opts = opts || {};
     var mod = null;
     var exSel = h("select", { id: "fv-exercise" });
-    var date = h("input", { id: "fv-date", type: "date", value: M.today() });
-    var file = h("input", { id: "fv-file", type: "file", accept: "video/mp4,video/quicktime,video/webm,video/*" });
-    var bar = h("i"), prog = h("div", { class: "progress", hidden: true }, bar), status = h("p", { class: "muted", "aria-live": "polite" });
-    var err = h("p", { class: "error", hidden: true, role: "alert" });
-    var btn = h("button", { class: "btn", type: "submit" }, "Track my form");
-    import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISES).forEach(function (n) { exSel.appendChild(h("option", { value: n, text: n })); }); });
-    var form = h("form", { class: "card", onsubmit: async function (e) {
-      e.preventDefault(); err.hidden = true;
-      var f = file.files[0];
-      if (!f) { err.textContent = "Choose a video first."; err.hidden = false; return; }
-      if (f.size > 200 * 1024 * 1024) { err.textContent = "That video is over 200 MB. Trim it to the set itself."; err.hidden = false; return; }
-      if (!mod) { err.textContent = "The tracker is still loading. Try again in a moment."; err.hidden = false; return; }
-      btn.disabled = true; prog.hidden = false;
+    try { var lastEx = localStorage.getItem("msp-last-exercise"); } catch (e) {}
+    import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISES).forEach(function (n) { exSel.appendChild(h("option", { value: n, text: n, selected: n === lastEx })); }); });
+    exSel.addEventListener("change", function () { try { localStorage.setItem("msp-last-exercise", exSel.value); } catch (e) {} });
+    var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    var pick = h("input", { id: "fv-file", type: "file", accept: "video/mp4,video/quicktime,video/webm,video/*", "aria-label": "Upload a video" });
+    pick.addEventListener("change", function () { var f = pick.files[0]; pick.value = ""; if (f) process(f); });
+    var nativeRec = h("input", { type: "file", accept: "video/*", capture: "environment", "aria-label": "Record a set" });
+    nativeRec.addEventListener("change", function () { var f = nativeRec.files[0]; nativeRec.value = ""; if (f) process(f); });
+    var recBtn = canRecord
+      ? h("button", { class: "btn", type: "button", onclick: function () { openCamera(); } }, "● Record a set")
+      : h("label", { class: "btn file-btn" }, "● Record a set", nativeRec);
+
+    async function process(file, durationHint) {
+      var who = opts.clientName ? opts.clientName + "'s" : "your";
+      if (file.size > 200 * 1024 * 1024) return M.toast("That video is over 200 MB. Trim it to the set itself.");
+      var exercise = exSel.value || "Biceps curl", row;
       try {
-        var tracking = await mod.analyze(f, exSel.value, function (p, msg) { bar.style.width = Math.round(p * 85) + "%"; status.textContent = msg; });
-        status.textContent = "Uploading the video"; bar.style.width = "90%";
-        var ext = (f.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+        M.status("Saving to " + who + " profile…", 0.1);
+        var ext = /mp4/.test(file.type) ? "mp4" : /webm/.test(file.type) ? "webm" : /quicktime/.test(file.type) ? "mov" : ((file.name || "").split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
         var path = clientId + "/" + crypto.randomUUID() + "." + ext;
-        M.check(await sb.storage.from("form-videos").upload(path, f, { contentType: f.type || "video/mp4", upsert: false }));
-        var row = M.check(await sb.from("form_videos").insert({ client_id: clientId, storage_path: path, exercise: exSel.value, recorded_on: date.value || M.today(), tracking: tracking, status: "tracked" }).select().single());
-        bar.style.width = "100%"; status.textContent = "Done. " + tracking.metrics.reps + " reps tracked.";
-        file.value = ""; onSaved(row);
-      } catch (ex) { err.textContent = ex.message || "Tracking failed."; err.hidden = false; status.textContent = ""; }
-      btn.disabled = false; setTimeout(function () { prog.hidden = true; bar.style.width = "0"; }, 1500);
-    } },
-      h("div", { class: "card-head" }, h("h2", { text: "Track a set" }), h("span", { class: "pill", text: "AI + coach review" })),
-      h("p", { class: "muted", text: "Film one set from the side with your whole body in frame. The tracker runs on this device, then the video uploads privately for Emerson to review." }),
-      h("div", { class: "row" }, h("label", { class: "f" }, "Exercise", exSel), h("label", { class: "f" }, "Date", date)),
-      h("label", { class: "f" }, "Video (up to 60 seconds are tracked)", file), prog, status, err, h("div", { class: "actions" }, btn));
-    return form;
+        M.check(await sb.storage.from("form-videos").upload(path, file, { contentType: file.type || "video/mp4", upsert: false }));
+        row = M.check(await sb.from("form_videos").insert({ client_id: clientId, storage_path: path, exercise: exercise, recorded_on: M.today(), status: "uploaded" }).select().single());
+        M.status("Saved to " + who + " profile. Tracking form…", 0.3);
+        onSaved && onSaved(row);
+      } catch (ex) { M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
+      try {
+        if (!mod) mod = await import("/app/tracker.js");
+        var tracking = await mod.analyze(file, exercise, function (p) { M.status("Saved. Tracking form…", 0.3 + p * 0.65); }, { duration: durationHint });
+        M.check(await sb.from("form_videos").update({ tracking: tracking, status: "tracked" }).eq("id", row.id));
+        M.status(null); M.toast("Form tracked: " + tracking.metrics.reps + " rep" + (tracking.metrics.reps === 1 ? "" : "s"));
+      } catch (ex) {
+        M.status(null); M.toast("Video saved. The tracker couldn't read it, so it will be reviewed by eye.");
+        try { await sb.from("form_videos").update({ tracking: { v: 1, failed: true, reason: String(ex.message || ex).slice(0, 200) }, status: "tracked" }).eq("id", row.id); } catch (e) {}
+      }
+      onSaved && onSaved(row);
+    }
+
+    // Full-screen in-page camera: 720p, about 2.5 Mbps, so a 30 s set is roughly 10 MB.
+    async function openCamera() {
+      var facing = "environment", stream = null, rec = null, chunks = [], t0 = 0, timer = null;
+      var preview = h("video", { autoplay: true, muted: true, playsinline: true });
+      var time = h("span", { class: "rec-time", text: "0:00" });
+      var big = h("button", { class: "rec-btn", type: "button", "aria-label": "Start recording" }, h("i"));
+      var flip = h("button", { class: "cam-btn", type: "button" }, "Flip");
+      var close = h("button", { class: "cam-btn", type: "button" }, "Cancel");
+      var panel = h("div", { class: "camera", role: "dialog", "aria-label": "Record a set" },
+        h("div", { class: "camera-top" }, h("span", { text: exSel.value || "Set" }), time),
+        preview, h("div", { class: "camera-bar" }, h("div", { class: "side" }, close), big, h("div", { class: "side" }, flip)));
+      document.body.appendChild(panel);
+      async function startStream() {
+        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } }); }
+        catch (e) { shut(); return M.toast("Camera access was blocked. Allow the camera for this site, or use Upload a video."); }
+        preview.srcObject = stream;
+      }
+      function shut() { clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); panel.remove(); }
+      function mime() {
+        var c = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+        for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];
+        return "";
+      }
+      big.addEventListener("click", function () {
+        if (rec && rec.state === "recording") { rec.stop(); return; }
+        chunks = []; var type = mime();
+        try { rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 }); }
+        catch (e) { rec = new MediaRecorder(stream); }
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          var secs = (Date.now() - t0) / 1000, t = (rec.mimeType || type || "video/webm").split(";")[0];
+          var file = new File(chunks, "set." + (/mp4/.test(t) ? "mp4" : "webm"), { type: t });
+          shut(); process(file, secs);
+        };
+        rec.start(1000); t0 = Date.now(); big.classList.add("on"); big.setAttribute("aria-label", "Stop and save"); time.classList.add("on"); flip.disabled = true; close.textContent = "Discard";
+        timer = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (s >= 60) rec.stop(); }, 250);
+      });
+      flip.addEventListener("click", function () { facing = facing === "environment" ? "user" : "environment"; startStream(); });
+      close.addEventListener("click", function () { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } shut(); });
+      startStream();
+    }
+
+    return h("section", { class: "card" },
+      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "AI + coach review" })),
+      h("p", { class: "muted", text: "Film from the side with the whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; the AI tracking follows a few seconds later." }),
+      h("label", { class: "f" }, "Exercise", exSel),
+      h("div", { class: "capture-actions" }, recBtn, h("label", { class: "btn ghost file-btn" }, "Upload a video", pick)));
   }
 
   // Video list + viewer. opts.coach enables the review box.
@@ -87,7 +145,7 @@
     videos.forEach(function (v) {
       list.appendChild(h("div", { class: "video-item" },
         h("div", null, h("b", { text: v.exercise }), h("div", { class: "muted mono", text: M.fmtDate(v.recorded_on) })),
-        h("div", { class: "actions" }, h("span", { class: "pill" + (v.status === "reviewed" ? " solid" : ""), text: v.status === "reviewed" ? "Reviewed" : "Awaiting review" }),
+        h("div", { class: "actions" }, h("span", { class: "pill" + (v.status === "reviewed" ? " solid" : ""), text: v.status === "reviewed" ? "Reviewed" : v.status === "uploaded" && !v.tracking ? "Saved · tracking" : "Awaiting review" }),
           h("button", { class: "btn ghost small", type: "button", onclick: function () { open(v); } }, "View"))));
     });
     async function open(v) {
@@ -97,16 +155,16 @@
       try {
         var signed = M.check(await sb.storage.from("form-videos").createSignedUrl(v.storage_path, 3600));
         var mod = await import("/app/tracker.js");
-        var player = mod.mountPlayer(left, signed.signedUrl, v.tracking);
+        var player = mod.mountPlayer(left, signed.signedUrl, v.tracking && !v.tracking.failed ? v.tracking : null);
         var slow = h("input", { type: "checkbox", id: "slow-" + v.id, checked: true, style: "width:auto" });
         slow.addEventListener("change", function () { player.setSlow(slow.checked); });
         left.appendChild(h("label", { class: "actions", for: "slow-" + v.id }, slow, "Slow down the lowering phase"));
       } catch (ex) { left.appendChild(h("p", { class: "error", text: ex.message })); }
-      var m = v.tracking && v.tracking.metrics;
+      var tr = v.tracking && !v.tracking.failed ? v.tracking : null, m = tr && tr.metrics;
       right.appendChild(h("div", { class: "card-head" }, h("h2", { text: v.exercise }), h("span", { class: "mono muted", text: M.fmtDate(v.recorded_on) })));
       right.appendChild(h("p", { class: "eyebrow", text: "AI tracking" }));
-      right.appendChild(v.tracking ? h("ul", { class: "findings" }, v.tracking.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: "No tracking data." }));
-      if (m) right.appendChild(h("p", { class: "muted mono", text: "Tracked " + v.tracking.duration + " s on the " + v.tracking.side + " side · confidence " + m.visibility + "%" }));
+      right.appendChild(tr ? h("ul", { class: "findings" }, tr.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "The tracker couldn't follow this video (it works best filmed from the side with the whole body in frame). Emerson reviews it by eye." : "Tracking is still running. Refresh in a moment." }));
+      if (m) right.appendChild(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s on the " + tr.side + " side · confidence " + m.visibility + "%" }));
       right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "AI estimates can be off when the bar or plates hide a joint. Emerson checks every video." }));
       right.appendChild(h("p", { class: "eyebrow", text: "Coach review" }));
       if (opts.coach) {

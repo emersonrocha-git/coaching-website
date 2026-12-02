@@ -185,6 +185,28 @@ drop policy if exists form_videos_client_insert on public.form_videos;
 create policy form_videos_client_insert on public.form_videos for insert to authenticated
   with check (client_id = public.my_client_id() and status in ('uploaded','tracked') and coach_notes is null);
 
+-- Recordings save first and get their tracking a few seconds later, so a client may update
+-- their own unreviewed video, but only its tracking, exercise and status (trigger below).
+drop policy if exists form_videos_client_track on public.form_videos;
+create policy form_videos_client_track on public.form_videos for update to authenticated
+  using (client_id = public.my_client_id() and status <> 'reviewed')
+  with check (client_id = public.my_client_id() and status in ('uploaded','tracked'));
+
+create or replace function public.form_videos_client_guard() returns trigger
+language plpgsql as $$
+begin
+  if not public.is_coach() then
+    if new.client_id is distinct from old.client_id or new.storage_path is distinct from old.storage_path
+       or new.coach_notes is distinct from old.coach_notes or new.recorded_on is distinct from old.recorded_on then
+      raise exception 'Clients can only add tracking to their own videos';
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists form_videos_client_guard on public.form_videos;
+create trigger form_videos_client_guard before update on public.form_videos
+  for each row execute function public.form_videos_client_guard();
+
 -- Clients can update only their goal's current value (enforced by the trigger below).
 drop policy if exists goals_client_progress on public.goals;
 create policy goals_client_progress on public.goals for update to authenticated

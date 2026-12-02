@@ -200,8 +200,9 @@
   }
 
   function formTab(p) {
-    p.appendChild(V.videoSection(sb, data.videos, { coach: true, title: cur.full_name.split(" ")[0] + "'s form videos", emptyText: "No videos yet. Clients upload from their portal, or film a set here.", onChange: refresh }));
-    p.appendChild(V.videoUploader(sb, cur.id, refresh));
+    var first = cur.full_name.split(" ")[0];
+    p.appendChild(V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Record " + first + "'s set" }));
+    p.appendChild(V.videoSection(sb, data.videos, { coach: true, title: first + "'s form videos", emptyText: "No videos yet. Record a set above, or " + first + " can upload from their portal.", onChange: refresh }));
   }
 
   start();

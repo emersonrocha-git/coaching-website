@@ -33,6 +33,15 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
   }
 
+  // Persistent status chip for background work (uploads, tracking) that outlives page re-renders.
+  function status(msg, frac) {
+    var el = document.querySelector(".status-chip");
+    if (!msg) { if (el) el.hidden = true; return; }
+    if (!el) el = document.body.appendChild(h("div", { class: "status-chip", role: "status" }, h("span"), h("div", { class: "progress" }, h("i"))));
+    el.hidden = false; el.firstChild.textContent = msg;
+    el.lastChild.hidden = frac == null; if (frac != null) el.lastChild.firstChild.style.width = Math.round(frac * 100) + "%";
+  }
+
   function fmtDate(d) {
     if (!d) return "";
     var dt = new Date(d.length === 10 ? d + "T12:00:00" : d);
@@ -166,6 +175,6 @@
     return pts;
   }
 
-  window.MSP = { h: h, clear: clear, toast: toast, fmtDate: fmtDate, today: today, num: num, fmtNum: fmtNum,
+  window.MSP = { h: h, clear: clear, toast: toast, status: status, fmtDate: fmtDate, today: today, num: num, fmtNum: fmtNum,
     connect: connect, check: check, topbar: topbar, signInScreen: signInScreen, lineChart: lineChart, progressPoints: progressPoints, LOGO: LOGO };
 })();

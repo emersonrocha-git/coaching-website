@@ -52,7 +52,9 @@ In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and 
 - **Add a client:** sign in at mrshoulders.com/coach, open **Add a client**, enter their name and email. You can log sessions for them right away.
 - **Client sign-in:** they go to mrshoulders.com/client, enter that same email, and type the code they're emailed.
 - **Log a session:** pick the client, open **Log workout**, add exercises and sets, and save. It appears in their portal immediately. Drafts are kept on your phone if you get interrupted.
-- **Form videos:** clients upload from **Form check**. The tracker runs on their phone, then the video uploads privately. You open it under **Form videos**, watch the rig with slowed negatives, and write your review.
+- **Record a set:** on a client's **Form videos** tab, tap **Record a set**. The camera opens full screen; tap the button to start and again to stop. The clip is in that client's profile right away, and the AI tracking is added a few seconds later in the background (a bar at the bottom shows progress). Clients can do the same from **Form check** in their portal, or upload a video they already have.
+- **Review:** open a video, watch the rig with slowed negatives, and write your review. If the tracker couldn't follow a video, it says so and you review it by eye.
+- Recordings are 720p, about 10 MB for a 30-second set, which keeps uploads fast and within Supabase's file size limit. The camera needs the live site (HTTPS); it won't open from a local file.
 
 Who can see what is enforced by the database, not the website: you see everything, each client sees only their own records, and anyone else who signs in sees nothing.
 
