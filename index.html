@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%274%27 y=%275%27 width=%2724%27 height=%275%27 rx=%271.5%27 fill=%27%232342E8%27/%3E%3Crect x=%2713.5%27 y=%2710%27 width=%275%27 height=%2711%27 fill=%27%230F1F1A%27/%3E%3Cpath d=%27M16 21v6M16 23l-6 4M16 23l6 4%27 stroke=%27%231C6A4F%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 fill=%27none%27/%3E%3C/svg%3E">
+<title>Ironroot Coaching</title>
+<meta name="description" content="Online fitness and mindset coaching. Apply for a free video consultation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+/* Layout: sticky bar, split hero (thesis left, a real training-and-mindset log right), then
+   two-track method, a 12-week block, 4-step process, offers, coach, proof, FAQ, application. */
+:root {
+  --bg: #F1F4F2;
+  --surface: #FFFFFF;
+  --sunk: #E6ECE8;
+  --ink: #0F1F1A;
+  --muted: #4B5E57;
+  --line: #D3DDD8;
+  --body: #2342E8;      /* cobalt: the training track + primary actions */
+  --body-soft: #E3E8FF;
+  --mind: #1C6A4F;      /* spruce: the mindset track */
+  --mind-soft: #DCEFE6;
+  --on-accent: #FFFFFF;
+  --danger: #B42318;
+  --shadow: 0 1px 2px rgb(15 31 26 / .06), 0 12px 32px -12px rgb(15 31 26 / .18);
+
+  --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-text: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --step--1: .8125rem;
+  --step-0: 1rem;
+  --step-1: 1.1875rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  --step-4: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+
+  --radius: 6px;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1411; --surface: #131E1A; --sunk: #0F1916; --ink: #E5EDE9; --muted: #9BAEA6;
+    --line: #243530; --body: #8197FF; --body-soft: #1B2350; --mind: #5FCB9F; --mind-soft: #12322A;
+    --on-accent: #0A0F2E; --danger: #FF8A7A; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -12px rgb(0 0 0 / .6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1411; --surface: #131E1A; --sunk: #0F1916; --ink: #E5EDE9; --muted: #9BAEA6;
+  --line: #243530; --body: #8197FF; --body-soft: #1B2350; --mind: #5FCB9F; --mind-soft: #12322A;
+  --on-accent: #0A0F2E; --danger: #FF8A7A; --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 12px 32px -12px rgb(0 0 0 / .6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-text); font-size: var(--step-0); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.02; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-size: var(--step-3); font-weight: 800; font-stretch: 112%; }
+h3 { font-size: var(--step-1); font-weight: 700; font-stretch: 100%; line-height: 1.2; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--body); outline-offset: 3px; border-radius: 3px; }
+
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.eyebrow { font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: var(--step-1); color: var(--muted); max-width: 58ch; }
+section { padding-block: clamp(64px, 9vw, 112px); }
+.section-head { display: grid; gap: 14px; margin-bottom: clamp(32px, 5vw, 56px); max-width: 720px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font: 600 var(--step-0)/1 var(--f-text); text-decoration: none; cursor: pointer;
+  padding: 15px 22px; border-radius: var(--radius); border: 1.5px solid transparent;
+  transition: transform .15s ease, background-color .15s ease;
+}
+.btn-primary { background: var(--body); color: var(--on-accent); }
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-ghost { border-color: var(--line); color: var(--ink); background: transparent; }
+.btn-ghost:hover { border-color: var(--ink); }
+.btn svg { width: 18px; height: 18px; }
+
+/* Header */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-stretch: 118%; font-size: 1.125rem; letter-spacing: .01em; }
+.logo-mark { width: 28px; height: 28px; flex: none; }
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav a { text-decoration: none; font-size: .9375rem; color: var(--muted); }
+.nav a:hover { color: var(--ink); }
+.bar .btn { padding: 11px 16px; font-size: .9375rem; }
+@media (max-width: 820px) { .nav { display: none; } }
+
+/* Hero */
+.hero { padding-block: clamp(48px, 7vw, 96px) clamp(56px, 8vw, 104px); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 72px); align-items: center; }
+@media (max-width: 920px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+.hero h1 { font-size: var(--step-4); font-weight: 900; font-stretch: 118%; letter-spacing: -.025em; line-height: .95; }
+.hero h1 .t-body { color: var(--body); }
+.hero h1 .t-mind { color: var(--mind); }
+.hero-copy { display: grid; gap: 24px; min-width: 0; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: var(--step--1); color: var(--muted); }
+.hero-facts span { display: inline-flex; align-items: center; gap: 8px; }
+.hero-facts span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mind); }
+
+/* The log card */
+.log { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); font-family: var(--f-mono); font-size: .8125rem; line-height: 1.5; min-width: 0; overflow: hidden; }
+.log-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; font-size: .75rem; }
+.log-top strong { color: var(--ink); font-weight: 500; }
+.log-block { padding: 14px 18px 16px; display: grid; gap: 8px; }
+.log-block + .log-block { border-top: 1px dashed var(--line); }
+.track { display: inline-flex; align-self: start; justify-self: start; padding: 2px 8px; border-radius: 3px; font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500; }
+.track-body { background: var(--body-soft); color: var(--body); }
+.track-mind { background: var(--mind-soft); color: var(--mind); }
+.lift { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 14px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.lift .name { color: var(--ink); font-family: var(--f-text); font-size: .875rem; font-weight: 600; }
+.lift .rx { color: var(--ink); }
+.lift .meta { color: var(--muted); grid-column: 1 / -1; font-size: .75rem; margin-top: -2px; }
+.done { color: var(--mind); font-weight: 500; }
+.scales { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
+.scale { display: grid; gap: 4px; }
+.scale-row { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; }
+.scale-row b { color: var(--ink); font-weight: 500; }
+.meter { height: 6px; background: var(--sunk); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--mind); border-radius: 3px; }
+.prompt { font-family: var(--f-text); font-size: .9375rem; color: var(--ink); font-style: italic; }
+.streak { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: .75rem; }
+.dots { display: grid; grid-template-columns: repeat(14, 10px); gap: 3px; }
+.dots i { width: 10px; height: 10px; border-radius: 2px; background: var(--mind); }
+.dots i.miss { background: var(--sunk); outline: 1px solid var(--line); outline-offset: -1px; }
+.coach-note { margin: 0 18px 18px; padding: 12px 14px; border-radius: 6px; background: var(--sunk); font-family: var(--f-text); font-size: .875rem; display: grid; gap: 4px; }
+.coach-note small { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* Method */
+.method { background: var(--surface); border-block: 1px solid var(--line); }
+.tracks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 32px); }
+@media (max-width: 760px) { .tracks { grid-template-columns: minmax(0, 1fr); } }
+.track-card { padding: clamp(22px, 3vw, 32px); border-radius: 10px; display: grid; gap: 16px; align-content: start; }
+.track-card.is-body { background: var(--body-soft); }
+.track-card.is-mind { background: var(--mind-soft); }
+.track-card h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
+.is-body h3 { color: var(--body); }
+.is-mind h3 { color: var(--mind); }
+.track-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.track-card li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
+.track-card li svg { width: 18px; height: 18px; margin-top: 3px; }
+.is-body li svg { color: var(--body); }
+.is-mind li svg { color: var(--mind); }
+
+.blocks { margin-top: clamp(40px, 6vw, 64px); display: grid; gap: 16px; }
+.blocks-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.timeline { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.timeline span { height: 10px; border-radius: 2px; }
+.timeline .p1 { background: var(--line); }
+.timeline .p2 { background: color-mix(in srgb, var(--body) 55%, var(--line)); }
+.timeline .p3 { background: var(--body); }
+.phases { display: grid; grid-template-columns: 4fr 4fr 4fr; gap: 16px; }
+@media (max-width: 760px) { .phases { grid-template-columns: minmax(0, 1fr); } .timeline { display: none; } }
+.phase { display: grid; gap: 6px; padding-top: 4px; }
+.phase .wk { font-family: var(--f-mono); font-size: var(--step--1); color: var(--muted); }
+.phase p { color: var(--muted); font-size: .9375rem; }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: step; border-top: 2px solid var(--ink); }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.step { padding: 20px 20px 8px 0; display: grid; gap: 10px; align-content: start; }
+.step .n { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 2.25rem; color: var(--body); line-height: 1; }
+.step p { color: var(--muted); font-size: .9375rem; }
+.step .time { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
+
+/* Programs */
+.programs { background: var(--surface); border-block: 1px solid var(--line); }
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+@media (max-width: 960px) { .plans { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
+.plan { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.plan.featured { border: 2px solid var(--body); background: var(--surface); box-shadow: var(--shadow); position: relative; }
+.plan .tag { justify-self: start; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; background: var(--sunk); color: var(--muted); }
+.plan.featured .tag { background: var(--body); color: var(--on-accent); }
+.plan h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
+.price { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.price b { font-family: var(--f-display); font-size: 2.5rem; font-weight: 800; font-stretch: 100%; line-height: 1; }
+.price span { color: var(--muted); font-size: .9375rem; }
+.plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; align-content: start; font-size: .9375rem; }
+.plan li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
+.plan li svg { width: 16px; height: 16px; margin-top: 4px; color: var(--mind); }
+.plan .btn { width: 100%; }
+.plans-note { margin-top: 20px; font-size: var(--step--1); color: var(--muted); }
+
+/* Coach */
+.coach .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
+@media (max-width: 860px) { .coach .wrap { grid-template-columns: minmax(0, 1fr); } }
+.portrait { aspect-ratio: 4 / 5; max-width: 100%; border-radius: 10px; background: var(--sunk); border: 1px solid var(--line); position: relative; overflow: hidden; display: grid; place-items: center; }
+.portrait canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portrait .ph { position: relative; font-family: var(--f-mono); font-size: .75rem; color: var(--muted); background: var(--surface); padding: 6px 10px; border-radius: 4px; border: 1px solid var(--line); }
+.coach-copy { display: grid; gap: 20px; min-width: 0; }
+.coach-copy p { color: var(--muted); max-width: 60ch; }
+.creds { display: flex; flex-wrap: wrap; gap: 8px; }
+.creds span { font-family: var(--f-mono); font-size: .75rem; padding: 5px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+
+/* Proof */
+.quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 900px) { .quotes { grid-template-columns: minmax(0, 1fr); } }
+.quote { margin: 0; padding: 24px; border-top: 2px solid var(--mind); background: var(--surface); display: grid; gap: 16px; align-content: space-between; border-radius: 0 0 8px 8px; }
+.quote blockquote { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
+.quote figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: var(--step--1); color: var(--muted); }
+.quote figcaption b { color: var(--ink); font-weight: 600; }
+.sample { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--danger); }
+
+/* FAQ */
+.faq .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); }
+@media (max-width: 860px) { .faq .wrap { grid-template-columns: minmax(0, 1fr); } }
+.faq-list { border-top: 1px solid var(--line); }
+details { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; padding: 20px 0; font-weight: 600; font-size: 1.0625rem; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-family: var(--f-mono); font-weight: 400; color: var(--body); font-size: 1.25rem; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { padding-bottom: 20px; color: var(--muted); max-width: 62ch; }
+
+/* Apply */
+.apply { background: var(--ink); color: var(--bg); }
+.apply .wrap { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 72px); align-items: start; }
+@media (max-width: 900px) { .apply .wrap { grid-template-columns: minmax(0, 1fr); } }
+.apply h2 { color: var(--bg); font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem); font-stretch: 118%; font-weight: 900; }
+.apply .lede, .apply .eyebrow { color: color-mix(in srgb, var(--bg) 72%, var(--ink)); }
+.apply-intro { display: grid; gap: 20px; min-width: 0; }
+.expect { display: grid; gap: 12px; margin: 8px 0 0; padding: 0; list-style: none; }
+.expect li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; color: color-mix(in srgb, var(--bg) 85%, var(--ink)); }
+.expect svg { width: 18px; height: 18px; margin-top: 3px; color: var(--mind); }
+
+form { background: var(--surface); color: var(--ink); border-radius: 12px; padding: clamp(20px, 3.5vw, 36px); display: grid; gap: 20px; min-width: 0; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr); } }
+.field { display: grid; gap: 7px; min-width: 0; }
+.field > label, fieldset legend { font-weight: 600; font-size: .9375rem; }
+.hint { font-size: var(--step--1); color: var(--muted); font-weight: 400; }
+input[type="text"], input[type="email"], select, textarea {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--bg);
+  border: 1.5px solid var(--line); border-radius: var(--radius); padding: 12px 14px;
+}
+textarea { min-height: 112px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--body); box-shadow: 0 0 0 3px var(--body-soft); }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 999px; font-size: .9375rem; background: var(--bg); transition: background-color .12s, border-color .12s; }
+.chip input:checked + span { background: var(--body); border-color: var(--body); color: var(--on-accent); }
+.chip input:focus-visible + span { outline: 3px solid var(--body); outline-offset: 2px; }
+.consent { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: .875rem; color: var(--muted); }
+.consent input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--body); }
+.error { color: var(--danger); font-size: var(--step--1); min-height: 0; }
+.invalid input, .invalid select, .invalid textarea { border-color: var(--danger); }
+.form-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.form-foot small { color: var(--muted); font-size: var(--step--1); }
+.success { display: grid; gap: 14px; background: var(--surface); color: var(--ink); border-radius: 12px; padding: clamp(24px, 4vw, 40px); }
+.success h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
+.success p { color: var(--muted); }
+.success dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 4px 0; font-size: .9375rem; }
+.success dt { color: var(--muted); }
+.success dd { margin: 0; overflow-wrap: anywhere; }
+.preview-note { font-family: var(--f-mono); font-size: .75rem; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 6px; color: var(--muted); }
+
+footer { padding-block: 40px; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Ironroot Coaching, back to top">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="4" y="5" width="24" height="5" rx="1.5" fill="var(--body)"/>
+        <rect x="13.5" y="10" width="5" height="11" fill="var(--ink)"/>
+        <path d="M16 21v6M16 23l-6 4M16 23l6 4" stroke="var(--mind)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      </svg>
+      Ironroot
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#method">Method</a>
+      <a href="#how">How it works</a>
+      <a href="#programs">Programs</a>
+      <a href="#coach">Coach</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary" href="#apply">Apply now</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Online fitness &amp; mindset coaching</p>
+        <h1><span class="t-body">Stronger body.</span><br><span class="t-mind">Steadier mind.</span></h1>
+        <p class="lede">A 1:1 coaching program that trains both. You get a lifting plan written for your body and schedule, plus the habits and headspace to stick with it after the motivation wears off.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#apply"><svg aria-hidden="true"><use href="#i-video"/></svg>Book a free video consult</a>
+          <a class="btn btn-ghost" href="#method">See the method</a>
+        </div>
+        <div class="hero-facts">
+          <span>20-minute call, no cost</span>
+          <span>Fully remote, any time zone</span>
+          <span>Limited to 20 active clients</span>
+        </div>
+      </div>
+
+      <article class="log" aria-label="Example of a client's day in the coaching app">
+        <div class="log-top"><span><strong>Week 06</strong> · Build block</span><span>Tue · Lower A</span></div>
+        <div class="log-block">
+          <span class="track track-body">Body</span>
+          <div class="lift"><span class="name">Back squat</span><span class="rx">4 × 6 @ RPE 7</span><span class="done">✓</span><span class="meta">185 lb · tempo 3-1-1-0 · rest 2:30</span></div>
+          <div class="lift"><span class="name">Romanian deadlift</span><span class="rx">3 × 8 @ RPE 6</span><span class="done">✓</span><span class="meta">135 lb · tempo 3-0-1-0</span></div>
+          <div class="lift"><span class="name">Zone 2 walk</span><span class="rx">35 min</span><span class="done">✓</span><span class="meta">avg HR 128 bpm</span></div>
+        </div>
+        <div class="log-block">
+          <span class="track track-mind">Mind</span>
+          <div class="scales">
+            <div class="scale"><div class="scale-row"><span>Energy</span><b>7/10</b></div><div class="meter"><i style="width:70%"></i></div></div>
+            <div class="scale"><div class="scale-row"><span>Stress</span><b>4/10</b></div><div class="meter"><i style="width:40%"></i></div></div>
+          </div>
+          <p class="prompt">“Where did I keep a promise to myself today?”</p>
+          <div class="streak"><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="miss"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>13 of 14 days journaled</span></div>
+        </div>
+        <div class="coach-note"><small>Coach note</small>Bar speed looked crisp on set 4. Keep the 3-second lower; next week we add 5 lb.</div>
+      </article>
+    </div>
+  </section>
+
+  <section class="method" id="method">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The method</p>
+        <h2>Two tracks, one plan</h2>
+        <p class="lede">Most programs stop at sets and reps. Ours treats sleep, stress and self-talk as part of training, because they decide whether you show up on Thursday.</p>
+      </div>
+      <div class="tracks">
+        <div class="track-card is-body">
+          <span class="track track-body">Body</span>
+          <h3>Training that fits your life</h3>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Strength program for home, gym or travel, rebuilt every 4 weeks</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Form reviews from your phone videos, with notes on every lift</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Nutrition targets you can hit without weighing every meal</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Effort tracked by RPE, so the plan flexes on hard days</span></li>
+          </ul>
+        </div>
+        <div class="track-card is-mind">
+          <span class="track track-mind">Mind</span>
+          <h3>Habits that hold up</h3>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A 2-minute daily check-in on energy, stress and sleep</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly journaling prompts tied to what you're working on</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Tools for the all-or-nothing thinking that ends most streaks</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Goal-setting built around identity, not just a target weight</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="blocks">
+        <div class="blocks-head">
+          <h3>Your first 12 weeks</h3>
+          <span class="eyebrow">3 blocks · 4 weeks each</span>
+        </div>
+        <div class="timeline" aria-hidden="true">
+          <span class="p1"></span><span class="p1"></span><span class="p1"></span><span class="p1"></span>
+          <span class="p2"></span><span class="p2"></span><span class="p2"></span><span class="p2"></span>
+          <span class="p3"></span><span class="p3"></span><span class="p3"></span><span class="p3"></span>
+        </div>
+        <div class="phases">
+          <div class="phase"><span class="wk">Weeks 1–4</span><h3>Foundation</h3><p>Learn the main lifts, set baseline numbers and pick two habits to build first.</p></div>
+          <div class="phase"><span class="wk">Weeks 5–8</span><h3>Build</h3><p>Add load and volume. Work on the thoughts and routines that knock you off track.</p></div>
+          <div class="phase"><span class="wk">Weeks 9–12</span><h3>Own it</h3><p>Test your progress, then write the next block together so you can keep going.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>From application to first session</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>Apply</h3><p>Tell us your goals, schedule and training history.</p><span class="time">~4 min</span></div>
+        <div class="step"><span class="n">2</span><h3>Video consult</h3><p>A free call to see if we're a fit. No sales pressure.</p><span class="time">20 min</span></div>
+        <div class="step"><span class="n">3</span><h3>Your plan</h3><p>Training, nutrition and habit targets land in your app.</p><span class="time">Within 72 hrs</span></div>
+        <div class="step"><span class="n">4</span><h3>Weekly check-ins</h3><p>Review the week, adjust the plan and talk through what got in the way.</p><span class="time">Every week</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="programs" id="programs">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Programs</p>
+        <h2>Pick your level of support</h2>
+        <p class="lede">Every program includes the coaching app, both tracks and a free consult first. You can change plans at any time.</p>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <span class="tag">Self-paced</span>
+          <h3>Foundations</h3>
+          <div class="price"><b>$149</b><span>/ month</span></div>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Custom training program, updated monthly</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Daily mindset check-ins and prompts</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Written feedback on your weekly check-in</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Monthly 30-min video call</span></li>
+          </ul>
+          <a class="btn btn-ghost" href="#apply" data-plan="Foundations">Apply for Foundations</a>
+        </div>
+        <div class="plan featured">
+          <span class="tag">Most chosen</span>
+          <h3>1:1 Coaching</h3>
+          <div class="price"><b>$349</b><span>/ month</span></div>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Foundations</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly 30-min video coaching session</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Form review on every logged lift</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Message your coach, replies within 24 hrs</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program changes any time life shifts</span></li>
+          </ul>
+          <a class="btn btn-primary" href="#apply" data-plan="1:1 Coaching">Apply for 1:1 Coaching</a>
+        </div>
+        <div class="plan">
+          <span class="tag">12 weeks</span>
+          <h3>The Intensive</h3>
+          <div class="price"><b>$2,400</b><span>one time</span></div>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in 1:1 Coaching for 12 weeks</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Two video sessions a week</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Full movement and lifestyle assessment</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A written plan for the 12 weeks after</span></li>
+          </ul>
+          <a class="btn btn-ghost" href="#apply" data-plan="The Intensive">Apply for the Intensive</a>
+        </div>
+      </div>
+      <p class="plans-note">Prices in USD. Monthly plans cancel any time before your next billing date.</p>
+    </div>
+  </section>
+
+  <section class="coach" id="coach">
+    <div class="wrap">
+      <div class="portrait">
+        <canvas id="portrait-art" aria-hidden="true"></canvas>
+        <span class="ph">Coach photo goes here</span>
+      </div>
+      <div class="coach-copy">
+        <p class="eyebrow">Your coach</p>
+        <h2>Hi, I'm Jordan Hale</h2>
+        <p>I spent ten years coaching in gyms and kept seeing the same thing. People had good programs and still quit, usually around week six, usually for reasons that had nothing to do with their squat.</p>
+        <p>So I built Ironroot to coach the whole person. We train hard and we track the numbers, and we also talk about sleep, stress and the stories you tell yourself when a week goes sideways. That second part is what makes the first part last.</p>
+        <div class="creds">
+          <span>Certified Personal Trainer</span>
+          <span>Certified Life Coach</span>
+          <span>Precision Nutrition L1</span>
+          <span>10+ yrs coaching</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Client stories</p>
+        <h2>What clients say</h2>
+      </div>
+      <div class="quotes">
+        <figure class="quote">
+          <blockquote>Replace with a real client's words about their training results, e.g. strength gained or consistency.</blockquote>
+          <figcaption><b>Client name</b><span class="sample">Placeholder</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote>Replace with a real client's words about the mindset side, e.g. stress, confidence or habits.</blockquote>
+          <figcaption><b>Client name</b><span class="sample">Placeholder</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote>Replace with a real client's words about working with you 1:1 over video.</blockquote>
+          <figcaption><b>Client name</b><span class="sample">Placeholder</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions people ask before the call</h2>
+      </div>
+      <div class="faq-list">
+        <details><summary>Do I need a gym membership?</summary><p>No. We can build your program around a full gym, a few dumbbells at home or bodyweight only. If your setup changes, the program changes with it.</p></details>
+        <details><summary>I've never lifted before. Is this for me?</summary><p>Yes. Beginners often do best, because we teach each lift properly from day one. You'll send short videos and get feedback on form before we add weight.</p></details>
+        <details><summary>Is the mindset part therapy?</summary><p>No. Coaching focuses on habits, routines, goals and the thinking patterns that affect them. It is not a substitute for mental health treatment, and we'll point you to a licensed professional if that would serve you better.</p></details>
+        <details><summary>What happens on the free video consult?</summary><p>We talk about your goals, what's worked and what hasn't, and what a realistic first 12 weeks looks like. If it's not a fit, we'll tell you and suggest what might be.</p></details>
+        <details><summary>How much time does it take each week?</summary><p>Most clients train 3 to 4 times a week for 45 to 60 minutes, plus about 2 minutes a day for check-ins and 15 minutes for the weekly review.</p></details>
+        <details><summary>Can I cancel?</summary><p>Monthly plans cancel any time before your next billing date. The Intensive is a fixed 12-week commitment, paid up front.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="apply" id="apply">
+    <div class="wrap">
+      <div class="apply-intro">
+        <p class="eyebrow">Apply</p>
+        <h2>Book your free video consult</h2>
+        <p class="lede">Fill this in and we'll email you within one business day with times for a 20-minute video call.</p>
+        <ul class="expect">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A real conversation with your coach, not a sales rep</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A clear recommendation on which program fits, if any</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Nothing to pay until you decide to start</span></li>
+        </ul>
+      </div>
+
+      <div>
+        <form id="apply-form" novalidate>
+          <div class="row">
+            <div class="field" data-field="name">
+              <label for="f-name">Full name</label>
+              <input type="text" id="f-name" name="name" autocomplete="name" required>
+              <span class="error" id="e-name" hidden></span>
+            </div>
+            <div class="field" data-field="email">
+              <label for="f-email">Email</label>
+              <input type="email" id="f-email" name="email" autocomplete="email" required>
+              <span class="error" id="e-email" hidden></span>
+            </div>
+          </div>
+
+          <fieldset class="field" data-field="focus">
+            <legend>What do you want help with? <span class="hint">Pick any</span></legend>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" id="f-focus-strength" name="focus" value="Strength & fitness"><span>Strength &amp; fitness</span></label>
+              <label class="chip"><input type="checkbox" id="f-focus-fat" name="focus" value="Fat loss"><span>Fat loss</span></label>
+              <label class="chip"><input type="checkbox" id="f-focus-habits" name="focus" value="Consistency & habits"><span>Consistency &amp; habits</span></label>
+              <label class="chip"><input type="checkbox" id="f-focus-stress" name="focus" value="Stress & energy"><span>Stress &amp; energy</span></label>
+              <label class="chip"><input type="checkbox" id="f-focus-confidence" name="focus" value="Confidence & mindset"><span>Confidence &amp; mindset</span></label>
+            </div>
+            <span class="error" id="e-focus" hidden></span>
+          </fieldset>
+
+          <div class="field" data-field="goal">
+            <label for="f-goal">What would make the next 12 weeks a win? <span class="hint">A few sentences is plenty</span></label>
+            <textarea id="f-goal" name="goal" required placeholder="e.g. Train 3x a week without falling off after a month, deadlift my bodyweight, stop stress-eating after work."></textarea>
+            <span class="error" id="e-goal" hidden></span>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="f-experience">Training experience</label>
+              <select id="f-experience" name="experience">
+                <option>New to training</option>
+                <option>Some experience, on and off</option>
+                <option>Train consistently, 1+ year</option>
+                <option>Advanced, 3+ years</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-plan">Program you're interested in</label>
+              <select id="f-plan" name="plan">
+                <option>Not sure yet</option>
+                <option>Foundations</option>
+                <option>1:1 Coaching</option>
+                <option>The Intensive</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="f-tz">Your time zone</label>
+              <select id="f-tz" name="timezone"></select>
+            </div>
+            <fieldset class="field" data-field="times">
+              <legend>Best times for a call</legend>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" id="f-t-morning" name="times" value="Mornings"><span>Mornings</span></label>
+                <label class="chip"><input type="checkbox" id="f-t-midday" name="times" value="Midday"><span>Midday</span></label>
+                <label class="chip"><input type="checkbox" id="f-t-evening" name="times" value="Evenings"><span>Evenings</span></label>
+              </div>
+              <span class="error" id="e-times" hidden></span>
+            </fieldset>
+          </div>
+
+          <div class="field" data-field="consent">
+            <label class="consent" for="f-consent"><input type="checkbox" id="f-consent" name="consent"><span>I understand coaching isn't medical advice or therapy, and I'll check with a doctor before starting a new exercise program if I have a health condition.</span></label>
+            <span class="error" id="e-consent" hidden></span>
+          </div>
+
+          <div class="form-foot">
+            <small>We only use your details to arrange your consult.</small>
+            <button class="btn btn-primary" type="submit">Request my consult <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </div>
+        </form>
+
+        <div class="success" id="apply-success" hidden tabindex="-1">
+          <span class="track track-mind">Application complete</span>
+          <h3 id="success-title">Thanks. Here's what you sent.</h3>
+          <dl id="success-summary"></dl>
+          <p>Next step: watch your inbox for an email with video call times. It usually arrives within one business day.</p>
+          <p class="preview-note" id="preview-note">Preview site: this form isn't connected to an inbox yet, so nothing was sent. Connect a form service before going live.</p>
+          <button class="btn btn-ghost" type="button" id="apply-again">Edit my answers</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Ironroot Coaching. Online fitness &amp; mindset coaching.</span>
+    <nav aria-label="Footer">
+      <a href="#programs">Programs</a>
+      <a href="#faq">FAQ</a>
+      <a href="#apply">Apply</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Set this to your form service URL (Formspree, Basin, your own API) when the site goes live.
+  var FORM_ENDPOINT = "";
+  function $(id) { return document.getElementById(id); }
+
+  var yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  // Time zone list, preselecting the visitor's own.
+  var tzSelect = document.getElementById("f-tz");
+  var zones = [
+    "America/Los_Angeles", "America/Denver", "America/Chicago", "America/New_York",
+    "America/Toronto", "America/Sao_Paulo", "Europe/London", "Europe/Berlin",
+    "Africa/Johannesburg", "Asia/Dubai", "Asia/Kolkata", "Asia/Singapore",
+    "Asia/Tokyo", "Australia/Sydney", "Pacific/Auckland"
+  ];
+  var mine = "";
+  try { mine = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  if (mine && zones.indexOf(mine) === -1) zones.unshift(mine);
+  zones.forEach(function (z) {
+    var o = document.createElement("option");
+    o.value = z; o.textContent = z.replace(/_/g, " ").replace("/", " / ");
+    if (z === mine) o.selected = true;
+    tzSelect.appendChild(o);
+  });
+
+  // Program buttons preselect the program in the form.
+  document.querySelectorAll("[data-plan]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      document.getElementById("f-plan").value = a.getAttribute("data-plan");
+    });
+  });
+
+  var form = document.getElementById("apply-form");
+  var success = document.getElementById("apply-success");
+
+  function setError(key, msg) {
+    var el = document.getElementById("e-" + key);
+    var wrap = form.querySelector('[data-field="' + key + '"]');
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+    if (wrap) wrap.classList.toggle("invalid", !!msg);
+  }
+  function checked(name) {
+    return Array.prototype.slice.call(form.querySelectorAll('input[name="' + name + '"]:checked')).map(function (i) { return i.value; });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = $('f-name').value.trim();
+    var email = $('f-email').value.trim();
+    var goal = $('f-goal').value.trim();
+    var focus = checked("focus");
+    var times = checked("times");
+    var first = null;
+
+    function fail(key, msg, focusEl) { setError(key, msg); if (!first) first = focusEl; }
+    ["name", "email", "focus", "goal", "times", "consent"].forEach(function (k) { setError(k, ""); });
+
+    if (!name) fail("name", "Enter your name.", $('f-name'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail("email", "Enter an email like you@example.com.", $('f-email'));
+    if (!focus.length) fail("focus", "Pick at least one area.", document.getElementById("f-focus-strength"));
+    if (goal.length < 10) fail("goal", "Add a sentence or two about your goal.", $('f-goal'));
+    if (!times.length) fail("times", "Pick at least one time of day.", document.getElementById("f-t-morning"));
+    if (!$('f-consent').checked) fail("consent", "Tick this box to continue.", $('f-consent'));
+
+    if (first) { first.focus(); return; }
+
+    var data = {
+      Name: name, Email: email, Focus: focus.join(", "), Goal: goal,
+      Experience: $('f-experience').value, Program: $('f-plan').value,
+      "Time zone": $('f-tz').value, "Call times": times.join(", ")
+    };
+
+    var dl = document.getElementById("success-summary");
+    dl.textContent = "";
+    Object.keys(data).forEach(function (k) {
+      var dt = document.createElement("dt"); dt.textContent = k;
+      var dd = document.createElement("dd"); dd.textContent = data[k];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+
+    function show(sent) {
+      document.getElementById("success-title").textContent = sent ? "Thanks, " + name.split(" ")[0] + ". You're on the list." : "Thanks. Here's what you entered.";
+      document.getElementById("preview-note").hidden = sent;
+      form.hidden = true;
+      success.hidden = false;
+      success.focus();
+    }
+
+    if (FORM_ENDPOINT) {
+      fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
+        .then(function (r) { if (!r.ok) throw new Error(); show(true); })
+        .catch(function () { setError("consent", "We couldn't send your application. Check your connection and try again."); });
+    } else {
+      show(false);
+    }
+  });
+
+  document.getElementById("apply-again").addEventListener("click", function () {
+    success.hidden = true; form.hidden = false; $('f-name').focus();
+  });
+
+  // Portrait placeholder: quiet contour lines in the two track colors.
+  var cv = document.getElementById("portrait-art");
+  function drawPortrait() {
+    if (!cv) return;
+    var r = cv.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+    var ctx = cv.getContext("2d");
+    var cs = getComputedStyle(document.documentElement);
+    var cBody = cs.getPropertyValue("--body").trim();
+    var cMind = cs.getPropertyValue("--mind").trim();
+    ctx.scale(dpr, dpr);
+    ctx.lineWidth = 1.2;
+    var w = r.width, h = r.height;
+    for (var i = 0; i < 22; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = i % 2 ? cMind : cBody;
+      ctx.globalAlpha = 0.18 + (i % 5) * 0.04;
+      var base = h * 0.15 + i * (h * 0.034);
+      for (var x = 0; x <= w; x += 6) {
+        var y = base + Math.sin(x / (40 + i * 2) + i * 0.6) * (10 + i * 0.6) + Math.cos(x / 90 - i) * 8;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+  drawPortrait();
+  window.addEventListener("resize", drawPortrait);
+  try {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", drawPortrait);
+    new MutationObserver(drawPortrait).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
