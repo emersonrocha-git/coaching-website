@@ -7,7 +7,7 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 ### Website
 - Greyscale brand, the shoulder-M logo with a V-taper torso, and the name Mr. Shoulders Performance.
 - Slogan: the intersection between fitness, science, the future of AI & entrepreneurism.
-- Lower Manhattan skyline header, About section and a large before and after, each fading into the page.
+- Lower Manhattan skyline header and an About section, each fading into the page, plus a before and after beside the coach bio.
 - Form analysis: a 1080p, 30 fps looping curl clip with the tracking rig on every rep and slow-motion negatives.
 - Programs: Essential $149, Transformation $249 (recommended), Private Coaching $449, and a founding members offer of $199/month for six months for the first 10 clients.
 - Consult applications with a $50 deposit that comes off the first month or is refunded in full.

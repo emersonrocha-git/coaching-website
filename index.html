@@ -234,21 +234,14 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .plans-note { margin-top: 20px; font-size: var(--step--1); color: var(--muted); }
 
 /* Coach */
-.coach .wrap { display: grid; justify-items: center; }
-.coach-copy { max-width: 720px; }
-/* Before / after: large photos in a dark band that fades into the page, like the About section */
-.ba-band { position: relative; background: #050505; color: #F2F2F2; padding-block: clamp(72px, 10vw, 120px) clamp(40px, 6vw, 72px); isolation: isolate; }
-.ba-band::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, var(--bg) 0%, transparent 12%, transparent 86%, var(--bg) 100%); }
-.ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; max-width: 1100px; margin: 0 auto; }
+.coach .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 80px); align-items: center; }
+@media (max-width: 860px) { .coach .wrap { grid-template-columns: minmax(0, 1fr); } }
+.ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; min-width: 0; }
 .ba figure { margin: 0; position: relative; min-width: 0; }
-.ba img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 20%; filter: grayscale(1); }
-.ba figure::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #050505 0%, transparent 16%, transparent 55%, rgb(5 5 5 / .85) 85%, #050505 100%); }
-.ba figure:first-child::after { background: linear-gradient(180deg, #050505 0%, transparent 16%, transparent 55%, rgb(5 5 5 / .85) 85%, #050505 100%), linear-gradient(90deg, #050505 0%, transparent 22%); }
-.ba figure:last-child::after { background: linear-gradient(180deg, #050505 0%, transparent 16%, transparent 55%, rgb(5 5 5 / .85) 85%, #050505 100%), linear-gradient(270deg, #050505 0%, transparent 22%); }
-.ba figcaption { z-index: 1; }
-.ba figcaption { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-family: var(--f-display); font-weight: 900; font-stretch: 118%; font-size: clamp(1.25rem, .6rem + 3.2vw, 3.25rem); letter-spacing: -.01em; color: #fff; text-shadow: 0 2px 18px rgb(0 0 0 / .6); }
-.ba figure:first-child figcaption { color: rgb(255 255 255 / .72); }
-.ba-note { position: relative; z-index: 2; text-align: center; font-size: var(--step--1); color: rgb(242 242 242 / .6); margin-top: 8px; }
+.ba img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; filter: grayscale(1); background: var(--sunk); }
+.ba figcaption { position: absolute; left: 10px; top: 10px; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase; padding: 4px 8px; border-radius: 3px; background: var(--surface); color: var(--ink); }
+.ba figure:last-child figcaption { background: var(--ink); color: var(--bg); }
+.ba-note { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); }
 .coach-copy { display: grid; gap: 20px; min-width: 0; }
 .coach-copy p { color: var(--muted); max-width: 60ch; }
 .creds { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -643,18 +636,13 @@ footer a:hover { color: var(--ink); }
     </div>
   </section>
 
-  <section class="ba-band" id="transformation" aria-label="Emerson's before and after">
-    <div class="wrap">
-      <div class="ba">
-        <figure><img src="img/before.jpg" alt="Emerson before training: slim build in a t-shirt and shorts" width="1100" height="1375" loading="lazy"><figcaption>Before</figcaption></figure>
-        <figure><img src="img/after.jpg" alt="Emerson after training: broader shoulders and arms in a gym mirror photo" width="1100" height="1375" loading="lazy"><figcaption>After</figcaption></figure>
-      </div>
-      <p class="ba-note">My own before and after. Individual results vary with training, nutrition, sleep and consistency.</p>
-    </div>
-  </section>
-
   <section class="coach" id="coach">
     <div class="wrap">
+      <div class="ba">
+        <figure><img src="img/before.jpg" alt="Emerson before training: slim build in a t-shirt and shorts" width="800" height="1000" loading="lazy"><figcaption>Before</figcaption></figure>
+        <figure><img src="img/after.jpg" alt="Emerson after training: broader shoulders and arms in a gym mirror photo" width="800" height="1000" loading="lazy"><figcaption>After</figcaption></figure>
+        <p class="ba-note">My own before and after. Individual results vary with training, nutrition, sleep and consistency.</p>
+      </div>
       <div class="coach-copy">
         <p class="eyebrow">Your coach</p>
         <h2>Hi, I'm Emerson Rocha</h2>
@@ -1006,7 +994,7 @@ footer a:hover { color: var(--ink); }
 (function () {
   if (!("IntersectionObserver" in window)) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  var sel = ".ba, .about-copy, .founding, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
+  var sel = ".about-copy, .founding, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var vh = window.innerHeight || 800;
   var io = new IntersectionObserver(function (entries) {
