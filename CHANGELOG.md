@@ -6,6 +6,10 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 
 - Trying the name **Emerson Rocha Performance** instead of Mr. Shoulders Performance across the site, login, dashboard, portal, privacy page and logo images. The domain stays mrshoulders.com.
 
+## 1.4.1 — 2026-12-03
+
+- Second before and after in the coach section, labelled "Two years natural".
+
 ## 1.4.0 — 2026-12-03
 
 - Messages: clients message Emerson from a Messages tab in their portal; Emerson replies from the dashboard.
