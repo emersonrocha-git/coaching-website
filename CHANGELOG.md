@@ -2,6 +2,10 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.6.2 — 2026-12-04
+
+- Hugo's review: the text thread is reworded to keep the same meaning in cleaner language, labelled "From a real text, lightly edited".
+
 ## 1.6.1 — 2026-12-04
 
 - FAQ: "Do I have to fit a set schedule?" Your training regimen and days are recommended around your schedule.
