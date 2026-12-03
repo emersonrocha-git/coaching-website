@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Cpath d='M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5' fill='none' stroke='currentColor' stroke-width='7.6'/%3E%3Cpath d='M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z'/%3E%3Cpath d='M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z'/%3E%3Ccircle cx='32' cy='8.6' r='5.4'/%3E%3C/svg%3E">
 <title>Mr. Shoulders Performance</title>
-<meta name="msp-version" content="1.0.0">
+<meta name="msp-version" content="1.0.1">
 <meta name="description" content="Building your dream body while developing the habits necessary to sustain it. 1:1 coaching with Emerson Rocha.">
 <link rel="canonical" href="https://mrshoulders.com/">
 <meta property="og:type" content="website">
@@ -244,6 +244,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .ba-note { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); }
 .coach-copy { display: grid; gap: 20px; min-width: 0; }
 .coach-copy p { color: var(--muted); max-width: 60ch; }
+.coach-copy p b { color: var(--ink); }
+.coach-copy .coach-motto { color: var(--ink); font-family: var(--f-display); font-weight: 800; font-stretch: 110%; font-size: var(--step-1); line-height: 1.3; padding-top: 14px; border-top: 2px solid var(--ink); }
 .creds { display: flex; flex-wrap: wrap; gap: 8px; }
 .creds span { font-family: var(--f-mono); font-size: .75rem; padding: 5px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
 
@@ -644,11 +646,15 @@ footer a:hover { color: var(--ink); }
         <p class="ba-note">My own before and after. Individual results vary with training, nutrition, sleep and consistency.</p>
       </div>
       <div class="coach-copy">
-        <p class="eyebrow">Your coach</p>
-        <h2>Hi, I'm Emerson Rocha</h2>
-        <p>Both photos are me. I started out skinny, and I built my frame, shoulders first, through steady training, eating to grow and showing up week after week.</p>
-        <p>What changed my body was a good plan. What kept me on it was the mental side: habits, routines and how I talked to myself on bad weeks. Physical transformation and personal development go hand in hand, and neither should come at the expense of the other.</p>
-        <p>I worked as a personal trainer at a luxury fitness brand, where I gained valuable experience in client development and personalized training. I respect the opportunities it gave me. Over time I realized my own vision of coaching needed its own home, so I built Mr. Shoulders Performance to pursue it independently.</p>
+        <p class="eyebrow">Your coach · Emerson Rocha</p>
+        <h2>The Philosophy Behind Mr. Shoulders Performance</h2>
+        <p>Both photos are of me. I started out skinny and built my frame, shoulders first, through intentional training, proper nutrition, and consistently showing up week after week.</p>
+        <p>What changed my body was a good plan. What kept me committed was the mental side: the habits I developed, the routines I established, and how I spoke to myself during difficult weeks. I believe physical transformation and personal development go hand in hand, and neither should come at the expense of the other.</p>
+        <p>Personally, I prefer to maintain a lean, athletic frame that allows me to remain agile, functional, and aesthetically balanced. However, my personal preference does not define the scope of my coaching expertise. Whether you're starting with a naturally thin frame and aspiring to build a bodybuilder-level physique, or looking to transition from a heavier build to a lean, defined appearance, my approach is tailored to your vision—not mine.</p>
+        <p>I previously worked as a personal trainer at a luxury fitness brand, where I gained valuable experience in client development, personalized programming, and performance coaching. I respect the opportunities that experience provided, but over time, I realized my vision for coaching needed its own home.</p>
+        <p>That's why I founded <b>Mr. Shoulders Performance</b>—to pursue coaching independently, with authenticity, intentionality, and the quality of my work at the forefront.</p>
+        <p>My purpose is not simply to help you achieve your dream physique, but to help you develop the mindset, discipline, and sustainable habits necessary to maintain it.</p>
+        <p class="coach-motto">Build the body. Develop the person. Sustain the transformation.</p>
         <div class="creds">
           <span>ISSA Certified Personal Trainer</span>
           <span>Fitness &amp; mindset coaching</span>
@@ -848,7 +854,7 @@ footer a:hover { color: var(--ink); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Mr. Shoulders Performance · v1.0.0 · mrshoulders.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Mr. Shoulders Performance · v1.0.1 · mrshoulders.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
       <a href="#programs">Programs</a>
       <a href="#faq">FAQ</a>

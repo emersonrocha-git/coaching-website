@@ -2,6 +2,11 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.0.1 — 2026-12-03
+
+- New coach bio: "The Philosophy Behind Mr. Shoulders Performance", ending with "Build the body. Develop the person. Sustain the transformation."
+- Shorter page addresses: mrshoulders.com/privacy and /changelog.
+
 ## 1.0.0 — 2026-12-02 · Launch
 
 ### Website
