@@ -159,3 +159,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
   animation: shine 1.4s ease-in-out infinite; }
 @keyframes shine { from { background-position: 100% 0; } to { background-position: 0% 0; } }
 @media (prefers-reduced-motion: reduce) { .loader-mark { animation: none; } }
+
+/* Google sign-in */
+.google-btn { width: 100%; padding: 14px 16px; font-size: 1rem; background: var(--surface); }
+.google-btn span { display: inline-flex; }
+.or { text-align: center; color: var(--muted); font-size: .8125rem; font-family: var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }

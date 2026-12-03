@@ -2,6 +2,10 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.3.0 — 2026-12-03
+
+- Continue with Google on the log in page: no email confirmation needed, then the authenticator code as usual.
+
 ## 1.2.0 — 2026-12-03
 
 - Full-screen loading screen (the logo with a left-to-right shine) on every page load and refresh, when moving between pages, and when switching tabs or clients in the dashboard and portal.

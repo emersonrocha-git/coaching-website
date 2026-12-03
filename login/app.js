@@ -28,11 +28,20 @@
     location.replace(coach ? "/coach/" : "/client/");
   }
 
+  var GOOGLE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
+  async function google(btn) {
+    btn.disabled = true;
+    var r = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/login/", queryParams: { prompt: "select_account" } } });
+    if (r.error) { btn.disabled = false; signIn(/not enabled|provider/i.test(r.error.message) ? "Google sign-in isn't switched on yet. Use email and password for now." : r.error.message); }
+  }
+
   function signIn(note) {
     var email = h("input", { id: "li-email", type: "email", autocomplete: "email", placeholder: "you@example.com" });
     var pw = h("input", { id: "li-pw", type: "password", autocomplete: "current-password" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Continue");
-    screen("Log in", note || "Enter your email and password. Next you'll enter the code from your authenticator app.",
+    var gbtn = h("button", { class: "btn ghost google-btn", type: "button", onclick: function () { google(gbtn); } }, h("span", { html: GOOGLE }), "Continue with Google");
+    screen("Log in", note || "Continue with Google, or use your email and password. Then you'll enter the code from your authenticator app.",
+      h("div", { class: "list" }, gbtn, h("p", { class: "or", text: "or" }),
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true; btn.disabled = true;
         var r = await sb.auth.signInWithPassword({ email: email.value.trim().toLowerCase(), password: pw.value });
@@ -42,8 +51,7 @@
       } }, h("label", { class: "f" }, "Email", email), h("label", { class: "f" }, "Password", pw), e,
         h("div", { class: "actions" }, btn,
           h("button", { class: "btn ghost", type: "button", onclick: function () { signUp(email.value); } }, "Create account"),
-          h("button", { class: "btn ghost small", type: "button", onclick: function () { forgot(email.value); } }, "Forgot password"))));
-    email.focus();
+          h("button", { class: "btn ghost small", type: "button", onclick: function () { forgot(email.value); } }, "Forgot password")))));
   }
 
   function signUp(prefill) {

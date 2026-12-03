@@ -64,6 +64,17 @@ In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and 
 
 Who can see what is enforced by the database, not the website: you see everything, each client sees only their own records, and anyone else who signs in sees nothing.
 
+### 4. Continue with Google (Gmail login, about 10 minutes)
+
+Google login skips the email confirmation step. Everyone still enters their authenticator code after it.
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com), create a project called "Mr Shoulders", then open **APIs & Services → OAuth consent screen**. Choose **External**, app name "Mr. Shoulders Performance", your email as support and developer contact, and **Publish** the app.
+2. Open **APIs & Services → Credentials → Create credentials → OAuth client ID**. Type: **Web application**.
+   - **Authorized JavaScript origins:** `https://mrshoulders.com`
+   - **Authorized redirect URIs:** the callback URL Supabase shows in the next step (it looks like `https://abcdxyz.supabase.co/auth/v1/callback`).
+3. In Supabase, open **Authentication → Sign In / Providers → Google**, turn it on, and paste the **Client ID** and **Client secret** from Google. Save.
+4. Clients must use Google with the **same Gmail address** you added them under.
+
 ## Consult applications and the $50 deposit
 
 Applications from the homepage form save straight into Supabase (no form service needed) and show up under **Applications** in your coach dashboard. After applying, the visitor gets a **Pay $50 deposit** button.
