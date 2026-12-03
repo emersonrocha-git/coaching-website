@@ -6,6 +6,11 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 
 - Trying the name **Emerson Rocha Performance** instead of Mr. Shoulders Performance across the site, login, dashboard, portal, privacy page and logo images. The domain stays mrshoulders.com.
 
+## 1.4.4 — 2026-12-03
+
+- Skyline header is taller and fades lower, so more of the city shows.
+- Login shows the exact Google or Supabase error message when a sign-in fails.
+
 ## 1.4.3 — 2026-12-03
 
 - Tap any before or after photo to magnify it on the page (full, uncropped photo), step through all four, and close to return. Nothing opens in a new tab.
