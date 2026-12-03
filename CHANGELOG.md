@@ -5,7 +5,7 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 ## 1.0.1 — 2026-12-03
 
 - New coach bio: "The Philosophy Behind Mr. Shoulders Performance", ending with "Build the body. Develop the person. Sustain the transformation."
-- Form analysis rig: the elbow point now sits in the shadow at the inner elbow.
+- Form analysis rig: the elbow sits in the shadow at the inner elbow and stays steady through each rep.
 - Review titles: Influencer & Recording Artist, Attorney & ABC News Journalist.
 - Bigger before and after photos that stay in view while you read the bio.
 - Shorter page addresses: mrshoulders.com/privacy and /changelog.
