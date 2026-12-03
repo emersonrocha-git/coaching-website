@@ -98,7 +98,7 @@
 
   async function enroll() {
     var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Mr. Shoulders " + Date.now() });
-    if (r.error) return screen("Can't set up the authenticator", r.error.message, null);
+    if (r.error) return screen("Can't set up the authenticator", "Supabase said: \"" + r.error.message + "\". In Supabase, check that Authentication → Multi-Factor → TOTP is enabled.", null);
     var f = r.data, code = codeInput("mfa-new"), e = err();
     var secret = h("code", { class: "mono", style: "word-break:break-all", text: f.totp.secret });
     screen("Set up your authenticator app", "Scan this QR code with Google Authenticator, Authy, 1Password or similar, then enter the 6-digit code it shows.",
@@ -138,10 +138,10 @@
       history.replaceState(null, "", "/login/");
       var why = q.get("error_code") === "otp_expired" || /expired|invalid/i.test(q.get("error_description") || "")
         ? "That email link has expired or was already used. Log in below; if your email isn't confirmed yet, tap Create account again to get a new link."
-        : "That email link didn't work (" + (q.get("error_description") || q.get("error")) + "). Try logging in, or tap Create account again for a new link.";
+        : "Sign-in didn't work. Google or Supabase said: \"" + (q.get("error_description") || q.get("error")).replace(/\+/g, " ") + "\"" + (q.get("error_code") ? " (" + q.get("error_code") + ")" : "") + ". Send this message to Emerson's web team, or use email and password for now.";
       return signIn(why);
     }
     if (/access_token=|type=signup/.test(location.hash)) history.replaceState(null, "", "/login/");
-    try { await route(); } catch (e) { screen("Can't log in right now", e.message, null); }
+    try { await route(); } catch (e) { screen("Can't log in right now", "Error: " + (e && e.message ? e.message : String(e)), null); }
   })();
 })();

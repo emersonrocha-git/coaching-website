@@ -2,6 +2,11 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.4.4 — 2026-12-03
+
+- Skyline header is taller and fades lower, so more of the city shows.
+- Login shows the exact Google or Supabase error message when a sign-in fails.
+
 ## 1.4.3 — 2026-12-03
 
 - Tap any before or after photo to magnify it on the page (full, uncropped photo), step through all four, and close to return. Nothing opens in a new tab.
