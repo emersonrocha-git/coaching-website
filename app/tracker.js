@@ -151,14 +151,16 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     visibility: Math.round(vis / Math.max(1, visN) * 100),
   };
 
+  const reps = repVerdicts(cfg, ang, con, SAMPLE_FPS);
   const J = JOINT_NAME[cfg.joint], F = [];
   F.push(`${metrics.reps} rep${metrics.reps === 1 ? "" : "s"} detected.`);
   if (metrics.eccentric_s != null) F.push(`Lowering phase averages ${metrics.eccentric_s} s. ` + (metrics.eccentric_s < 1.5 ? "That's quick; 2–3 seconds keeps tension on the muscle." : "Good control."));
   if (metrics.concentric_s != null) F.push(`Lifting phase averages ${metrics.concentric_s} s.`);
   F.push(`${J} angle moves between ${metrics.angle_min}° and ${metrics.angle_max}°.` +
-    (cfg.joint === "elbow" && cfg.ecc === "open" && metrics.angle_max < 150 ? " The arm doesn't fully straighten at the bottom." : "") +
+    (cfg.joint === "elbow" && cfg.ecc === "open" && metrics.angle_max < 170 ? " The arm doesn't fully straighten at the bottom." : "") +
     (cfg.joint === "knee" && metrics.angle_min > 100 ? " Depth stops above parallel." : ""));
   const confident = metrics.visibility >= 70;
+  reps.forEach((r, i) => { if (r.label) F.push(`Rep ${i + 1}: ${r.full ? "full" : "near-full"} ${r.label.toLowerCase()} (${r.angle}°).`); });
   if (confident && metrics.lean[1] - metrics.lean[0] > 10) F.push(`Torso angle changes ${metrics.lean[1] - metrics.lean[0]}° during the set, which usually means momentum is helping.`);
   if (confident && metrics.drift != null && metrics.drift > 15) F.push(`Upper arm drifts about ${metrics.drift}° during the set. Keep the elbows pinned.`);
   if (metrics.visibility < 60) F.push("Tracking confidence is low. Film from the side with your whole body in frame.");
@@ -166,8 +168,21 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   return {
     v: 1, exercise, joint: cfg.joint, fps: SAMPLE_FPS, side: side ? "right" : "left", duration: r1(duration), aspect: Math.round(aspect * 1000) / 1000,
     frames: pts.map((f) => f.map((q) => [Math.round(q[0] * 10000) / 10000, Math.round(q[1] * 10000) / 10000])),
-    angles: ang.map(Math.round), eccentric: ecc, concentric: con, metrics, findings: F,
+    angles: ang.map(Math.round), eccentric: ecc, concentric: con, reps, metrics, findings: F,
   };
+}
+
+// Full range check at the start of each lift. Elbow pulls (curls, rows): the arm must be fully straight (>= 170°, allowing for tracking error).
+// Presses and squats: depth at the bottom (elbow <= 90°, knee <= 90°, hip <= 100°).
+const FULL = { open: { elbow: 170, shoulder: 165 }, close: { elbow: 90, knee: 90, hip: 100, shoulder: 30 } };
+function repVerdicts(cfg, ang, con, fps) {
+  return (con || []).map(([a, b]) => {
+    const i = Math.round(a * fps), win = ang.slice(Math.max(0, i - 3), i + 4);
+    const open = cfg.ecc === "open", angle = Math.round(open ? Math.max(...win) : Math.min(...win)), lim = FULL[cfg.ecc][cfg.joint];
+    if (lim == null) return { start: a, end: b, angle, full: null, label: "" };
+    const full = open ? angle >= lim : angle <= lim;
+    return { start: a, end: b, angle, full, label: open ? "Extension" : "Depth" };
+  });
 }
 
 // Player with rig overlay. Slows playback to `slow` during lowering phases when enabled.
@@ -184,6 +199,12 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   const ctx = canvas.getContext("2d");
   let slowOn = opts.slowNegatives !== false;
   const inEcc = (t) => tracking && tracking.eccentric.some(([a, b]) => t >= a && t <= b);
+  const cfg = EXERCISES[tracking && tracking.exercise] || EXERCISES["Biceps curl"];
+  const reps = tracking && tracking.frames ? (tracking.reps || repVerdicts(cfg, tracking.angles, tracking.concentric, tracking.fps)) : [];
+  const repAt = (t) => reps.find((r) => t >= r.start && t <= r.end);
+  const CHAIN = { elbow: [["hip", "sh"], ["sh", "el"], ["el", "wr"]], shoulder: [["hip", "sh"], ["sh", "el"], ["el", "wr"]], knee: [["sh", "hip"], ["hip", "kn"], ["kn", "an"]], hip: [["sh", "hip"], ["hip", "kn"], ["kn", "an"]] };
+  const RED = "#E12626", GREEN = "#1FA34A";
+  const banner = document.createElement("div"); banner.className = "rig-verdict"; banner.hidden = true; wrap.append(banner);
 
   function size() { const r = video.getBoundingClientRect(), d = window.devicePixelRatio || 1; canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d)); }
   function draw() {
@@ -194,7 +215,13 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     const P = {}; KEYS.forEach((k, j) => { const a = tracking.frames[i0][j], b = tracking.frames[i1][j]; P[k] = [(a[0] + (b[0] - a[0]) * f) * W, (a[1] + (b[1] - a[1]) * f) * H]; });
     ctx.lineCap = "round";
     BONES.forEach(([a, b]) => { ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 8 * s; ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.stroke(); });
-    BONES.forEach(([a, b]) => { ctx.strokeStyle = "#fff"; ctx.lineWidth = 3.5 * s; ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.stroke(); });
+    const rep = repAt(t), lifting = !!rep;
+    const chain = (CHAIN[tracking.joint] || []).map((x) => x.join("-"));
+    BONES.forEach(([a, b]) => { const hot = lifting && chain.includes(a + "-" + b) || lifting && chain.includes(b + "-" + a); ctx.strokeStyle = hot ? (rep && rep.full ? GREEN : RED) : "#fff"; ctx.lineWidth = (hot ? 4.5 : 3.5) * s; ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.stroke(); });
+    if (rep && rep.label) {
+      banner.hidden = false; banner.classList.toggle("ok", !!rep.full);
+      banner.textContent = (rep.full ? "✓ Full " : "✕ Near-full ") + rep.label.toLowerCase() + " · " + rep.angle + "°";
+    } else banner.hidden = true;
     KEYS.forEach((k) => { ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(...P[k], 7 * s, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(...P[k], 4 * s, 0, 7); ctx.fill(); });
     const a = tracking.angles[Math.round(fi)] ?? 0, v = P[TRIPLE[tracking.joint][1]];
     ctx.font = `600 ${Math.round(15 * s)}px ui-monospace, Menlo, monospace`; const txt = a + "°", tw = ctx.measureText(txt).width;

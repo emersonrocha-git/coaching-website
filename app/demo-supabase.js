@@ -3,7 +3,7 @@
 // Nothing here talks to the real database.
 (function () {
   "use strict";
-  var KEY = "msp-demo-db", SKEY = "msp-demo-session";
+  var KEY = "msp-demo-db-v2", SKEY = "msp-demo-session";
   function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); }
   function iso(daysAgo, h) { var d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(h || 12, 0, 0, 0); return d.toISOString(); }
   function day(daysAgo) { return iso(daysAgo).slice(0, 10); }
@@ -26,6 +26,7 @@
     });
     db.goals.push({ id: uuid(), client_id: c1, title: "Squat 225 for 5", start_value: 155, current_value: 185, target_value: 225, unit: "lb", due_on: day(-60), status: "active", updated_at: iso(2) });
     db.goals.push({ id: uuid(), client_id: c1, title: "Bodyweight to 175", start_value: 165, current_value: 169.4, target_value: 175, unit: "lb", due_on: day(-90), status: "active", updated_at: iso(1) });
+    if (window.MSP_DEMO_TRACKING) db.form_videos.push({ id: uuid(), client_id: c1, storage_path: c1 + "/demo-curl.mp4", exercise: "Biceps curl", recorded_on: day(1), tracking: window.MSP_DEMO_TRACKING, status: "reviewed", coach_notes: "Neither rep reached full extension (139° and 152°). Let the arm go fully straight at the bottom before you curl, and drop the weight if you need to.", created_at: iso(1) });
     db.messages.push({ id: uuid(), client_id: c1, sender: "coach", body: "Great session today. Remember: 3 seconds on the way down.", created_at: iso(2, 18), read_at: iso(2, 19) });
     db.messages.push({ id: uuid(), client_id: c1, sender: "client", body: "Thanks! Can we move Thursday to Friday morning?", created_at: iso(0, 9), read_at: null });
     db.applications.push({ id: uuid(), created_at: iso(1), full_name: "Taylor Reed (sample)", email: "taylor@demo.com", focus: ["Build muscle & size", "Wider shoulders & V-taper"], goal: "Naturally thin, want to add 15 lb of muscle.", experience: "Some experience, on and off", plan: "Transformation", timezone: "America/New_York", call_times: ["Evenings"], status: "new", coach_notes: null });
@@ -131,7 +132,7 @@
     },
     storage: { from: function () { return {
       upload: function (path, f) { files[path] = URL.createObjectURL(f); return Promise.resolve({ data: { path: path }, error: null }); },
-      createSignedUrl: function (path) { return Promise.resolve({ data: { signedUrl: files[path] || "/img/curl.mp4" }, error: null }); },
+      createSignedUrl: function (path) { return Promise.resolve({ data: { signedUrl: files[path] || "/img/curl-raw.mp4" }, error: null }); },
       remove: function () { return Promise.resolve({ data: [], error: null }); },
     }; } },
   };

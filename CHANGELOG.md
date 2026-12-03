@@ -2,6 +2,12 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.6.0 — 2026-12-04
+
+- AI rig in the app: every recorded or uploaded set is tracked rep by rep. While you lift, the line from hips to hand lights up and the rig gives a verdict for that rep: green "✓ Full extension" only when the arm is fully straight (170° or more), red "✕ Near-full extension" otherwise. Presses and squats get the same check for depth.
+- Findings list each rep's verdict and angle, for example "Rep 1: near-full extension (139°)".
+- The demo includes a real tracked curl video for Jamie, with a coach review.
+
 ## 1.5.3 — 2026-12-04
 
 - Form analysis rig: at the bottom of each rep, where lowering turns into lifting, the arm lines, elbow angle and a banner turn red with "✕ Near-full extension".

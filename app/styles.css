@@ -181,3 +181,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .inbox-last { grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
 .inbox-time { grid-column: 2; grid-row: 1; font-size: .75rem; }
 .inbox-row.unread .inbox-last { color: var(--ink); font-weight: 600; }
+
+/* rig verdict: green = full range, red = not full (the only colors outside the greyscale brand) */
+.rig-verdict { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); background: #E12626; color: #fff; font: 600 .8125rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 9px 12px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+.rig-verdict.ok { background: #1FA34A; }
