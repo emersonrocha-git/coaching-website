@@ -6,6 +6,10 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 
 - Trying the name **Emerson Rocha Performance** instead of Mr. Shoulders Performance across the site, login, dashboard, portal, privacy page and logo images. The domain stays mrshoulders.com.
 
+## 1.4.5 — 2026-12-03
+
+- Demo login at mrshoulders.com/demo: the real dashboard and client portal with sample data saved only in the visitor's browser. "Try as coach" / "Try as client", any password, authenticator code 123456. The header's Log in button points here until Supabase login is fully set up; the real login stays at /login.
+
 ## 1.4.4 — 2026-12-03
 
 - Skyline header is taller and fades lower, so more of the city shows.

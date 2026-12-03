@@ -11,12 +11,12 @@
   async function start() {
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
     var s = (await sb.auth.getSession()).data.session;
-    if (!s) return location.replace("/login/");
+    if (!s) return location.replace(M.base ? M.base + "/" : "/login/");
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
-    if (aal.currentLevel !== "aal2") return location.replace("/login/");
+    if (aal.currentLevel !== "aal2") return location.replace(M.base ? M.base + "/" : "/login/");
     await sb.rpc("link_client");
     var rows = M.check(await sb.from("clients").select("*").limit(1));
-    if (!rows.length) { if ((await sb.rpc("is_coach")).data) return location.replace("/coach/"); return notSetUp(s.user.email); }
+    if (!rows.length) { if ((await sb.rpc("is_coach")).data) return location.replace(M.base + "/coach/"); return notSetUp(s.user.email); }
     me = rows[0];
     await load(); await loadUnread();
     MSPMessages.subscribe(sb, "coach", async function (m) {
@@ -58,7 +58,7 @@
     var nb = MSPMessages.notifyButton(); if (nb) p.appendChild(h("div", { class: "actions" }, nb, h("span", { class: "muted", text: "Get a notification when Emerson replies." })));
   }
 
-  async function signOut() { await sb.auth.signOut(); location.replace("/login/"); }
+  async function signOut() { await sb.auth.signOut(); location.replace(M.base ? M.base + "/" : "/login/"); }
 
   function render() {
     var tabs = h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
