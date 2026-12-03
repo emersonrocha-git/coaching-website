@@ -35,13 +35,27 @@
     if (r.error) { btn.disabled = false; signIn(/not enabled|provider/i.test(r.error.message) ? "Google sign-in isn't switched on yet. Use email and password for now." : r.error.message); }
   }
 
+  // Only offer Google when the Supabase project actually has it switched on.
+  var googleOn = null;
+  async function checkGoogle() {
+    if (googleOn !== null) return googleOn;
+    try {
+      var cfg = window.MSP_CONFIG || await (await fetch("/api/config", { cache: "no-store" })).json();
+      var r = await fetch(cfg.url.replace(/\/$/, "") + "/auth/v1/settings", { headers: { apikey: cfg.anonKey } });
+      var j = await r.json(); googleOn = !!(j.external && j.external.google);
+    } catch (e) { googleOn = false; }
+    return googleOn;
+  }
+
   function signIn(note) {
     var email = h("input", { id: "li-email", type: "email", autocomplete: "email", placeholder: "you@example.com" });
     var pw = h("input", { id: "li-pw", type: "password", autocomplete: "current-password" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Continue");
-    var gbtn = h("button", { class: "btn ghost google-btn", type: "button", onclick: function () { google(gbtn); } }, h("span", { html: GOOGLE }), "Continue with Google");
-    screen("Log in", note || "Continue with Google, or use your email and password. Then you'll enter the code from your authenticator app.",
-      h("div", { class: "list" }, gbtn, h("p", { class: "or", text: "or" }),
+    var gbtn = h("button", { class: "btn ghost google-btn", type: "button", hidden: true, onclick: function () { google(gbtn); } }, h("span", { html: GOOGLE }), "Continue with Google");
+    var orLine = h("p", { class: "or", text: "or", hidden: true });
+    checkGoogle().then(function (on) { gbtn.hidden = !on; orLine.hidden = !on; });
+    screen("Log in", note || "Log in, then enter the code from your authenticator app.",
+      h("div", { class: "list" }, gbtn, orLine,
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true; btn.disabled = true;
         var r = await sb.auth.signInWithPassword({ email: email.value.trim().toLowerCase(), password: pw.value });
