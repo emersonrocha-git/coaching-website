@@ -2,6 +2,10 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.3.1 — 2026-12-03
+
+- Application form: "What goals do you want to reach?" with Build muscle & size, Get lean & defined, Lose body fat, Get stronger, Wider shoulders & V-taper, Athletic & functional, Consistency & habits, and Confidence & mindset, plus a box to describe the physique they're working toward. Goals show in the applications inbox.
+
 ## 1.3.0 — 2026-12-03
 
 - Continue with Google on the log in page: no email confirmation needed, then the authenticator code as usual.

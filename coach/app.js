@@ -79,7 +79,7 @@
         h("div", { class: "body" },
           h("p", { class: "mono muted", text: a.email + " · applied " + M.fmtDate(a.created_at) }),
           a.goal ? h("p", { style: "white-space:pre-wrap", text: a.goal }) : null,
-          h("p", { class: "muted", text: [(a.focus || []).join(", "), a.experience, a.timezone, (a.call_times || []).join(", ")].filter(Boolean).join(" · ") }),
+          h("p", { class: "muted", text: [(a.focus && a.focus.length ? "Goals: " + a.focus.join(", ") : ""), a.experience, a.timezone, (a.call_times || []).join(", ")].filter(Boolean).join(" · ") }),
           h("div", { class: "actions" }, st, notes,
             h("button", { class: "btn small", type: "button", onclick: async function () { try { M.check(await sb.from("applications").update({ status: st.value, coach_notes: notes.value.trim() || null }).eq("id", a.id)); M.toast("Saved"); await loadApps(); render(); } catch (ex) { M.toast(ex.message); } } }, "Save"),
             isClient ? h("span", { class: "pill", text: "Already a client" }) : h("button", { class: "btn ghost small", type: "button", onclick: async function () {
