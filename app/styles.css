@@ -209,3 +209,24 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .bubble.mine { background: var(--silver); color: #0A0A0A; }
 .toast { background: var(--silver); color: #0A0A0A; }
 .bar i, .progress i { background: var(--silver); }
+
+/* log in: smooth step transitions */
+.signin { transition: opacity .32s cubic-bezier(.2,.7,.2,1), transform .42s cubic-bezier(.2,.7,.2,1), filter .32s ease; }
+.signin.enter { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(4px); }
+.signin.leave { opacity: 0; transform: translateY(-10px) scale(.985); filter: blur(3px); transition-duration: .22s; }
+.signin.busy .card { opacity: .55; pointer-events: none; transition: opacity .25s ease; }
+.signin .card > * { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+.signin .card > *:nth-child(2) { animation-delay: .04s; } .signin .card > *:nth-child(3) { animation-delay: .08s; } .signin .card > *:nth-child(4) { animation-delay: .12s; } .signin .card > *:nth-child(n+5) { animation-delay: .16s; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.signin input { transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.signin input:focus { box-shadow: 0 0 0 4px rgb(255 255 255 / .07); background: #111; }
+.signin .btn { transition: transform .15s ease, box-shadow .2s ease, filter .2s ease, border-color .2s ease; }
+.signin .btn:hover { transform: translateY(-1px); filter: brightness(1.04); }
+.signin .btn:active { transform: translateY(0) scale(.98); }
+.signin .error:not([hidden]) { animation: rise .3s ease both; }
+.card.shake { animation: shake .36s cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.step-dots { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
+.step-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .18); transition: width .3s ease, background .3s ease; }
+.step-dots i.on { width: 20px; background: #D9D9D9; }
+@media (prefers-reduced-motion: reduce) { .signin, .signin .card > *, .card.shake { transition: none !important; animation: none !important; transform: none !important; filter: none !important; } }

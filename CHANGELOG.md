@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.8.1 — 2026-12-04
+
+- Log in feels smoother: each step fades and slides out while the next glides in, fields and buttons ease on focus and press, a wrong code gives a gentle shake, and dots show which step you're on.
+
 ## 1.8.0 — 2026-12-04
 
 - "Become a Founding Member": the offer reads as an exclusive opportunity (first 10, Transformation at $199/month for six months, saving $300, help shape the platform, no long-term commitment) with its own apply button.

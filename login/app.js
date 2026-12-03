@@ -6,16 +6,28 @@
   var M = window.MSP, h = M.h, clear = M.clear;
   var root = document.getElementById("app"), sb;
 
+  // Each step slides out and the next one glides in, keeping the card in place.
+  var stepN = 0;
   function screen(title, intro, body) {
-    clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" },
-      h("p", { class: "eyebrow", text: "Emerson Rocha Performance" }), h("h1", { text: title }), intro ? h("p", { class: "muted", text: intro }) : null, body)));
+    var card = h("div", { class: "card" },
+      h("p", { class: "eyebrow", text: "Emerson Rocha Performance" }), h("h1", { text: title }), intro ? h("p", { class: "muted", text: intro }) : null, body);
+    var dots = h("div", { class: "step-dots", "aria-hidden": "true" }, [0, 1, 2].map(function (i) { return h("i", { class: i === stepN ? "on" : "" }); }));
+    var next = h("div", { class: "wrap signin enter" }, card, dots);
+    var prev = root.querySelector(".signin");
+    var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    if (prev && !reduce) {
+      prev.classList.add("leave");
+      setTimeout(function () { clear(root).appendChild(next); requestAnimationFrame(function () { next.classList.remove("enter"); }); var f = next.querySelector("input"); if (f) f.focus({ preventScroll: true }); }, 220);
+    } else {
+      clear(root).appendChild(next); requestAnimationFrame(function () { requestAnimationFrame(function () { next.classList.remove("enter"); }); });
+    }
   }
   function err() { return h("p", { class: "error", hidden: true, role: "alert" }); }
-  function fail(e, msg) { e.textContent = msg; e.hidden = false; }
+  function fail(e, msg) { e.textContent = msg; e.hidden = false; var c = e.closest(".card"); if (c) { c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); } }
   function codeInput(id) { return h("input", { id: id, inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]*", placeholder: "6-digit code" }); }
 
   async function route() {
-    M.loading(root);
+    var cur = root.querySelector(".signin"); if (cur) { cur.classList.add("busy"); stepN = 2; } else M.loading(root);
     var s = (await sb.auth.getSession()).data.session;
     if (!s) return signIn();
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
@@ -49,6 +61,7 @@
   }
 
   function signIn(note) {
+    stepN = 0;
     var email = h("input", { id: "li-email", type: "email", autocomplete: "email", placeholder: "you@example.com" });
     var pw = h("input", { id: "li-pw", type: "password", autocomplete: "current-password" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Continue");
@@ -70,6 +83,7 @@
   }
 
   function signUp(prefill) {
+    stepN = 0;
     var email = h("input", { id: "su-email", type: "email", autocomplete: "email", value: prefill || "" });
     var pw = h("input", { id: "su-pw", type: "password", autocomplete: "new-password", minlength: "10" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Create account");
@@ -112,6 +126,7 @@
   }
 
   async function enroll() {
+    stepN = 1;
     var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Emerson Rocha Performance " + Date.now() });
     if (r.error) return screen("Can't set up the authenticator", "Supabase said: \"" + r.error.message + "\". In Supabase, check that Authentication → Multi-Factor → TOTP is enabled.", null);
     var f = r.data, code = codeInput("mfa-new"), e = err();
@@ -129,8 +144,9 @@
   }
 
   function verify(factorId) {
+    stepN = 1;
     var code = codeInput("mfa-code"), e = err(), btn = h("button", { class: "btn", type: "submit" }, "Log in");
-    screen("Enter your code", "Open your authenticator app and enter the 6-digit code for Emerson Rocha.",
+    screen("Enter your code", "Open your authenticator app and enter the 6-digit code for Emerson Rocha Performance.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true; btn.disabled = true;
         var v = await sb.auth.mfa.challengeAndVerify({ factorId: factorId, code: code.value.trim() });
