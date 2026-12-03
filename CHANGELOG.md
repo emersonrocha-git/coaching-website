@@ -2,6 +2,11 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.10.2 — 2026-12-04
+
+- **Log in** in the header now opens the real login (emersonrochaperformance.com/login). The demo stays available from the tour's "Try the live demo" button.
+- Contact email added to the privacy policy.
+
 ## 1.10.1 — 2026-12-04
 
 - Removed the Ask Milo AI assistant from the client portal, coach dashboard, demo and the homepage tour. `ANTHROPIC_API_KEY` is no longer used and can be deleted from Vercel.

@@ -28,9 +28,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at emerso
 
 - [ ] Check the bio wording in the "Your coach" section
 - [ ] Confirm Brian Buckmire is happy with his quote and photo; add one more client quote (get each client's OK to use their name)
-- [ ] Create the Stripe deposit link and add `DEPOSIT_PAYMENT_LINK` in Vercel (below)
-- [ ] Set up Supabase and add the two Vercel variables (below)
-- [ ] Put your contact email in `privacy.html` (replace `[CONTACT EMAIL]`)
+- [x] Create the Stripe deposit link and add `DEPOSIT_PAYMENT_LINK` in Vercel (below)
+- [x] Set up Supabase and add the two Vercel variables (below)
+- [x] Put your contact email in `privacy.html` (replace `[CONTACT EMAIL]`)
 
 ## Set up the client workflow (about 20 minutes)
 
@@ -86,7 +86,7 @@ Google login skips the email confirmation step. Everyone still enters their auth
 
 emersonrochaperformance.com/demo runs the real dashboard and portal on sample data stored only in the visitor's browser (no Supabase needed). Tap **Try as coach** or **Try as client**, any password, code **123456**. **Reset demo** in the black bar restores the sample data.
 
-The header's **Log in** button currently opens the demo. When real login is ready, change `href="/demo/"` back to `href="/login/"` in `index.html` (two places).
+The header's **Log in** button opens the real login. The tour's **Try the live demo** button opens the demo.
 
 ## Consult applications and the $50 deposit
 
