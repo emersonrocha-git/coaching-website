@@ -57,9 +57,10 @@
         btn.disabled = true;
         var r = await sb.auth.signUp({ email: email.value.trim().toLowerCase(), password: pw.value, options: { emailRedirectTo: location.origin + "/login/" } });
         btn.disabled = false;
-        if (r.error) return fail(e, r.error.message);
+        if (r.error) return fail(e, /rate limit|too many/i.test(r.error.message) ? "Too many emails were sent in the last hour. Try again later." : r.error.message);
         if (r.data.session) return route();
-        screen("Check your email", "We sent a confirmation link to " + email.value.trim() + ". Open it once, then you'll set up your authenticator app.", h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "Back to log in")));
+        if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) return fail(e, "That email already has an account. Go back and log in, or use Forgot password.");
+        screen("Check your email", "We sent a confirmation link to " + email.value.trim() + ". Open it on this device, then you'll set up your authenticator app. It can take a minute; check spam too.", h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "Back to log in")));
       } }, h("label", { class: "f" }, "Email", email), h("label", { class: "f" }, "Password", pw), e,
         h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "I have an account"))));
   }
@@ -123,6 +124,16 @@
     try { sb = await M.connect(); } catch (e) { return screen("Can't log in right now", e.message, null); }
     sb.auth.onAuthStateChange(function (event) { if (event === "PASSWORD_RECOVERY") newPassword(); });
     if (/type=recovery/.test(location.hash)) return; // the PASSWORD_RECOVERY event shows the new-password form
+    // A confirmation or reset link that failed comes back with an error in the address.
+    var q = new URLSearchParams(location.hash.slice(1) + "&" + location.search.slice(1));
+    if (q.get("error_description") || q.get("error")) {
+      history.replaceState(null, "", "/login/");
+      var why = q.get("error_code") === "otp_expired" || /expired|invalid/i.test(q.get("error_description") || "")
+        ? "That email link has expired or was already used. Log in below; if your email isn't confirmed yet, tap Create account again to get a new link."
+        : "That email link didn't work (" + (q.get("error_description") || q.get("error")) + "). Try logging in, or tap Create account again for a new link.";
+      return signIn(why);
+    }
+    if (/access_token=|type=signup/.test(location.hash)) history.replaceState(null, "", "/login/");
     try { await route(); } catch (e) { screen("Can't log in right now", e.message, null); }
   })();
 })();
