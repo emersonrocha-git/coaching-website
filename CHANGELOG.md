@@ -2,6 +2,10 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.5.3 — 2026-12-04
+
+- Form analysis rig: at the bottom of each rep, where lowering turns into lifting, the arm lines, elbow angle and a banner turn red with "✕ Near-full extension".
+
 ## 1.5.2 — 2026-12-03
 
 - New domain: emersonrochaperformance.com (site links, footer, login instructions and setup guide). mrshoulders.com redirects to it.
