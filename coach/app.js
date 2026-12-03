@@ -43,20 +43,20 @@
 
   function render() {
     var picker = h("select", { id: "client-picker", "aria-label": "Client" }, clients.map(function (c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }));
-    picker.addEventListener("change", async function () { cur = clients.find(function (c) { return c.id === picker.value; }); store("msp-coach-client", cur.id); await loadClient(); render(); });
+    picker.addEventListener("change", async function () { window.MSPLoader && MSPLoader.show(); cur = clients.find(function (c) { return c.id === picker.value; }); store("msp-coach-client", cur.id); await loadClient(); render(); window.MSPLoader && MSPLoader.hide(420); });
     var head = h("div", { class: "card" },
       h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" })),
         h("span", { class: "muted mono", text: clients.length + " client" + (clients.length === 1 ? "" : "s") })),
       clients.length ? h("label", { class: "f" }, "Client", picker) : null, addClientForm());
     var newCount = apps.filter(function (x) { return x.status === "new"; }).length;
     head.appendChild(h("div", { class: "actions" },
-      h("button", { class: "btn" + (view === "apps" ? "" : " ghost"), type: "button", onclick: function () { view = view === "apps" ? "client" : "apps"; render(); } },
+      h("button", { class: "btn" + (view === "apps" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "apps" ? "client" : "apps"; render(); } },
         view === "apps" ? "Back to clients" : "Applications" + (newCount ? " (" + newCount + " new)" : ""))));
     var main = h("main", { class: "wrap" }, head);
     if (view === "apps") { main.appendChild(appsView()); clear(root).append(M.topbar("Coach", signOut, email), main); return; }
     if (cur) {
       main.appendChild(h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
-        return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === t[0]), onclick: function () { tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
+        return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
       })));
       var panel = h("div", { class: "list" }); main.appendChild(panel);
       ({ log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);

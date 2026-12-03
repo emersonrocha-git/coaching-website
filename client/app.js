@@ -45,7 +45,7 @@
 
   function render() {
     var tabs = h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
-      return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === t[0]), onclick: function () { tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
+      return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
     }));
     var panel = h("div", { class: "list" });
     ({ workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);

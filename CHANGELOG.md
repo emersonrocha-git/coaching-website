@@ -2,6 +2,11 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.2.0 — 2026-12-03
+
+- Full-screen loading screen (the logo with a left-to-right shine) on every page load and refresh, when moving between pages, and when switching tabs or clients in the dashboard and portal.
+- Clearer login messages when an email link has expired, the email already has an account, or too many emails were sent.
+
 ## 1.1.1 — 2026-12-03
 
 - Deposit policy: the $50 is refunded only if you attend the consult and don't join. Missed calls without 24 hours' notice aren't refunded.
