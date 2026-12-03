@@ -1,6 +1,6 @@
 # Emerson Rocha Performance
 
-mrshoulders.com
+emersonrochaperformance.com
 
 The website for an online fitness and mindset coaching business: method, programs, coach bio, FAQ and an application form for a free video consult.
 
@@ -10,14 +10,14 @@ Brand guide: [BRAND.md](BRAND.md). Coach: Emerson Rocha, ISSA Certified Personal
 
 No build step. Push to `main` and Vercel redeploys.
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at mrshoulders.com/changelog.html. **With every release:** add a changelog entry and bump the version in two places in `index.html` (`<meta name="msp-version">` and the `v1.0.0` in the footer).
+What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at emersonrochaperformance.com/changelog.html. **With every release:** add a changelog entry and bump the version in two places in `index.html` (`<meta name="msp-version">` and the `v1.0.0` in the footer).
 
 | Piece | What it does | Where |
 | --- | --- | --- |
 | Website | The public homepage | `index.html` |
-| Log in | One page for everyone: the coach lands on the dashboard, clients on their portal | `login/` → mrshoulders.com/login |
-| Client portal | Clients see their workouts, routines, nutrition, goals and form videos | `client/` → mrshoulders.com/client |
-| Coach dashboard | You add clients and log everything that shows up in their portal | `coach/` → mrshoulders.com/coach |
+| Log in | One page for everyone: the coach lands on the dashboard, clients on their portal | `login/` → emersonrochaperformance.com/login |
+| Client portal | Clients see their workouts, routines, nutrition, goals and form videos | `client/` → emersonrochaperformance.com/client |
+| Coach dashboard | You add clients and log everything that shows up in their portal | `coach/` → emersonrochaperformance.com/coach |
 | Shared code | Sign-in, views, styles | `app/core.js`, `app/views.js`, `app/styles.css` |
 | AI form tracker | Pose tracking that runs in the browser (Google MediaPipe), rig overlay, slowed negatives | `app/tracker.js`, model in `app/vendor/mediapipe/` |
 | Database + sign-in | Supabase. Row-level security: clients see only their own records | `supabase/schema.sql` |
@@ -41,7 +41,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at mrshou
 3. Make yourself the coach: in the SQL editor run this line with your own email:
    `insert into public.coaches (email) values (lower('you@example.com'));`
 4. Logins use a password plus an authenticator app. Open **Authentication → Multi-Factor** (or **MFA**) and make sure **TOTP / Authenticator app** is enabled. Leave **Confirm email** on under **Authentication → Providers → Email**: each person confirms their email once when they create their account. The default email templates are fine.
-5. Open **Authentication → URL Configuration**: set **Site URL** to `https://mrshoulders.com` and add `https://mrshoulders.com/login/` under **Redirect URLs**.
+5. Open **Authentication → URL Configuration**: set **Site URL** to `https://emersonrochaperformance.com` and add `https://emersonrochaperformance.com/login/` under **Redirect URLs**.
 6. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
 7. Supabase's built-in email sender is limited to a few emails an hour. Before you have more than a handful of clients, add your own email sender under **Authentication → SMTP Settings** (Resend, Postmark or similar).
 
@@ -51,8 +51,8 @@ In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and 
 
 ### 3. Day to day
 
-- **Add a client:** sign in at mrshoulders.com/coach, open **Add a client**, enter their name and email. You can log sessions for them right away.
-- **Logging in:** everyone uses mrshoulders.com/login (the **Log in** button in the header).
+- **Add a client:** sign in at emersonrochaperformance.com/coach, open **Add a client**, enter their name and email. You can log sessions for them right away.
+- **Logging in:** everyone uses emersonrochaperformance.com/login (the **Log in** button in the header).
   - **First time:** tap **Create account**, use the email you were added with, pick a password (10+ characters), and open the confirmation email once. Then scan the QR code with an authenticator app (Google Authenticator, Authy, 1Password) and enter its 6-digit code.
   - **Every time after:** email, password, then the 6-digit code from the app. You land on the dashboard; clients land on their portal.
   - **Lost phone:** in Supabase, open **Authentication → Users**, pick the person, and remove their MFA factor. Next login they scan a new QR code.
@@ -70,7 +70,7 @@ Google login skips the email confirmation step. Everyone still enters their auth
 
 1. Go to [console.cloud.google.com](https://console.cloud.google.com), create a project called "Emerson Rocha Performance", then open **APIs & Services → OAuth consent screen**. Choose **External**, app name "Emerson Rocha Performance", your email as support and developer contact, and **Publish** the app.
 2. Open **APIs & Services → Credentials → Create credentials → OAuth client ID**. Type: **Web application**.
-   - **Authorized JavaScript origins:** `https://mrshoulders.com`
+   - **Authorized JavaScript origins:** `https://emersonrochaperformance.com`
    - **Authorized redirect URIs:** the callback URL Supabase shows in the next step (it looks like `https://abcdxyz.supabase.co/auth/v1/callback`).
 3. In Supabase, open **Authentication → Sign In / Providers → Google**, turn it on, and paste the **Client ID** and **Client secret** from Google. Save.
 4. Clients must use Google with the **same Gmail address** you added them under.
@@ -84,7 +84,7 @@ Google login skips the email confirmation step. Everyone still enters their auth
 
 ## Demo login
 
-mrshoulders.com/demo runs the real dashboard and portal on sample data stored only in the visitor's browser (no Supabase needed). Tap **Try as coach** or **Try as client**, any password, code **123456**. **Reset demo** in the black bar restores the sample data.
+emersonrochaperformance.com/demo runs the real dashboard and portal on sample data stored only in the visitor's browser (no Supabase needed). Tap **Try as coach** or **Try as client**, any password, code **123456**. **Reset demo** in the black bar restores the sample data.
 
 The header's **Log in** button currently opens the demo. When real login is ready, change `href="/demo/"` back to `href="/login/"` in `index.html` (two places).
 
@@ -102,10 +102,14 @@ Until `DEPOSIT_PAYMENT_LINK` is set, applications still save, and the confirmati
 
 1. Sign in at [vercel.com](https://vercel.com) with **Continue with GitHub**.
 2. Click **Add New → Project** and pick the `coaching-website` repository. Leave Framework Preset set to **Other** and click **Deploy**.
-3. Connect the domain: in the project open **Settings → Domains**, add `mrshoulders.com`, and let Vercel also add `www.mrshoulders.com`.
-4. Vercel then lists the DNS records to create. Add them where you bought mrshoulders.com (usually an **A** record for `mrshoulders.com` and a **CNAME** for `www`). The site goes live once DNS updates, usually within an hour, and Vercel sets up HTTPS on its own.
+3. Connect the domain: in the project open **Settings → Domains**, add `emersonrochaperformance.com`, and let Vercel also add `www.emersonrochaperformance.com`.
+4. Vercel then lists the DNS records to create. Add them where you bought emersonrochaperformance.com (usually an **A** record for `emersonrochaperformance.com` and a **CNAME** for `www`). The site goes live once DNS updates, usually within an hour, and Vercel sets up HTTPS on its own.
 
 Every push to `main` redeploys the site automatically.
+
+## Moving from mrshoulders.com
+
+Keep mrshoulders.com in Vercel (Settings → Domains → Edit → **Redirect to** emersonrochaperformance.com, 308) so old links still work. In Supabase, keep both domains under Redirect URLs until nobody uses the old one.
 
 ## Logo
 

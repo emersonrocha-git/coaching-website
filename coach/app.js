@@ -128,10 +128,10 @@
         try {
           var row = M.check(await sb.from("clients").insert({ full_name: name.value.trim(), email: em }).select().single());
           await loadClients(); cur = row; store("msp-coach-client", row.id); await loadClient(); render();
-          M.toast(row.full_name + " added. They create their login at mrshoulders.com/login with " + em);
+          M.toast(row.full_name + " added. They create their login at emersonrochaperformance.com/login with " + em);
         } catch (ex) { M.toast(/duplicate/.test(ex.message) ? "That email is already a client." : ex.message); }
       } }, h("div", { class: "row" }, h("label", { class: "f" }, "Name", name), h("label", { class: "f" }, "Email", mail)),
-        h("p", { class: "muted", text: "They create their login at mrshoulders.com/login with this email (password + authenticator app). You can log sessions for them right away." }),
+        h("p", { class: "muted", text: "They create their login at emersonrochaperformance.com/login with this email (password + authenticator app). You can log sessions for them right away." }),
         h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Add client"))));
     return det;
   }

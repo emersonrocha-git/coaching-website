@@ -2,6 +2,10 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.5.2 — 2026-12-03
+
+- New domain: emersonrochaperformance.com (site links, footer, login instructions and setup guide). mrshoulders.com redirects to it.
+
 ## 1.5.1 — 2026-12-03
 
 - Fixed the login and demo pages, which a merge had broken in 1.5.0.
