@@ -2,6 +2,10 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.4.1 — 2026-12-03
+
+- Second before and after in the coach section, labelled "Two years natural".
+
 ## 1.4.0 — 2026-12-03
 
 - Messages: clients message Emerson from a Messages tab in their portal; Emerson replies from the dashboard.
