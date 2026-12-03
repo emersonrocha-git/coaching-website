@@ -417,7 +417,13 @@ footer a:hover { color: var(--ink); }
 
 /* ---------- Matte black luxury layer ---------- */
 html:root { --msp-load-bg: #0A0A0A; --msp-load-ink: #E6E6E6; --msp-load-shine: #6A6A6A; }
-body { background: radial-gradient(1100px 520px at 18% -8%, rgb(255 255 255 / .07), transparent 62%), radial-gradient(900px 600px at 100% 30%, rgb(255 255 255 / .035), transparent 60%), var(--bg); background-attachment: fixed; }
+body { background:
+  radial-gradient(1200px 560px at 15% -10%, rgb(255 255 255 / .12), transparent 60%),
+  radial-gradient(800px 520px at 100% 22%, rgb(255 255 255 / .06), transparent 62%),
+  linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .045) 46%, rgb(255 255 255 / .015) 52%, transparent 66%),
+  linear-gradient(180deg, #111111 0%, #0A0A0A 40%, #080808 100%);
+  background-attachment: fixed; }
+.method, .programs, .philosophy, .form-ai { background: linear-gradient(115deg, rgb(255 255 255 / .03) 0%, transparent 35%), linear-gradient(180deg, rgb(20 20 20 / .85) 0%, rgb(10 10 10 / .85) 100%); }
 .bar { background: rgb(10 10 10 / .78); border-bottom-color: var(--line); }
 .method, .programs, .philosophy, .form-ai { background: linear-gradient(180deg, #111111 0%, #0B0B0B 100%); border-block-color: var(--line); }
 .log, .plan, .quote, .track-card, .workflow, #apply-form, .success, .coach-note, .creds span, .founding {
