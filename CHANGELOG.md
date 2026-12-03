@@ -2,9 +2,9 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
-## 1.5.0 (trial) — 2026-12-03
+## 1.5.0 — 2026-12-03
 
-- Trying the name **Emerson Rocha Performance** instead of Mr. Shoulders Performance across the site, login, dashboard, portal, privacy page and logo images. The domain stays mrshoulders.com.
+- New name: **Emerson Rocha Performance** (was Mr. Shoulders Performance) across the site, login, demo, dashboard, portal, privacy page and logo images. The shoulders M logo stays. The domain stays mrshoulders.com for now.
 
 ## 1.4.5 — 2026-12-03
 

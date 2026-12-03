@@ -103,7 +103,7 @@ Until `DEPOSIT_PAYMENT_LINK` is set, applications still save, and the confirmati
 1. Sign in at [vercel.com](https://vercel.com) with **Continue with GitHub**.
 2. Click **Add New → Project** and pick the `coaching-website` repository. Leave Framework Preset set to **Other** and click **Deploy**.
 3. Connect the domain: in the project open **Settings → Domains**, add `mrshoulders.com`, and let Vercel also add `www.mrshoulders.com`.
-4. Vercel then lists the DNS records to create. Add them where you bought MrShoulders.com (usually an **A** record for `mrshoulders.com` and a **CNAME** for `www`). The site goes live once DNS updates, usually within an hour, and Vercel sets up HTTPS on its own.
+4. Vercel then lists the DNS records to create. Add them where you bought mrshoulders.com (usually an **A** record for `mrshoulders.com` and a **CNAME** for `www`). The site goes live once DNS updates, usually within an hour, and Vercel sets up HTTPS on its own.
 
 Every push to `main` redeploys the site automatically.
 

@@ -116,7 +116,7 @@
     var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Emerson Rocha " + Date.now() });
     if (r.error) return screen("Can't set up the authenticator", r.error.message, null);
 =======
-    var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Mr. Shoulders " + Date.now() });
+    var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Emerson Rocha Performance " + Date.now() });
     if (r.error) return screen("Can't set up the authenticator", "Supabase said: \"" + r.error.message + "\". In Supabase, check that Authentication → Multi-Factor → TOTP is enabled.", null);
 >>>>>>> main
     var f = r.data, code = codeInput("mfa-new"), e = err();
