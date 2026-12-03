@@ -112,13 +112,8 @@
   }
 
   async function enroll() {
-<<<<<<< HEAD
-    var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Emerson Rocha " + Date.now() });
-    if (r.error) return screen("Can't set up the authenticator", r.error.message, null);
-=======
     var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Emerson Rocha Performance " + Date.now() });
     if (r.error) return screen("Can't set up the authenticator", "Supabase said: \"" + r.error.message + "\". In Supabase, check that Authentication → Multi-Factor → TOTP is enabled.", null);
->>>>>>> main
     var f = r.data, code = codeInput("mfa-new"), e = err();
     var secret = h("code", { class: "mono", style: "word-break:break-all", text: f.totp.secret });
     screen("Set up your authenticator app", "Scan this QR code with Google Authenticator, Authy, 1Password or similar, then enter the 6-digit code it shows.",

@@ -2,6 +2,11 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.5.1 — 2026-12-03
+
+- Fixed the login and demo pages, which a merge had broken in 1.5.0.
+- Hugo's text thread no longer includes the "masseuse" message.
+
 ## 1.5.0 — 2026-12-03
 
 - New name: **Emerson Rocha Performance** (was Mr. Shoulders Performance) across the site, login, demo, dashboard, portal, privacy page and logo images. The shoulders M logo stays. The domain stays mrshoulders.com for now.
