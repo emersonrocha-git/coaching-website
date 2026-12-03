@@ -1,0 +1,9 @@
+{
+  "name": "emerson-rocha-performance",
+  "private": true,
+  "description": "Emerson Rocha Performance website and client workflow. No build step; Vercel serves the files and runs api/.",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

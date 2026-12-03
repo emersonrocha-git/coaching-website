@@ -82,6 +82,15 @@ Google login skips the email confirmation step. Everyone still enters their auth
 - Live delivery uses Supabase Realtime, which `supabase/schema.sql` switches on for messages. Without it, new messages still show up within 20 seconds.
 - Notifications need the dashboard open in a browser tab. Phone notifications while the site is closed are a possible next step.
 
+## Ask Milo (AI assistant)
+
+Milo is the AI assistant in the client portal and coach dashboard (the **Ask Milo** button, bottom right). He answers training, nutrition-basics and how-to questions using the client's own workouts, goals and nutrition targets, and points anything medical or program-changing back to you. He runs on Claude through `api/milo.js`.
+
+1. Get an API key at [console.anthropic.com](https://console.anthropic.com) → **API Keys**, and add billing there (pay per use).
+2. In Vercel, add it as `ANTHROPIC_API_KEY`, then redeploy.
+
+Only signed-in users who passed the authenticator step can ask Milo, and he can only read what the database lets that user see. Each user can ask about 40 questions an hour. In the demo, Milo gives a sample answer instead.
+
 ## Demo login
 
 emersonrochaperformance.com/demo runs the real dashboard and portal on sample data stored only in the visitor's browser (no Supabase needed). Tap **Try as coach** or **Try as client**, any password, code **123456**. **Reset demo** in the black bar restores the sample data.

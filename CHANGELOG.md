@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.9.0 — 2026-12-04
+
+- **Ask Milo**: an AI assistant (powered by Claude) in the client portal and coach dashboard. Milo answers questions about training, nutrition basics and the app using the client's own workouts, goals and targets, streams his answers, and sends anything medical or program-changing back to Emerson. Turn on with `ANTHROPIC_API_KEY` in Vercel. The demo shows a sample answer.
+
 ## 1.8.1 — 2026-12-04
 
 - Log in feels smoother: each step fades and slides out while the next glides in, fields and buttons ease on focus and press, a wrong code gives a gentle shake, and dots show which step you're on.
