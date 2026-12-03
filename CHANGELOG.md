@@ -4,7 +4,7 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 
 ## 1.6.2 — 2026-12-04
 
-- Hugo's review: the text thread is reworded to keep the same meaning in cleaner language, labelled "From a real text, lightly edited".
+- Hugo's review: the text thread is reworded to keep the same meaning in cleaner language, labelled "Text from Hugo".
 
 ## 1.6.1 — 2026-12-04
 
