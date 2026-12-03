@@ -2,6 +2,12 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.8.0 — 2026-12-04
+
+- "Become a Founding Member": the offer reads as an exclusive opportunity (first 10, Transformation at $199/month for six months, saving $300, help shape the platform, no long-term commitment) with its own apply button.
+- "How the packages differ": a comparison table of Essential, Transformation and Private across training, dashboard, nutrition, AI form tracker, habits, check-ins, messaging, video calls and program adjustments. Fits on phones without sideways scrolling.
+- Header fits on the smallest phones again.
+
 ## 1.7.0 — 2026-12-04
 
 - New look: matte black with a slightly shiny background (soft top light and a faint diagonal sheen), charcoal and graphite grey accents, polished silver buttons and metallic headlines.

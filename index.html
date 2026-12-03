@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Cpath d='M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5' fill='none' stroke='currentColor' stroke-width='7.6'/%3E%3Cpath d='M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z'/%3E%3Cpath d='M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z'/%3E%3Ccircle cx='32' cy='8.6' r='5.4'/%3E%3C/svg%3E">
 <title>Emerson Rocha Performance</title>
-<meta name="msp-version" content="1.7.0">
+<meta name="msp-version" content="1.8.0">
 <meta name="description" content="Building your dream body while developing the habits necessary to sustain it. 1:1 coaching with Emerson Rocha.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -105,6 +105,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .bar-actions { display: flex; gap: 8px; flex: none; }
 .logo-name { white-space: nowrap; }
 @media (max-width: 420px) { .bar .btn { padding: 9px 11px; font-size: .8125rem; } .bar .wrap { gap: 8px; } .logo { gap: 7px; } .logo-mark { width: 28px; height: 28px; } .logo-name { font-size: .9375rem; } .logo-sub { font-size: .5rem; letter-spacing: .26em; } }
+@media (max-width: 380px) { .bar-actions { gap: 5px; } .logo-mark { width: 24px !important; height: 24px !important; } .logo { gap: 6px !important; } .logo-name { font-size: .8125rem !important; } .logo-sub { letter-spacing: .2em !important; } .bar .btn { padding: 8px 9px !important; } }
 @media (max-width: 1060px) { .nav { display: none; } }
 
 /* Hero */
@@ -465,6 +466,35 @@ footer { border-top-color: var(--line); }
 .steps { border-top-color: #8A8A8A; }
 .msg.client { background: #2A2A2A; }
 :root { --muted: #A6A6A6; }
+
+/* founding member + comparison table */
+.founding { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 32px; padding: clamp(22px, 3vw, 32px); border-radius: 12px; border: 1px solid rgb(255 255 255 / .22) !important; }
+@media (max-width: 760px) { .founding { grid-template-columns: minmax(0, 1fr); } .founding .btn { width: 100%; } }
+.founding-copy { display: grid; gap: 10px; max-width: 64ch; }
+.founding h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.founding p { color: var(--muted); }
+.founding p b { color: var(--ink); }
+.founding .founding-fine { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.compare { margin-top: clamp(36px, 5vw, 56px); display: grid; gap: 16px; }
+.compare h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
+.compare-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%); }
+.compare table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: .9375rem; }
+.compare th, .compare td { padding: 14px 18px; text-align: center; border-bottom: 1px solid var(--line); }
+.compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom: 0; }
+.compare thead th { font-family: var(--f-mono); font-weight: 500; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.compare th[scope="row"], .compare thead th:first-child { text-align: left; font-weight: 600; color: var(--ink); }
+.compare thead th:first-child { font-weight: 500; color: var(--muted); }
+.compare td { color: var(--muted); }
+.compare .hl { background: rgb(255 255 255 / .05); color: var(--ink); }
+.compare thead .hl { color: var(--ink); }
+.compare .yes { color: var(--ink); font-weight: 700; }
+.compare .no { color: #5A5A5A; }
+@media (max-width: 600px) {
+  .compare table { min-width: 0; font-size: .8125rem; table-layout: fixed; }
+  .compare th, .compare td { padding: 11px 4px; }
+  .compare th[scope="row"], .compare thead th:first-child { padding-left: 12px; width: 34%; }
+  .compare thead th { font-size: .5625rem; letter-spacing: .02em; }
+}
 </style>
 <script src="/app/loader.js"></script>
 </head>
@@ -659,8 +689,15 @@ footer { border-top-color: var(--line); }
         </dl>
       </div>
       <div class="founding">
-        <p class="eyebrow">Founding members · 10 spots</p>
-        <p><b>The first 10 clients get Transformation for $199/month</b>, locked in for six months. After that, Transformation is $249/month for new clients.</p>
+        <div class="founding-copy">
+          <p class="eyebrow">Founding members · Limited to 10</p>
+          <h3>Become a Founding Member</h3>
+          <p>Be among the first 10 individuals to experience Emerson Rocha Performance.</p>
+          <p>Founding members receive full access to the Transformation program at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
+          <p>Your feedback will help shape the future of the coaching experience as we continue to develop our platform.</p>
+          <p class="founding-fine">No long-term commitment. Limited availability.</p>
+        </div>
+        <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply as a founding member</a>
       </div>
       <div class="plans">
         <div class="plan">
@@ -704,6 +741,25 @@ footer { border-top-color: var(--line); }
         </div>
       </div>
       <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention.</p>
+      <div class="compare">
+        <h3>How the packages differ</h3>
+        <div class="compare-scroll">
+          <table>
+            <thead><tr><th scope="col">Benefits</th><th scope="col">Essential</th><th scope="col" class="hl">Transformation</th><th scope="col">Private</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Personalized training</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Progress dashboard</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Nutritional guidance</th><td>Basic</td><td class="hl">Advanced</td><td>Advanced</td></tr>
+              <tr><th scope="row">AI form tracker</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Habit development</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Check-ins</th><td>Monthly</td><td class="hl">Weekly</td><td>Weekly</td></tr>
+              <tr><th scope="row">Direct messaging</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl">Standard</td><td>Priority</td></tr>
+              <tr><th scope="row">Private video calls</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Program adjustments</th><td>Monthly</td><td class="hl">As needed</td><td>Priority</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -940,7 +996,7 @@ footer { border-top-color: var(--line); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.7.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.8.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
       <a href="#programs">Programs</a>
       <a href="#faq">FAQ</a>
@@ -1086,7 +1142,7 @@ footer { border-top-color: var(--line); }
 (function () {
   if (!("IntersectionObserver" in window)) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  var sel = ".about-copy, .founding, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
+  var sel = ".about-copy, .founding, .compare, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var vh = window.innerHeight || 800;
   var io = new IntersectionObserver(function (entries) {
