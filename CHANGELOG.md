@@ -2,6 +2,11 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.6.1 — 2026-12-04
+
+- FAQ: "Do I have to fit a set schedule?" Your training regimen and days are recommended around your schedule.
+- The form section is now called **AI Form Analysis** (menu and section label).
+
 ## 1.6.0 — 2026-12-04
 
 - AI rig in the app: every recorded or uploaded set is tracked rep by rep. While you lift, the line from hips to hand lights up and the rig gives a verdict for that rep: green "✓ Full extension" only when the arm is fully straight (170° or more), red "✕ Near-full extension" otherwise. Presses and squats get the same check for depth.
