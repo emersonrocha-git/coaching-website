@@ -10,12 +10,12 @@
   async function start() {
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
     var s = (await sb.auth.getSession()).data.session;
-    if (!s) return location.replace("/login/");
+    if (!s) return location.replace(M.base ? M.base + "/" : "/login/");
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
-    if (aal.currentLevel !== "aal2") return location.replace("/login/");
+    if (aal.currentLevel !== "aal2") return location.replace(M.base ? M.base + "/" : "/login/");
     email = s.user.email;
     var ok = (await sb.rpc("is_coach")).data;
-    if (!ok) return location.replace("/client/");
+    if (!ok) return location.replace(M.base + "/client/");
     await loadClients(); await loadApps(); await loadUnread();
     MSPMessages.subscribe(sb, "client", onClientMessage, async function () { await loadUnread(); updateBadges(); });
     var last = store("msp-coach-client"); cur = clients.find(function (c) { return c.id === last; }) || clients[0] || null;
@@ -24,7 +24,7 @@
     render();
   }
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the dashboard" }), h("p", { text: msg })))); }
-  async function signOut() { await sb.auth.signOut(); location.replace("/login/"); }
+  async function signOut() { await sb.auth.signOut(); location.replace(M.base ? M.base + "/" : "/login/"); }
 
   async function loadUnread() {
     var r = await sb.from("messages").select("client_id").eq("sender", "client").is("read_at", null).limit(1000);

@@ -73,7 +73,7 @@
   // ---------- topbar + sign-in screen
   function topbar(label, onSignOut, email) {
     return h("header", { class: "topbar" }, h("div", { class: "wrap" },
-      h("a", { class: "brand", href: "/", "aria-label": "Mr. Shoulders Performance home" },
+      h("a", { class: "brand", href: (window.MSP_BASE ? window.MSP_BASE + "/" : "/"), "aria-label": "Mr. Shoulders Performance home" },
         h("span", { html: LOGO }), h("span", null, h("b", { text: "Mr. Shoulders" }), h("small", { text: label }))),
       email ? h("div", { class: "who" }, h("span", { text: email }), h("button", { class: "btn ghost small", type: "button", onclick: onSignOut }, "Sign out")) : null));
   }
@@ -179,6 +179,6 @@
     return pts;
   }
 
-  window.MSP = { loading: loading, h: h, clear: clear, toast: toast, status: status, fmtDate: fmtDate, today: today, num: num, fmtNum: fmtNum,
+  window.MSP = { base: window.MSP_BASE || "", loading: loading, h: h, clear: clear, toast: toast, status: status, fmtDate: fmtDate, today: today, num: num, fmtNum: fmtNum,
     connect: connect, check: check, topbar: topbar, signInScreen: signInScreen, lineChart: lineChart, progressPoints: progressPoints, LOGO: LOGO };
 })();

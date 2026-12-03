@@ -82,6 +82,12 @@ Google login skips the email confirmation step. Everyone still enters their auth
 - Live delivery uses Supabase Realtime, which `supabase/schema.sql` switches on for messages. Without it, new messages still show up within 20 seconds.
 - Notifications need the dashboard open in a browser tab. Phone notifications while the site is closed are a possible next step.
 
+## Demo login
+
+mrshoulders.com/demo runs the real dashboard and portal on sample data stored only in the visitor's browser (no Supabase needed). Tap **Try as coach** or **Try as client**, any password, code **123456**. **Reset demo** in the black bar restores the sample data.
+
+The header's **Log in** button currently opens the demo. When real login is ready, change `href="/demo/"` back to `href="/login/"` in `index.html` (two places).
+
 ## Consult applications and the $50 deposit
 
 Applications from the homepage form save straight into Supabase (no form service needed) and show up under **Applications** in your coach dashboard. After applying, the visitor gets a **Pay $50 deposit** button.
