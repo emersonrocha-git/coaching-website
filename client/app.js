@@ -25,7 +25,6 @@
       await loadUnread(); updateBadge();
     }, async function () { await loadUnread(); updateBadge(); });
     render();
-    window.MSPMilo && MSPMilo.mount(sb);
   }
 
   async function load() {

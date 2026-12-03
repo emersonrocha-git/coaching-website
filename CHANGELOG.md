@@ -2,6 +2,11 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.10.1 — 2026-12-04
+
+- Removed the Ask Milo AI assistant from the client portal, coach dashboard, demo and the homepage tour. `ANTHROPIC_API_KEY` is no longer used and can be deleted from Vercel.
+- Tour screenshots retaken without the Milo button.
+
 ## 1.10.0 — 2026-12-04
 
 - **See exactly what you get**: a product tour on the homepage with the real app screens (workouts, live logging, nutrition, goals, AI Form Analysis, messages, Ask Milo) in a phone frame. Rotates on its own, tap any feature to jump to it, with a "Try the live demo" button. Added to the menu as "The App".

@@ -22,7 +22,6 @@
     tab = store("msp-coach-tab") || tab;
     if (cur) await loadClient();
     render();
-    window.MSPMilo && MSPMilo.mount(sb, { clientId: function () { return view === "client" && cur ? cur.id : null; } });
   }
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the dashboard" }), h("p", { text: msg })))); }
   async function signOut() { await sb.auth.signOut(); location.replace(M.base ? M.base + "/" : "/login/"); }
