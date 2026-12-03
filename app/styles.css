@@ -150,3 +150,12 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .capture-actions .btn { padding: 16px; font-size: 1rem; }
 .file-btn { position: relative; overflow: hidden; }
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* Loading: the logo with a shine sweeping left to right */
+.loader { min-height: 60vh; display: grid; place-items: center; }
+.loader-mark { width: 88px; height: 88px;
+  -webkit-mask: url("/logo/mark-black.svg") center / contain no-repeat; mask: url("/logo/mark-black.svg") center / contain no-repeat;
+  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 38%, color-mix(in srgb, var(--ink) 25%, var(--bg)) 50%, var(--ink) 62%, var(--ink) 100%) 0 0 / 300% 100%;
+  animation: shine 1.4s ease-in-out infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .loader-mark { animation: none; } }

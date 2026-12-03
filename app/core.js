@@ -42,6 +42,10 @@
     el.lastChild.hidden = frac == null; if (frac != null) el.lastChild.firstChild.style.width = Math.round(frac * 100) + "%";
   }
 
+  function loading(root, label) {
+    clear(root).appendChild(h("div", { class: "loader", role: "status", "aria-label": label || "Loading" }, h("div", { class: "loader-mark" })));
+  }
+
   function fmtDate(d) {
     if (!d) return "";
     var dt = new Date(d.length === 10 ? d + "T12:00:00" : d);
@@ -175,6 +179,6 @@
     return pts;
   }
 
-  window.MSP = { h: h, clear: clear, toast: toast, status: status, fmtDate: fmtDate, today: today, num: num, fmtNum: fmtNum,
+  window.MSP = { loading: loading, h: h, clear: clear, toast: toast, status: status, fmtDate: fmtDate, today: today, num: num, fmtNum: fmtNum,
     connect: connect, check: check, topbar: topbar, signInScreen: signInScreen, lineChart: lineChart, progressPoints: progressPoints, LOGO: LOGO };
 })();

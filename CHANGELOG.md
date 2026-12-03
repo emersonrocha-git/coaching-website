@@ -2,6 +2,13 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.1.0 — 2026-12-03
+
+- Log in with a password and an authenticator app (Google Authenticator, Authy, 1Password) instead of emailed codes. First-time setup scans a QR code; after that it's email, password and a 6-digit code.
+- The database requires the authenticator step for every request, so a password alone opens nothing.
+- New loading animation: the logo with a shine sweeping left to right.
+- Create account, forgot password and reset password screens.
+
 ## 1.0.1 — 2026-12-03
 
 - New coach bio: "The Philosophy Behind Mr. Shoulders Performance", ending with "Build the body. Develop the person. Sustain the transformation."

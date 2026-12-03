@@ -12,6 +12,8 @@
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
     var s = (await sb.auth.getSession()).data.session;
     if (!s) return location.replace("/login/");
+    var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
+    if (aal.currentLevel !== "aal2") return location.replace("/login/");
     await sb.rpc("link_client");
     var rows = M.check(await sb.from("clients").select("*").limit(1));
     if (!rows.length) { if ((await sb.rpc("is_coach")).data) return location.replace("/coach/"); return notSetUp(s.user.email); }

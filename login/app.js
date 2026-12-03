@@ -15,6 +15,7 @@
   function codeInput(id) { return h("input", { id: id, inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]*", placeholder: "6-digit code" }); }
 
   async function route() {
+    M.loading(root);
     var s = (await sb.auth.getSession()).data.session;
     if (!s) return signIn();
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};

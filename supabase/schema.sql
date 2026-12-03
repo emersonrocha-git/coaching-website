@@ -2,7 +2,8 @@
 -- Run this whole file once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- Safe to run again; it only creates what is missing.
 --
--- Who can see what (enforced by row-level security, not by the website):
+-- Who can see what (enforced by row-level security, not by the website).
+-- Everyone must log in with a password AND an authenticator-app code (AAL2):
 --   * The coach (any email listed in public.coaches) can read and change everything.
 --   * A client can read only their own records, once they sign in with the email
 --     the coach added them under. Clients can add their own nutrition logs and
@@ -18,12 +19,16 @@ create table if not exists public.coaches (
 alter table public.coaches enable row level security;
 -- No policies: the coaches list is managed only from the Supabase dashboard / SQL editor.
 
+-- Every read and write needs the authenticator-app step (AAL2), not just a password.
+create or replace function public.mfa_passed() returns boolean
+language sql stable as $$ select coalesce(auth.jwt() ->> 'aal', '') = 'aal2' $$;
+
 create or replace function public.is_coach() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from public.coaches c
     where c.email = lower(coalesce(auth.jwt() ->> 'email', ''))
-  );
+  ) and public.mfa_passed();
 $$;
 
 -- ---------------------------------------------------------------- clients
@@ -45,7 +50,7 @@ declare
   cid uuid;
   mail text := lower(coalesce(auth.jwt() ->> 'email', ''));
 begin
-  if auth.uid() is null or mail = '' then return null; end if;
+  if auth.uid() is null or mail = '' or not public.mfa_passed() then return null; end if;
   update public.clients set user_id = auth.uid()
    where email = mail and (user_id is null or user_id = auth.uid())
    returning id into cid;
@@ -56,7 +61,7 @@ grant execute on function public.link_client() to authenticated;
 
 create or replace function public.my_client_id() returns uuid
 language sql stable security definer set search_path = public as $$
-  select id from public.clients where user_id = auth.uid() and active;
+  select id from public.clients where user_id = auth.uid() and active and public.mfa_passed();
 $$;
 
 drop policy if exists clients_coach on public.clients;
@@ -64,7 +69,7 @@ create policy clients_coach on public.clients for all to authenticated
   using (public.is_coach()) with check (public.is_coach());
 drop policy if exists clients_self_read on public.clients;
 create policy clients_self_read on public.clients for select to authenticated
-  using (user_id = auth.uid());
+  using (user_id = auth.uid() and public.mfa_passed());
 
 -- ---------------------------------------------------------------- workouts
 create table if not exists public.workouts (

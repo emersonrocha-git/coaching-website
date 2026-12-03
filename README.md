@@ -40,8 +40,8 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at mrshou
 2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and click **Run**.
 3. Make yourself the coach: in the SQL editor run this line with your own email:
    `insert into public.coaches (email) values (lower('you@example.com'));`
-4. Sign-in codes: open **Authentication → Emails → Magic Link** and put `{{ .Token }}` in the email body (for example "Your Mr. Shoulders sign-in code: {{ .Token }}"). The portal asks for the code, not a link.
-5. Open **Authentication → URL Configuration** and set **Site URL** to `https://mrshoulders.com`.
+4. Logins use a password plus an authenticator app. Open **Authentication → Multi-Factor** (or **MFA**) and make sure **TOTP / Authenticator app** is enabled. Leave **Confirm email** on under **Authentication → Providers → Email**: each person confirms their email once when they create their account. The default email templates are fine.
+5. Open **Authentication → URL Configuration**: set **Site URL** to `https://mrshoulders.com` and add `https://mrshoulders.com/login/` under **Redirect URLs**.
 6. Open **Project Settings → API** and copy the **Project URL** and the **anon public** key.
 7. Supabase's built-in email sender is limited to a few emails an hour. Before you have more than a handful of clients, add your own email sender under **Authentication → SMTP Settings** (Resend, Postmark or similar).
 
@@ -52,7 +52,11 @@ In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and 
 ### 3. Day to day
 
 - **Add a client:** sign in at mrshoulders.com/coach, open **Add a client**, enter their name and email. You can log sessions for them right away.
-- **Logging in:** everyone uses mrshoulders.com/login (the **Log in** button in the header). Enter the email, type the emailed code, and you land on the dashboard; clients land on their portal.
+- **Logging in:** everyone uses mrshoulders.com/login (the **Log in** button in the header).
+  - **First time:** tap **Create account**, use the email you were added with, pick a password (10+ characters), and open the confirmation email once. Then scan the QR code with an authenticator app (Google Authenticator, Authy, 1Password) and enter its 6-digit code.
+  - **Every time after:** email, password, then the 6-digit code from the app. You land on the dashboard; clients land on their portal.
+  - **Lost phone:** in Supabase, open **Authentication → Users**, pick the person, and remove their MFA factor. Next login they scan a new QR code.
+  - The database itself refuses every request that hasn't passed the authenticator step, so a stolen password alone opens nothing.
 - **Log a session:** pick the client, open **Log workout**, add exercises and sets, and save. It appears in their portal immediately. Drafts are kept on your phone if you get interrupted.
 - **Record a set:** on a client's **Form videos** tab, tap **Record a set**. The camera opens full screen; tap the button to start and again to stop. The clip is in that client's profile right away, and the AI tracking is added a few seconds later in the background (a bar at the bottom shows progress). Clients can do the same from **Form check** in their portal, or upload a video they already have.
 - **Review:** open a video, watch the rig with slowed negatives, and write your review. If the tracker couldn't follow a video, it says so and you review it by eye.

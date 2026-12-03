@@ -11,6 +11,8 @@
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
     var s = (await sb.auth.getSession()).data.session;
     if (!s) return location.replace("/login/");
+    var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
+    if (aal.currentLevel !== "aal2") return location.replace("/login/");
     email = s.user.email;
     var ok = (await sb.rpc("is_coach")).data;
     if (!ok) return location.replace("/client/");
@@ -102,10 +104,10 @@
         try {
           var row = M.check(await sb.from("clients").insert({ full_name: name.value.trim(), email: em }).select().single());
           await loadClients(); cur = row; store("msp-coach-client", row.id); await loadClient(); render();
-          M.toast(row.full_name + " added. They sign in at /client with " + em);
+          M.toast(row.full_name + " added. They create their login at mrshoulders.com/login with " + em);
         } catch (ex) { M.toast(/duplicate/.test(ex.message) ? "That email is already a client." : ex.message); }
       } }, h("div", { class: "row" }, h("label", { class: "f" }, "Name", name), h("label", { class: "f" }, "Email", mail)),
-        h("p", { class: "muted", text: "They sign in at mrshoulders.com/client with this email. You can log sessions for them right away." }),
+        h("p", { class: "muted", text: "They create their login at mrshoulders.com/login with this email (password + authenticator app). You can log sessions for them right away." }),
         h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Add client"))));
     return det;
   }
