@@ -34,7 +34,7 @@
   function updateBadges() {
     var b = document.getElementById("inbox-btn"); if (b) b.textContent = view === "msgs" ? "Back to clients" : "Messages" + (totalUnread() ? " (" + totalUnread() + " new)" : "");
     var t = document.querySelector('.tab[data-tab="messages"]'); if (t && cur) t.textContent = "Messages" + (unread[cur.id] ? " (" + unread[cur.id] + ")" : "");
-    document.title = (totalUnread() ? "(" + totalUnread() + ") " : "") + "Coach Dashboard · Mr. Shoulders Performance";
+    document.title = (totalUnread() ? "(" + totalUnread() + ") " : "") + "Coach Dashboard · Emerson Rocha Performance";
   }
   async function onClientMessage(m) {
     var c = clients.find(function (x) { return x.id === m.client_id; });

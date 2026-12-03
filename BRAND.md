@@ -1,4 +1,4 @@
-# Mr. Shoulders — Brand Philosophy
+# Emerson Rocha — Brand Philosophy
 
 Written by Emerson Rocha. Use this as the guide for all website copy, messaging and client experience.
 
@@ -12,7 +12,7 @@ Shown above the headline at the top of the website and in the footer.
 
 As a former personal trainer at a luxury fitness brand, I gained valuable experience in the luxury fitness industry, client development, and personalized training. While I respect that brand and the opportunities it provided me, I ultimately realized that my personal vision of coaching did not align with its business philosophy.
 
-Mr. Shoulders represents my desire to pursue that vision independently.
+Emerson Rocha represents my desire to pursue that vision independently.
 
 ## Purpose and philosophy
 
@@ -33,7 +33,7 @@ Physical transformation and personal development go hand in hand. Neither should
 
 ## Brand positioning
 
-Mr. Shoulders should represent a premium yet approachable coaching experience centered on authenticity, physical excellence, and personal evolution.
+Emerson Rocha should represent a premium yet approachable coaching experience centered on authenticity, physical excellence, and personal evolution.
 
 The brand should not position itself against any other fitness establishment. Instead, it should communicate an independent philosophy and a genuine commitment to the individual.
 
@@ -45,12 +45,12 @@ The central message:
 
 > Building your dream body while developing the habits necessary to sustain it.
 
-Mr. Shoulders is more than a fitness coaching service. It is a reflection of the belief that genuine work, authenticity, and meaningful transformation deserve to be rewarded.
+Emerson Rocha is more than a fitness coaching service. It is a reflection of the belief that genuine work, authenticity, and meaningful transformation deserve to be rewarded.
 
 ## Visual identity
 
 - Greyscale only: black, white and greys.
-- Logo: an "M" made of broad shoulders on long, lean arms, with a slim V taper in the middle and the head as the period in "Mr." Files are in `logo/`.
+- Logo: an "M" made of broad shoulders on long, lean arms, with a slim V taper in the middle and a head above. It works as an "M" of broad shoulders for the brand mark and doesn't depend on the business name. Files are in `logo/`.
 
 ## Naming
 

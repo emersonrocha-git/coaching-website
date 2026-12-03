@@ -50,7 +50,7 @@
   async function loadUnread() { var r = await sb.from("messages").select("id").eq("client_id", me.id).eq("sender", "coach").is("read_at", null); unread = (r.data || []).length; }
   function updateBadge() {
     var t = document.querySelector('.tab[data-tab="messages"]'); if (t) t.textContent = "Messages" + (unread ? " (" + unread + ")" : "");
-    document.title = (unread ? "(" + unread + ") " : "") + "Client Portal · Mr. Shoulders Performance";
+    document.title = (unread ? "(" + unread + ") " : "") + "Client Portal · Emerson Rocha Performance";
   }
   function messagesTab(p) {
     openThread = MSPMessages.thread(sb, me.id, "client", { title: "Message Emerson", subtitle: "Replies show up here", onChange: async function () { await loadUnread(); updateBadge(); } });

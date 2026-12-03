@@ -1,4 +1,4 @@
--- Mr. Shoulders Performance: client workflow database
+-- Emerson Rocha Performance: client workflow database
 -- Run this whole file once in Supabase: SQL Editor -> New query -> paste -> Run.
 -- Safe to run again; it only creates what is missing.
 --

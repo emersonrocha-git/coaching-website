@@ -1,4 +1,4 @@
-# Mr. Shoulders Performance
+# Emerson Rocha Performance
 
 mrshoulders.com
 
@@ -68,7 +68,7 @@ Who can see what is enforced by the database, not the website: you see everythin
 
 Google login skips the email confirmation step. Everyone still enters their authenticator code after it.
 
-1. Go to [console.cloud.google.com](https://console.cloud.google.com), create a project called "Mr Shoulders", then open **APIs & Services → OAuth consent screen**. Choose **External**, app name "Mr. Shoulders Performance", your email as support and developer contact, and **Publish** the app.
+1. Go to [console.cloud.google.com](https://console.cloud.google.com), create a project called "Emerson Rocha Performance", then open **APIs & Services → OAuth consent screen**. Choose **External**, app name "Emerson Rocha Performance", your email as support and developer contact, and **Publish** the app.
 2. Open **APIs & Services → Credentials → Create credentials → OAuth client ID**. Type: **Web application**.
    - **Authorized JavaScript origins:** `https://mrshoulders.com`
    - **Authorized redirect URIs:** the callback URL Supabase shows in the next step (it looks like `https://abcdxyz.supabase.co/auth/v1/callback`).
@@ -103,8 +103,8 @@ Every push to `main` redeploys the site automatically.
 
 ## Logo
 
-The mark is an "M" drawn as a pair of broad shoulders on long, lean arms. The head sits above it as the period in "Mr." Files in `logo/`:
+The mark is an "M" drawn as a pair of broad shoulders on long, lean arms. A head sits above it. Files in `logo/`:
 
 - `mark-black.svg`, `mark-white.svg`: the mark for light and dark backgrounds (sharp at any size, for print and merch)
 - `profile-light.png`, `profile-dark.png`: 1024 × 1024 profile pictures for Instagram, TikTok and others
-- `lockup-light.png`, `lockup-dark.png`: the mark with "Mr. Shoulders Performance", for banners and posts
+- `lockup-light.png`, `lockup-dark.png`: the mark with "Emerson Rocha Performance", for banners and posts

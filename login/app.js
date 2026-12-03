@@ -8,7 +8,7 @@
 
   function screen(title, intro, body) {
     clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" },
-      h("p", { class: "eyebrow", text: "Mr. Shoulders Performance" }), h("h1", { text: title }), intro ? h("p", { class: "muted", text: intro }) : null, body)));
+      h("p", { class: "eyebrow", text: "Emerson Rocha Performance" }), h("h1", { text: title }), intro ? h("p", { class: "muted", text: intro }) : null, body)));
   }
   function err() { return h("p", { class: "error", hidden: true, role: "alert" }); }
   function fail(e, msg) { e.textContent = msg; e.hidden = false; }
@@ -97,7 +97,7 @@
   }
 
   async function enroll() {
-    var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Mr. Shoulders " + Date.now() });
+    var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Emerson Rocha " + Date.now() });
     if (r.error) return screen("Can't set up the authenticator", r.error.message, null);
     var f = r.data, code = codeInput("mfa-new"), e = err();
     var secret = h("code", { class: "mono", style: "word-break:break-all", text: f.totp.secret });
@@ -115,7 +115,7 @@
 
   function verify(factorId) {
     var code = codeInput("mfa-code"), e = err(), btn = h("button", { class: "btn", type: "submit" }, "Log in");
-    screen("Enter your code", "Open your authenticator app and enter the 6-digit code for Mr. Shoulders.",
+    screen("Enter your code", "Open your authenticator app and enter the 6-digit code for Emerson Rocha.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true; btn.disabled = true;
         var v = await sb.auth.mfa.challengeAndVerify({ factorId: factorId, code: code.value.trim() });
