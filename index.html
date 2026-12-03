@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Cpath d='M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5' fill='none' stroke='currentColor' stroke-width='7.6'/%3E%3Cpath d='M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z'/%3E%3Cpath d='M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z'/%3E%3Ccircle cx='32' cy='8.6' r='5.4'/%3E%3C/svg%3E">
 <title>Emerson Rocha Performance</title>
-<meta name="msp-version" content="1.10.2">
+<meta name="msp-version" content="1.10.3">
 <meta name="description" content="Building your dream body while developing the habits necessary to sustain it. 1:1 coaching with Emerson Rocha.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -1043,7 +1043,7 @@ footer { border-top-color: var(--line); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.10.2 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.10.3 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
       <a href="#programs">Programs</a>
       <a href="#faq">FAQ</a>
@@ -1154,17 +1154,17 @@ footer { border-top-color: var(--line); }
         if (!cfg || !cfg.url) { show(false); return; }
         return fetch(cfg.url.replace(/\/$/, "") + "/rest/v1/applications", {
           method: "POST",
-          headers: { "Content-Type": "application/json", apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey, Prefer: "return=minimal" },
+          headers: Object.assign({ "Content-Type": "application/json", apikey: cfg.anonKey, Prefer: "return=minimal" }, cfg.anonKey.split(".").length === 3 ? { Authorization: "Bearer " + cfg.anonKey } : {}),
           body: JSON.stringify({ full_name: name, email: email.toLowerCase(), focus: focus, goal: goal, experience: data.Experience, plan: data.Program, timezone: data["Time zone"], call_times: times, website: $('f-website').value })
         }).then(function (r) {
-          if (!r.ok) throw new Error();
+          if (!r.ok) return r.text().then(function (t) { var m = ""; try { m = JSON.parse(t).message || ""; } catch (e) {} throw new Error("Error " + r.status + (m ? ": " + m : "")); });
           var dep = document.getElementById("deposit-btn");
           if (cfg.depositLink) { dep.href = cfg.depositLink + (cfg.depositLink.indexOf("?") < 0 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(email); dep.hidden = false; }
           else document.getElementById("success-next").textContent = "Next step: we'll email you a link for the $50 deposit to hold your consult. It comes off your first month if you join, and is refunded in full if you attend and don't. Missed calls without 24 hours' notice aren't refunded.";
           show(true);
         });
       })
-      .catch(function () { setError("consent", "We couldn't send your application. Check your connection and try again."); })
+      .catch(function (e) { setError("consent", "We couldn't send your application. Check your connection and try again." + (e && /^Error \d/.test(e.message) ? " (" + e.message + ")" : "")); })
       .then(function () { btn.disabled = false; });
   });
 

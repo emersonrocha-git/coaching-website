@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.10.3 — 2026-12-04
+
+- Fixed: applications couldn't save on new Supabase projects, which no longer give the website table access by default. `supabase/schema.sql` now grants it (row-level security still applies). The form also shows the database's error if a save fails.
+
 ## 1.10.2 — 2026-12-04
 
 - **Log in** in the header now opens the real login (emersonrochaperformance.com/login). The demo stays available from the tour's "Try the live demo" button.

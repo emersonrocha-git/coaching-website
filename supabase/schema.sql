@@ -326,3 +326,10 @@ create policy form_videos_obj_client_insert on storage.objects for insert to aut
 -- ---------------------------------------------------------------- add yourself as coach
 -- Replace the address below with the email you will sign in with, then run this line:
 -- insert into public.coaches (email) values (lower('you@example.com')) on conflict do nothing;
+
+-- ---------------------------------------------------------------- table access
+-- Newer Supabase projects don't give the website access to new tables automatically.
+-- Row-level security above still decides which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant insert on public.applications to anon;
