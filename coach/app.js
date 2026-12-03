@@ -3,8 +3,8 @@
   "use strict";
   var M = window.MSP, V = window.MSPViews, h = M.h, clear = M.clear;
   var root = document.getElementById("app");
-  var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], view = "client";
-  var TABS = [["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"]];
+  var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], view = "client", unread = {}, openThread = null;
+  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   async function start() {
@@ -16,7 +16,8 @@
     email = s.user.email;
     var ok = (await sb.rpc("is_coach")).data;
     if (!ok) return location.replace("/client/");
-    await loadClients(); await loadApps();
+    await loadClients(); await loadApps(); await loadUnread();
+    MSPMessages.subscribe(sb, "client", onClientMessage, async function () { await loadUnread(); updateBadges(); });
     var last = store("msp-coach-client"); cur = clients.find(function (c) { return c.id === last; }) || clients[0] || null;
     tab = store("msp-coach-tab") || tab;
     if (cur) await loadClient();
@@ -25,6 +26,23 @@
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the dashboard" }), h("p", { text: msg })))); }
   async function signOut() { await sb.auth.signOut(); location.replace("/login/"); }
 
+  async function loadUnread() {
+    var r = await sb.from("messages").select("client_id").eq("sender", "client").is("read_at", null).limit(1000);
+    unread = {}; (r.data || []).forEach(function (m) { unread[m.client_id] = (unread[m.client_id] || 0) + 1; });
+  }
+  function totalUnread() { return Object.keys(unread).reduce(function (n, k) { return n + unread[k]; }, 0); }
+  function updateBadges() {
+    var b = document.getElementById("inbox-btn"); if (b) b.textContent = view === "msgs" ? "Back to clients" : "Messages" + (totalUnread() ? " (" + totalUnread() + " new)" : "");
+    var t = document.querySelector('.tab[data-tab="messages"]'); if (t && cur) t.textContent = "Messages" + (unread[cur.id] ? " (" + unread[cur.id] + ")" : "");
+    document.title = (totalUnread() ? "(" + totalUnread() + ") " : "") + "Coach Dashboard · Mr. Shoulders Performance";
+  }
+  async function onClientMessage(m) {
+    var c = clients.find(function (x) { return x.id === m.client_id; });
+    MSPMessages.notify("New message from " + (c ? c.full_name.split(" ")[0] : "a client"), m.body);
+    if (openThread && openThread.clientId === m.client_id) await openThread.refresh();
+    await loadUnread(); updateBadges();
+    if (view === "msgs" && !openThread) render();
+  }
   async function loadApps() { var r = await sb.from("applications").select("*").order("created_at", { ascending: false }).limit(300); apps = r.error ? [] : r.data; }
   async function loadClients() { clients = M.check(await sb.from("clients").select("*").order("full_name")); }
   async function loadClient() {
@@ -51,17 +69,23 @@
     var newCount = apps.filter(function (x) { return x.status === "new"; }).length;
     head.appendChild(h("div", { class: "actions" },
       h("button", { class: "btn" + (view === "apps" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "apps" ? "client" : "apps"; render(); } },
-        view === "apps" ? "Back to clients" : "Applications" + (newCount ? " (" + newCount + " new)" : ""))));
+        view === "apps" ? "Back to clients" : "Applications" + (newCount ? " (" + newCount + " new)" : "")),
+      h("button", { id: "inbox-btn", class: "btn" + (view === "msgs" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "msgs" ? "client" : "msgs"; render(); } },
+        view === "msgs" ? "Back to clients" : "Messages" + (totalUnread() ? " (" + totalUnread() + " new)" : "")),
+      MSPMessages.notifyButton()));
     var main = h("main", { class: "wrap" }, head);
-    if (view === "apps") { main.appendChild(appsView()); clear(root).append(M.topbar("Coach", signOut, email), main); return; }
+    openThread = null;
+    if (view === "apps") { main.appendChild(appsView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
+    if (view === "msgs") { main.appendChild(inboxView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
     if (cur) {
       main.appendChild(h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
-        return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
+        return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
       })));
       var panel = h("div", { class: "list" }); main.appendChild(panel);
-      ({ log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
+      ({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
     }
     clear(root).append(M.topbar("Coach", signOut, email), main);
+    updateBadges();
   }
 
   var APP_STATUS = [["new", "New"], ["deposit_paid", "Deposit paid"], ["booked", "Consult booked"], ["joined", "Joined"], ["declined", "Didn't join"], ["refunded", "Deposit refunded"]];
@@ -234,6 +258,30 @@
           h("button", { class: "btn ghost small", type: "button", onclick: async function () { if (!confirmDelete("Delete this goal?")) return; try { M.check(await sb.from("goals").delete().eq("id", g.id)); await refresh(); } catch (ex) { M.toast(ex.message); } } }, "Delete"))));
     });
     p.appendChild(card);
+  }
+
+  function messagesTab(p) {
+    var t = MSPMessages.thread(sb, cur.id, "coach", { title: cur.full_name.split(" ")[0] + "'s messages", onChange: async function () { await loadUnread(); updateBadges(); } });
+    t.clientId = cur.id; openThread = t; p.appendChild(t.el);
+  }
+
+  function inboxView() {
+    var card = h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Messages" }), h("span", { class: "muted mono", text: totalUnread() + " unread" })));
+    var holder = h("div", { class: "list" }); card.appendChild(holder);
+    sb.from("messages").select("client_id, body, sender, created_at").order("created_at", { ascending: false }).limit(1000).then(function (r) {
+      var last = {}; (r.data || []).forEach(function (m) { if (!last[m.client_id]) last[m.client_id] = m; });
+      var ordered = clients.slice().sort(function (a, b) { var x = last[a.id], y = last[b.id]; return (y ? y.created_at : "") > (x ? x.created_at : "") ? 1 : -1; });
+      if (!clients.length) holder.appendChild(h("div", { class: "empty", text: "No clients yet." }));
+      ordered.forEach(function (c) {
+        var m = last[c.id], n = unread[c.id] || 0;
+        holder.appendChild(h("button", { class: "inbox-row" + (n ? " unread" : ""), type: "button", onclick: async function () {
+          window.MSPLoader && MSPLoader.show(); cur = c; store("msp-coach-client", c.id); view = "client"; tab = "messages"; store("msp-coach-tab", tab); await loadClient(); render(); window.MSPLoader && MSPLoader.hide(420);
+        } }, h("span", { class: "inbox-name" }, h("b", { text: c.full_name }), n ? h("span", { class: "pill solid", text: n + " new" }) : null),
+          h("span", { class: "muted inbox-last", text: m ? (m.sender === "coach" ? "You: " : "") + m.body : "No messages yet" }),
+          h("span", { class: "mono muted inbox-time", text: m ? MSPMessages.fmtTime(m.created_at) : "" })));
+      });
+    });
+    return card;
   }
 
   function formTab(p) {

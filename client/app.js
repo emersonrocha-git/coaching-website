@@ -6,7 +6,7 @@
   var sb, me, data = {}, tab = "workouts";
   try { tab = localStorage.getItem("msp-client-tab") || tab; } catch (e) {}
 
-  var TABS = [["workouts", "Workouts"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form check"]];
+  var TABS = [["workouts", "Workouts"], ["messages", "Messages"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form check"]];
 
   async function start() {
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
@@ -18,7 +18,12 @@
     var rows = M.check(await sb.from("clients").select("*").limit(1));
     if (!rows.length) { if ((await sb.rpc("is_coach")).data) return location.replace("/coach/"); return notSetUp(s.user.email); }
     me = rows[0];
-    await load();
+    await load(); await loadUnread();
+    MSPMessages.subscribe(sb, "coach", async function (m) {
+      MSPMessages.notify("New message from Emerson", m.body);
+      if (openThread) await openThread.refresh();
+      await loadUnread(); updateBadge();
+    }, async function () { await loadUnread(); updateBadge(); });
     render();
   }
 
@@ -41,16 +46,30 @@
       h("h1", { text: "Your workflow isn't set up yet" }),
       h("p", null, "You're signed in as ", h("b", { text: email }), ". Ask Emerson to add this email to your client profile, then sign in again."))));
   }
+  var unread = 0, openThread = null;
+  async function loadUnread() { var r = await sb.from("messages").select("id").eq("client_id", me.id).eq("sender", "coach").is("read_at", null); unread = (r.data || []).length; }
+  function updateBadge() {
+    var t = document.querySelector('.tab[data-tab="messages"]'); if (t) t.textContent = "Messages" + (unread ? " (" + unread + ")" : "");
+    document.title = (unread ? "(" + unread + ") " : "") + "Client Portal · Mr. Shoulders Performance";
+  }
+  function messagesTab(p) {
+    openThread = MSPMessages.thread(sb, me.id, "client", { title: "Message Emerson", subtitle: "Replies show up here", onChange: async function () { await loadUnread(); updateBadge(); } });
+    p.appendChild(openThread.el);
+    var nb = MSPMessages.notifyButton(); if (nb) p.appendChild(h("div", { class: "actions" }, nb, h("span", { class: "muted", text: "Get a notification when Emerson replies." })));
+  }
+
   async function signOut() { await sb.auth.signOut(); location.replace("/login/"); }
 
   function render() {
     var tabs = h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
-      return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
+      return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
     }));
+    openThread = null;
     var panel = h("div", { class: "list" });
-    ({ workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
+    ({ messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
     clear(root).append(M.topbar("Client portal", signOut, me.email),
       h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), tabs, panel));
+    updateBadge();
   }
 
   function workoutsTab(p) {

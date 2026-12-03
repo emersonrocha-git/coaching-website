@@ -235,6 +235,51 @@ drop trigger if exists goals_client_guard on public.goals;
 create trigger goals_client_guard before update on public.goals
   for each row execute function public.goals_client_guard();
 
+-- ---------------------------------------------------------------- messages
+-- One thread per client. Clients send and read their own thread; the coach sees every thread.
+create table if not exists public.messages (
+  id          uuid primary key default gen_random_uuid(),
+  client_id   uuid not null references public.clients (id) on delete cascade,
+  sender      text not null check (sender in ('client','coach')),
+  body        text not null check (length(btrim(body)) between 1 and 4000),
+  created_at  timestamptz not null default now(),
+  read_at     timestamptz
+);
+create index if not exists messages_client_idx on public.messages (client_id, created_at);
+alter table public.messages enable row level security;
+drop policy if exists messages_coach on public.messages;
+create policy messages_coach on public.messages for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+drop policy if exists messages_client_read on public.messages;
+create policy messages_client_read on public.messages for select to authenticated
+  using (client_id = public.my_client_id());
+drop policy if exists messages_client_send on public.messages;
+create policy messages_client_send on public.messages for insert to authenticated
+  with check (client_id = public.my_client_id() and sender = 'client' and read_at is null);
+-- clients may only mark the coach's messages as read
+drop policy if exists messages_client_mark_read on public.messages;
+create policy messages_client_mark_read on public.messages for update to authenticated
+  using (client_id = public.my_client_id() and sender = 'coach')
+  with check (client_id = public.my_client_id() and sender = 'coach');
+create or replace function public.messages_guard() returns trigger
+language plpgsql as $$
+begin
+  if not public.is_coach() and (new.body is distinct from old.body or new.sender is distinct from old.sender
+     or new.client_id is distinct from old.client_id or new.created_at is distinct from old.created_at) then
+    raise exception 'Messages can only be marked as read';
+  end if;
+  return new;
+end $$;
+drop trigger if exists messages_guard on public.messages;
+create trigger messages_guard before update on public.messages for each row execute function public.messages_guard();
+-- live delivery (Supabase Realtime), when available
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'messages') then
+    execute 'alter publication supabase_realtime add table public.messages';
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------- consult applications
 -- Submitted from the homepage by anyone (anon key); only the coach can read or change them.
 create table if not exists public.applications (

@@ -2,6 +2,12 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.4.0 — 2026-12-03
+
+- Messages: clients message Emerson from a Messages tab in their portal; Emerson replies from the dashboard.
+- Notifications: new messages appear live with a pop-up, an unread count on the Messages button and tab, the count in the browser tab title, and an optional browser notification.
+- Messages inbox in the dashboard lists every client by latest message, with unread ones on top.
+
 ## 1.3.1 — 2026-12-03
 
 - Application form: "What goals do you want to reach?" with Build muscle & size, Get lean & defined, Lose body fat, Get stronger, Wider shoulders & V-taper, Athletic & functional, Consistency & habits, and Confidence & mindset, plus a box to describe the physique they're working toward. Goals show in the applications inbox.

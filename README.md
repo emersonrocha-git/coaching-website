@@ -75,6 +75,13 @@ Google login skips the email confirmation step. Everyone still enters their auth
 3. In Supabase, open **Authentication → Sign In / Providers → Google**, turn it on, and paste the **Client ID** and **Client secret** from Google. Save.
 4. Clients must use Google with the **same Gmail address** you added them under.
 
+### Messages and notifications
+
+- Clients message you from **Messages** in their portal. You see new ones live: a pop-up, an unread count on the **Messages** button and on that client's tab, and the count in the browser tab title.
+- Tap **Turn on notifications** once in the dashboard to also get a browser notification when the dashboard is in a background tab. Clients can do the same for your replies.
+- Live delivery uses Supabase Realtime, which `supabase/schema.sql` switches on for messages. Without it, new messages still show up within 20 seconds.
+- Notifications need the dashboard open in a browser tab. Phone notifications while the site is closed are a possible next step.
+
 ## Consult applications and the $50 deposit
 
 Applications from the homepage form save straight into Supabase (no form service needed) and show up under **Applications** in your coach dashboard. After applying, the visitor gets a **Pay $50 deposit** button.
