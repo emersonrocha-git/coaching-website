@@ -2,6 +2,11 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.10.0 — 2026-12-04
+
+- **See exactly what you get**: a product tour on the homepage with the real app screens (workouts, live logging, nutrition, goals, AI Form Analysis, messages, Ask Milo) in a phone frame. Rotates on its own, tap any feature to jump to it, with a "Try the live demo" button. Added to the menu as "The App".
+- Simpler, shorter copy: the coach bio, the About section and the Philosophy intro. The separate workflow box under Programs is replaced by the tour.
+
 ## 1.9.0 — 2026-12-04
 
 - **Ask Milo**: an AI assistant (powered by Claude) in the client portal and coach dashboard. Milo answers questions about training, nutrition basics and the app using the client's own workouts, goals and targets, streams his answers, and sends anything medical or program-changing back to Emerson. Turn on with `ANTHROPIC_API_KEY` in Vercel. The demo shows a sample answer.

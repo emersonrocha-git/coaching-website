@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Cpath d='M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5' fill='none' stroke='currentColor' stroke-width='7.6'/%3E%3Cpath d='M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z'/%3E%3Cpath d='M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z'/%3E%3Ccircle cx='32' cy='8.6' r='5.4'/%3E%3C/svg%3E">
 <title>Emerson Rocha Performance</title>
-<meta name="msp-version" content="1.9.0">
+<meta name="msp-version" content="1.10.0">
 <meta name="description" content="Building your dream body while developing the habits necessary to sustain it. 1:1 coaching with Emerson Rocha.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -495,6 +495,36 @@ footer { border-top-color: var(--line); }
   .compare th[scope="row"], .compare thead th:first-child { padding-left: 12px; width: 34%; }
   .compare thead th { font-size: .5625rem; letter-spacing: .02em; }
 }
+
+/* product tour */
+.tour-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: clamp(28px, 5vw, 72px); align-items: center; }
+@media (max-width: 860px) { .tour-grid { grid-template-columns: minmax(0, 1fr); } .tour-phone { order: -1; } }
+.tour-list { display: grid; gap: 6px; min-width: 0; }
+.tour-item { all: unset; cursor: pointer; display: grid; gap: 3px; padding: 14px 16px; border-radius: 10px; border: 1px solid transparent; transition: background .25s ease, border-color .25s ease; }
+.tour-item b { font-family: var(--f-display); font-weight: 800; font-stretch: 108%; font-size: 1.05rem; color: var(--muted); transition: color .25s ease; }
+.tour-item span { font-size: .9375rem; color: var(--muted); max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s ease, opacity .3s ease; }
+.tour-item:hover b { color: var(--ink); }
+.tour-item.on { background: linear-gradient(150deg, #262626 0%, #1A1A1A 60%, #141414 100%); border-color: rgb(255 255 255 / .12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); }
+.tour-item.on b { color: var(--ink); }
+.tour-item.on span { max-height: 4em; opacity: 1; }
+.tour-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tour-cta { justify-self: start; margin-top: 14px; }
+.tour-phone { justify-self: center; width: min(320px, 78vw); padding: 10px; border-radius: 42px; background: linear-gradient(160deg, #3A3A3A, #151515 45%, #0B0B0B); box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 0 0 1px rgb(255 255 255 / .08), 0 40px 80px -30px #000, 0 0 80px -30px rgb(255 255 255 / .15); }
+.tour-screen { position: relative; aspect-ratio: 390 / 844; border-radius: 33px; overflow: hidden; background: #0A0A0A; }
+.tour-screen img { position: absolute; inset: 0; width: 100%; max-width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transform: scale(1.015); transition: opacity .45s ease, transform .6s ease; }
+.tour-screen img.on { opacity: 1; transform: none; }
+@media (max-width: 860px) {
+  .tour-list { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter-l)) calc(-1 * var(--gutter-r)); padding-inline: var(--gutter-l) var(--gutter-r); }
+  .tour-item { flex: none; }
+  .tour-list::-webkit-scrollbar { display: none; }
+  .tour-item { scroll-snap-align: start; padding: 10px 14px; border: 1px solid rgb(255 255 255 / .14); border-radius: 999px; }
+  .tour-item b { font-size: .9375rem; }
+  .tour-item span { display: none; }
+  .tour-list .tour-cta { display: none; }
+}
+.tour-caption, .tour-cta-m { display: none; }
+@media (max-width: 860px) { .tour-caption { display: block; text-align: center; color: var(--muted); margin: 14px auto 0; font-size: .9375rem; max-width: 32ch; } .tour-cta-m { display: flex; width: 100%; margin-top: 18px; } }
+@media (prefers-reduced-motion: reduce) { .tour-screen img, .tour-item span { transition: none; } }
 </style>
 <script src="/app/loader.js"></script>
 </head>
@@ -514,7 +544,7 @@ footer { border-top-color: var(--line); }
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#about">About</a>
-      <a href="#method">Method</a>
+      <a href="#app">The App</a>
       <a href="#form">AI Form Analysis</a>
       <a href="#programs">Programs</a>
       <a href="#coach">Coach</a>
@@ -561,9 +591,8 @@ footer { border-top-color: var(--line); }
       <div class="about-copy">
         <p class="eyebrow">About</p>
         <h2>More than a coaching service</h2>
-        <p>Emerson Rocha Performance sits at the intersection of fitness, science, the future of AI and entrepreneurism. It started with my own transformation and grew into a way of coaching built on genuine work: real relationships, programs written for one person at a time, and technology that makes every rep count.</p>
-        <p>Every program combines AI, my hands-on coaching expertise and the exercise science behind my ISSA certification.</p>
-        <p>The goal is simple. Build your dream body while developing the habits necessary to sustain it.</p>
+        <p>1:1 coaching that combines AI, hands-on expertise and the exercise science behind my ISSA certification.</p>
+        <p>The goal is simple: build your dream body and the habits to keep it.</p>
         <p class="about-line">Genuine work, authenticity and meaningful transformation deserve to be rewarded.</p>
       </div>
     </div>
@@ -668,25 +697,46 @@ footer { border-top-color: var(--line); }
     </div>
   </section>
 
+  <section class="tour" id="app">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The app</p>
+        <h2>See exactly what you get</h2>
+        <p class="lede">Every client gets their own private app. These are the real screens, shown with sample data.</p>
+      </div>
+      <div class="tour-grid">
+        <div class="tour-list" role="tablist" aria-label="App features">
+          <button class="tour-item on" type="button" role="tab" aria-selected="true" data-i="0"><b>Your workouts</b><span>Every session logged, with your progress charted.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="1"><b>Logged live</b><span>Emerson logs your sets during the session. They land in your profile instantly.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="2"><b>Nutrition</b><span>Your daily targets and quick check-ins.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="3"><b>Goals</b><span>See how close you are to each goal you set together.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="4"><b>AI Form Analysis</b><span>Record a set and the rig checks your range rep by rep.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="5"><b>Messages</b><span>Message Emerson directly, any time.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="6"><b>Ask Milo</b><span>Your AI assistant for training and nutrition questions.</span></button>
+          <a class="btn btn-primary tour-cta" href="/demo/">Try the live demo</a>
+        </div>
+        <div class="tour-phone" aria-live="polite">
+          <div class="tour-screen">
+            <img src="img/tour/workouts.jpg" alt="Your workouts screen in the client app" width="780" height="1688" loading="lazy" class="on">
+            <img src="img/tour/log.jpg" alt="Logged live screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/nutrition.jpg" alt="Nutrition screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/goals.jpg" alt="Goals screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/form.jpg" alt="AI Form Analysis screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/messages.jpg" alt="Messages screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/milo.jpg" alt="Ask Milo screen in the client app" width="780" height="1688" loading="lazy" class="">
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-primary tour-cta-m" href="/demo/">Try the live demo</a>
+    </div>
+  </section>
+
   <section class="programs" id="programs">
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Programs</p>
         <h2>Pick your level of support</h2>
         <p class="lede">Every program includes your own client workflow and both tracks, and starts with a video consult. You can change plans at any time.</p>
-      </div>
-      <div class="workflow">
-        <div class="workflow-head">
-          <h3>Your own client workflow</h3>
-          <p>Personal training comes with a private profile where everything about your progress lives. When I log a session, it lands in your profile right away.</p>
-          <a class="workflow-login" href="/demo/">Try the client workflow demo →</a>
-        </div>
-        <dl class="workflow-list">
-          <div><dt>Workouts &amp; routines</dt><dd>Every exercise, set, rep and weight from our sessions, tracked over time, plus your routines for the days you train alone.</dd></div>
-          <div><dt>Nutrition</dt><dd>Your targets and check-ins in one place, adjusted as your body and schedule change.</dd></div>
-          <div><dt>Goals</dt><dd>The physique and performance goals we set together, with the progress toward each one.</dd></div>
-          <div><dt>AI form tracker</dt><dd>Film a set and the rig maps your path and range on every rep, so we can see whether your form delivers the full stimulus. Then I review it myself.</dd></div>
-        </dl>
       </div>
       <div class="founding">
         <div class="founding-copy">
@@ -787,12 +837,10 @@ footer { border-top-color: var(--line); }
         <p class="eyebrow">Your coach · Emerson Rocha</p>
         <h2>The Philosophy Behind Emerson Rocha Performance</h2>
         <div class="coach-cols">
-        <p>These photos are all of me. I started out thin and built my frame, shoulders first, through intentional training, proper nutrition, and consistently showing up week after week.</p>
-        <p>What changed my body was a good plan. What kept me committed was the mental side: the habits I developed, the routines I established, and how I spoke to myself during difficult weeks. I believe physical transformation and personal development go hand in hand, and neither should come at the expense of the other.</p>
-        <p>Personally, I prefer to maintain a lean, athletic frame that allows me to remain agile, functional, and aesthetically balanced. However, my personal preference does not define the scope of my coaching expertise. Whether you're starting with a naturally thin frame and aspiring to build a bodybuilder-level physique, or looking to transition from a heavier build to a lean, defined appearance, my approach is tailored to your vision—not mine.</p>
-        <p>I previously worked as a personal trainer at a luxury fitness brand, where I gained valuable experience in client development, personalized programming, and performance coaching. I respect the opportunities that experience provided, but over time, I realized my vision for coaching needed its own home.</p>
-        <p>That's why I founded <b>Emerson Rocha Performance</b>—to pursue coaching independently, with authenticity, intentionality, and the quality of my work at the forefront.</p>
-        <p>My purpose is not simply to help you achieve your dream physique, but to help you develop the mindset, discipline, and sustainable habits necessary to maintain it.</p>
+        <p>These photos are all of me. I started out thin and built my frame, shoulders first, through smart training, good nutrition and showing up every week.</p>
+        <p>A good plan changed my body. The habits and mindset behind it kept me consistent. That's why I coach both.</p>
+        <p>I like a lean, athletic look for myself, but your goals lead. Whether you want to build serious size or lean down, your plan is built around your vision.</p>
+        <p>After training clients at a luxury fitness brand, I started Emerson Rocha Performance to coach independently, with honesty and quality first.</p>
         </div>
         <p class="coach-motto">Build the body. Develop the person. Sustain the transformation.</p>
         <div class="creds">
@@ -808,7 +856,7 @@ footer { border-top-color: var(--line); }
       <div class="section-head">
         <p class="eyebrow">Philosophy</p>
         <h2>Genuine work deserves to be rewarded</h2>
-        <p class="lede">My purpose is not simply to sell training sessions. It is to build real professional relationships with my clients and help each of them work toward their dream physique while developing sustainable habits, discipline and confidence.</p>
+        <p class="lede">Real relationships, not just sessions. I help each client reach their dream physique and build the discipline and confidence to keep it.</p>
       </div>
       <dl class="values">
         <div class="value"><dt>Authenticity</dt><dd>Genuine relationships, without manufactured personalities or surface-level check-ins.</dd></div>
@@ -997,7 +1045,7 @@ footer { border-top-color: var(--line); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.9.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.10.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
       <a href="#programs">Programs</a>
       <a href="#faq">FAQ</a>
@@ -1143,7 +1191,7 @@ footer { border-top-color: var(--line); }
 (function () {
   if (!("IntersectionObserver" in window)) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  var sel = ".about-copy, .founding, .compare, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
+  var sel = ".tour-grid, .about-copy, .founding, .compare, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var vh = window.innerHeight || 800;
   var io = new IntersectionObserver(function (entries) {
@@ -1220,6 +1268,29 @@ footer { border-top-color: var(--line); }
   var x0 = null;
   lb.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+})();
+
+// Product tour: tap a feature to show its screen; rotates on its own until someone taps.
+(function () {
+  var items = Array.prototype.slice.call(document.querySelectorAll(".tour-item")), imgs = document.querySelectorAll(".tour-screen img");
+  if (!items.length) return;
+  var cap = document.createElement("p"); cap.className = "tour-caption"; document.querySelector(".tour-phone").after(cap);
+  var cur = 0, timer = null, reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  function show(i, user) {
+    cur = (i + items.length) % items.length;
+    items.forEach(function (b, k) { b.classList.toggle("on", k === cur); b.setAttribute("aria-selected", String(k === cur)); });
+    imgs.forEach(function (im, k) { if (k === cur && im.loading === "lazy") im.loading = "eager"; im.classList.toggle("on", k === cur); });
+    cap.textContent = items[cur].querySelector("span").textContent;
+    if (user) { clearInterval(timer); timer = null; var b = items[cur]; if (b.parentNode.scrollWidth > b.parentNode.clientWidth) b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
+  }
+  items.forEach(function (b, k) { b.addEventListener("click", function () { show(k, true); }); });
+  document.querySelector(".tour-list").addEventListener("keydown", function (e) { if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); show(cur + 1, true); items[cur].focus(); } if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); show(cur - 1, true); items[cur].focus(); } });
+  show(0);
+  if (!reduce && "IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) {
+    if (e.isIntersecting && !timer && timer !== false) timer = setInterval(function () { show(cur + 1); }, 3800);
+    if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
+  }); }, { threshold: .4 }).observe(document.querySelector(".tour"));
+  items.forEach(function (b) { b.addEventListener("click", function () { timer = false; }); });
 })();
 </script>
 </body>
