@@ -2,6 +2,10 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.1.1 — 2026-12-03
+
+- Deposit policy: the $50 is refunded only if you attend the consult and don't join. Missed calls without 24 hours' notice aren't refunded.
+
 ## 1.1.0 — 2026-12-03
 
 - Log in with a password and an authenticator app (Google Authenticator, Authy, 1Password) instead of emailed codes. First-time setup scans a QR code; after that it's email, password and a 6-digit code.

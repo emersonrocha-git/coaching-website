@@ -70,7 +70,7 @@ Applications from the homepage form save straight into Supabase (no form service
 
 1. In [Stripe](https://dashboard.stripe.com), create a **Payment Link** for a $50 product called "Consult deposit".
 2. Copy the link (it looks like `https://buy.stripe.com/...`) and add it in Vercel as `DEPOSIT_PAYMENT_LINK`, then redeploy. The button fills in the applicant's email for you.
-3. When a deposit comes in, set that application to **Deposit paid** and email them call times. If they join, take $50 off their first month. If they don't, refund the deposit from Stripe and mark it **Deposit refunded**.
+3. When a deposit comes in, set that application to **Deposit paid** and email them call times. If they join, take $50 off their first month. If they attend and don't join, refund the deposit from Stripe and mark it **Deposit refunded**. If they miss the call without 24 hours' notice, keep the deposit.
 
 Until `DEPOSIT_PAYMENT_LINK` is set, applications still save, and the confirmation says you'll email them the deposit link.
 
