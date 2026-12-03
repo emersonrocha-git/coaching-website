@@ -8,6 +8,8 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 - The database requires the authenticator step for every request, so a password alone opens nothing.
 - New loading animation: the logo with a shine sweeping left to right.
 - Create account, forgot password and reset password screens.
+- Form analysis copy: the rig maps your path and range on every rep to check you get the full stimulus, reviewed by Emerson with his ISSA-backed exercise science.
+- About: every program combines AI, coaching expertise and the science behind the ISSA certification.
 
 ## 1.0.1 — 2026-12-03
 

@@ -276,6 +276,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .player-btn { position: absolute; right: 12px; bottom: 12px; font: 600 .875rem/1 var(--f-text); padding: 10px 14px; border-radius: 6px; border: 0; background: #fff; color: #000; cursor: pointer; }
 .form-notes { display: grid; gap: 22px; min-width: 0; }
 .form-notes .lede { max-width: 52ch; }
+.form-notes > p:not(.eyebrow):not(.lede) { color: var(--muted); max-width: 52ch; }
 .notes-card { border-top: 2px solid var(--ink); display: grid; }
 .note-group { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
 .note-group h3 { font-family: var(--f-mono); font-weight: 500; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-stretch: 100%; }
@@ -466,6 +467,7 @@ footer a:hover { color: var(--ink); }
         <p class="eyebrow">About</p>
         <h2>More than a coaching service</h2>
         <p>Mr. Shoulders Performance sits at the intersection of fitness, science, the future of AI and entrepreneurism. It started with my own transformation and grew into a way of coaching built on genuine work: real relationships, programs written for one person at a time, and technology that makes every rep count.</p>
+        <p>Every program combines AI, my hands-on coaching expertise and the exercise science behind my ISSA certification.</p>
         <p>The goal is simple. Build your dream body while developing the habits necessary to sustain it.</p>
         <p class="about-line">Genuine work, authenticity and meaningful transformation deserve to be rewarded.</p>
       </div>
@@ -532,7 +534,8 @@ footer a:hover { color: var(--ink); }
       <div class="form-notes">
         <p class="eyebrow">Form analysis</p>
         <h2>Every rep, reviewed twice</h2>
-        <p class="lede">Send a video of your set and it gets AI motion tracking plus a review from me. Here's one of my own curls. The tracking rig follows my arm all the way up and down, and the clip slows each time the bar comes down.</p>
+        <p class="lede">The AI rig tracks your joints through every rep, mapping the path you move through and how fully you extend and contract. That shows whether your form is giving the muscle the full stimulus it should, or leaving results on the table.</p>
+        <p>Then I review every video myself, combining the AI data with my coaching experience and the exercise science behind my ISSA certification. Here's one of my own curls: the rig follows my arm all the way up and down, and the clip slows each time the bar comes down.</p>
         <div class="notes-card" id="notes-card">
           <div class="note-group">
             <h3>AI motion tracking</h3>
@@ -587,7 +590,7 @@ footer a:hover { color: var(--ink); }
           <div><dt>Workouts &amp; routines</dt><dd>Every exercise, set, rep and weight from our sessions, tracked over time, plus your routines for the days you train alone.</dd></div>
           <div><dt>Nutrition</dt><dd>Your targets and check-ins in one place, adjusted as your body and schedule change.</dd></div>
           <div><dt>Goals</dt><dd>The physique and performance goals we set together, with the progress toward each one.</dd></div>
-          <div><dt>AI form tracker</dt><dd>Film a set and the tracking rig measures your form rep by rep. Then I review it myself.</dd></div>
+          <div><dt>AI form tracker</dt><dd>Film a set and the rig maps your path and range on every rep, so we can see whether your form delivers the full stimulus. Then I review it myself.</dd></div>
         </dl>
       </div>
       <div class="founding">
