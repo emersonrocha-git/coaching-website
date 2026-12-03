@@ -2,6 +2,11 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+
+## 1.7.0 — 2026-12-04
+
+- New look: matte black with a slightly shiny background (soft top light and a faint diagonal sheen), charcoal and graphite grey accents, polished silver buttons and metallic headlines.
+- The same look across the website, log in, demo, coach dashboard, client portal and loading screen. Every visitor sees the dark design.
 ## 1.6.2 — 2026-12-04
 
 - Hugo's review: the text thread is reworded to keep the same meaning in cleaner language, labelled "Text from Hugo".
