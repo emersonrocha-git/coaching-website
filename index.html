@@ -454,6 +454,17 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .chip span { background: #0E0E0E; border-color: rgb(255 255 255 / .14); }
 footer { border-top-color: var(--line); }
 @media (prefers-reduced-motion: reduce) { .btn-primary::after { display: none; } }
+
+/* greyscale accents: charcoal bands and lighter graphite cards between the black */
+.form-ai, .philosophy { background: linear-gradient(115deg, rgb(255 255 255 / .05) 0%, transparent 40%), linear-gradient(180deg, #202020 0%, #171717 100%); }
+.log, .plan, .quote, .track-card, .workflow, .success, .coach-note, .creds span { background: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%); }
+.founding { background: linear-gradient(150deg, #303030 0%, #222222 55%, #1A1A1A 100%); border-color: rgb(255 255 255 / .14); }
+.plan.featured { background: linear-gradient(150deg, #2E2E2E 0%, #1F1F1F 50%, #151515 100%); }
+.value { border-bottom-color: rgb(255 255 255 / .12); }
+.values { border-top-color: #8A8A8A; }
+.steps { border-top-color: #8A8A8A; }
+.msg.client { background: #2A2A2A; }
+:root { --muted: #A6A6A6; }
 </style>
 <script src="/app/loader.js"></script>
 </head>
@@ -763,14 +774,14 @@ footer { border-top-color: var(--line); }
         <figure class="quote">
           <div class="chat-who" aria-hidden="true"><span>Hugo</span><span>Emerson</span></div>
           <div class="chat" role="group" aria-label="Text messages between Hugo and Emerson after a training session">
-            <p class="msg client">My sh*t is so sore</p>
-            <p class="msg coach">That's good tho</p>
-            <p class="msg coach">Means I worked you right</p>
-            <p class="msg client">Yes</p>
-            <p class="msg client">You did</p>
-            <p class="msg client">Did your little one two</p>
+            <p class="msg client">Bro I'm so sore today</p>
+            <p class="msg coach">That's a good sign</p>
+            <p class="msg coach">Means the session did its job</p>
+            <p class="msg client">Facts</p>
+            <p class="msg client">You put in work</p>
+            <p class="msg client">Those combos got me</p>
           </div>
-          <figcaption><span><b>Hugo D. Almonte</b><span class="role">Influencer &amp; Recording Artist</span></span><span class="sample">Real text message</span></figcaption>
+          <figcaption><span><b>Hugo D. Almonte</b><span class="role">Influencer &amp; Recording Artist</span></span><span class="sample">From a real text, lightly edited</span></figcaption>
         </figure>
         <figure class="quote">
           <div class="quote-photo">
