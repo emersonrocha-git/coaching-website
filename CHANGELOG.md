@@ -2,6 +2,11 @@
 
 What changed on mrshoulders.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.4.3 — 2026-12-03
+
+- Tap any before or after photo to magnify it on the page (full, uncropped photo), step through all four, and close to return. Nothing opens in a new tab.
+- Bio: "I started out thin".
+
 ## 1.4.2 — 2026-12-03
 
 - Coach section: all four before and after photos are the same square size in one full-width row (2×2 on phones), with the bio in two columns underneath. No more empty space beside the photos.
