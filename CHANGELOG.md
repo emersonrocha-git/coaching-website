@@ -6,6 +6,7 @@ What changed on mrshoulders.com, newest first. Add an entry with every release a
 
 - Skyline header is taller and fades lower, so more of the city shows.
 - Login shows the exact Google or Supabase error message when a sign-in fails.
+- The Continue with Google button only appears when Google is switched on in Supabase.
 
 ## 1.4.3 — 2026-12-03
 
