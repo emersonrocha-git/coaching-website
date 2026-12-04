@@ -1,7 +1,0 @@
-{
-  "name": "emerson-rocha-performance",
-  "private": true,
-  "dependencies": {
-    "pg": "8.13.1"
-  }
-}
