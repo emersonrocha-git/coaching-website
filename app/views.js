@@ -261,38 +261,40 @@
 
 
   // The Emerson Formula: Emerson's training philosophy, shown in every member's workflow.
-  var FORMULA_MOVES = [
-    ["Squat", "Lower-body strength and development."],
-    ["Hip Hinge", "Deadlifts and posterior-chain development."],
-    ["Horizontal Push", "Bench presses and push-ups."],
-    ["Vertical Push", "Overhead shoulder presses."],
-    ["Horizontal Pull", "Rows and back development."],
-    ["Vertical Pull", "Pull-ups and pulldowns."],
-    ["Core Stability", "Abdominal strength, stability and control."],
-  ];
+  var FORMULA_MOVES = ["Squat", "Hip hinge", "Horizontal push", "Vertical push", "Horizontal pull", "Vertical pull", "Core stability"];
   function formula() {
+    function step(n, title, body) { return h("section", { class: "formula-step" }, h("span", { class: "formula-n", text: n }), h("div", null, h("h3", { text: title }), body)); }
+    function ps(list) { return list.map(function (t) { return h("p", { text: t }); }); }
     return h("article", { class: "card formula" },
       h("p", { class: "eyebrow", text: "Note from Emerson" }),
       h("h2", { class: "formula-title", text: "The Emerson Formula" }),
-      h("p", { class: "formula-tag", text: "Less complexity. More intention. Sustainable results." }),
-      h("p", { class: "formula-lead", text: "Fitness should complement your life, not consume it." }),
-      h("p", { text: "My philosophy is simple: do what works for you. Training should never become an overwhelming obligation. The goal is to build a physique, a routine and a lifestyle that you can sustain for years, not just weeks." }),
-      h("p", { text: "The Emerson Formula takes a less-is-more approach to physical development, centered around three fundamental principles." }),
-      h("section", { class: "formula-step" }, h("span", { class: "formula-n", text: "01" }), h("div", null,
-        h("h3", { text: "Master the Fundamentals" }),
-        h("p", { text: "Build your training around seven foundational movement patterns:" }),
-        h("ul", { class: "formula-moves" }, FORMULA_MOVES.map(function (m) { return h("li", null, h("b", { text: m[0] }), h("span", { text: m[1] })); })),
-        h("p", { text: "Choose variations that suit your body, experience, goals and available equipment." }))),
-      h("section", { class: "formula-step" }, h("span", { class: "formula-n", text: "02" }), h("div", null,
-        h("h3", { text: "Progress With Intention" }),
-        h("p", { text: "You don't need to constantly change your routine to see results. Focus on mastering your movements and gradually improving your strength, repetitions, technique or overall performance through progressive overload." }),
-        h("p", { text: "Train intelligently, recover adequately and prioritize quality over quantity." }))),
-      h("section", { class: "formula-step" }, h("span", { class: "formula-n", text: "03" }), h("div", null,
-        h("h3", { text: "Track. Reflect. Repeat." }),
-        h("p", { text: "Use RIG to document your performance, evaluate your progress each week and make intentional adjustments when necessary." }),
-        h("p", { text: "Progress isn't about outperforming everyone else. It's about becoming incrementally better than you were before." }))),
-      h("p", { class: "formula-close", text: "Seven foundational movements. Three guiding principles. One sustainable approach." }),
-      h("p", { class: "formula-lead", text: "Build a body you love and a lifestyle you can maintain." }),
+      h("p", { class: "formula-tag", text: "Explore freely. Train intentionally. Progress sustainably." }),
+      h("p", { text: "Fitness is both a science and a deeply personal experience. While scientific principles guide my approach, individuality is at the heart of my philosophy." }),
+      h("p", { class: "formula-lead", text: "The objective is not to replicate someone else's physique, but to develop the best version of your own." }),
+      step("01", "The Sandbox Phase", ps([
+        "Give yourself permission to experiment. Explore different exercises, training styles and routines without the pressure of finding the perfect approach immediately.",
+        "The gym should be a space for discovery, not intimidation. Learn what you enjoy, how your body responds and what fits naturally into your lifestyle."])),
+      step("02", "Respect Your Individuality", [
+        h("figure", { class: "formula-quote" }, h("blockquote", { text: "\u201cWhat muscle looks like on one person won't look the same on another because our proportions are so unique.\u201d" }), h("figcaption", { text: "— Emerson Rocha" }))].concat(ps([
+        "Every body is different. Genetics, metabolism, skeletal structure, muscular proportions and lifestyle all influence physical development.",
+        "Having a naturally lean frame myself, I've learned that what works for someone else may not necessarily work for me.",
+        "Embrace your natural structure and work with your body rather than against it."]))),
+      step("03", "Simplify the Fundamentals", [h("p", { text: "Take a less-is-more approach by building your training around seven foundational movement patterns:" }),
+        h("ul", { class: "formula-moves" }, FORMULA_MOVES.map(function (m) { return h("li", null, h("b", { text: m })); }))].concat(ps([
+        "Master the fundamentals before introducing unnecessary complexity. Adapt your movements to your individual goals, preferences and capabilities."]))),
+      step("04", "Progress With Intention", ps([
+        "Apply progressive overload gradually and use RIG to track your performance, recognize patterns and evaluate your development each week.",
+        "Respect the science, but understand that progress is individual and rarely linear.",
+        "Consistency, recovery and intelligent adjustments matter more than perfection."])),
+      step("05", "Master the Psychology", ps([
+        "Fitness is as much a psychological journey as it is a physical one.",
+        "Learn to appreciate your body throughout the process, not only when you reach your destination.",
+        "Comparison is the thief of joy. Someone else's physique should never become the measuring stick for your self-worth.",
+        "Your ambition to improve yourself should come from appreciation, not resentment toward who you currently are."])),
+      step("06", "Build for Longevity", ps([
+        "Never allow fitness to become an unnecessary source of stress. Challenge yourself, but build habits that you can realistically sustain.",
+        "The ultimate goal is to develop a body you appreciate, a mindset that empowers you and a lifestyle you genuinely enjoy."])),
+      h("p", { class: "formula-lead formula-close", text: "Respect the science. Embrace your individuality. Trust your progress." }),
       h("p", { class: "formula-sign", text: "— Emerson Rocha Performance" }));
   }
 

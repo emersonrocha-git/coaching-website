@@ -194,7 +194,7 @@
         h("button", { class: "btn ghost", type: "button", onclick: function () { tab = "habits"; render(); } }, data.habits.length ? (todo.length ? todo.length + " habit" + (todo.length === 1 ? "" : "s") + " left today" : "All habits done today") : "Add a habit"))));
     var pc = V.progressCard(data.workouts); if (pc) p.appendChild(pc);
     p.appendChild(h("section", { class: "card formula-teaser" }, h("p", { class: "eyebrow", text: "Note from Emerson" }), h("h2", { text: "The Emerson Formula" }),
-      h("p", { class: "muted", text: "Less complexity. More intention. Sustainable results. Seven foundational movements, three guiding principles." }),
+      h("p", { class: "muted", text: "Explore freely. Train intentionally. Progress sustainably. Six principles for building the best version of your own physique." }),
       h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { tab = "formula"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); window.scrollTo(0, 0); } }, "Read the Formula"))));
     if (active.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Goals in progress" }), active.slice(0, 4).map(function (g) {
       var pr = V.goalProgress(g);

@@ -288,3 +288,10 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 @media (max-width: 520px) { .formula-step { grid-template-columns: minmax(0, 1fr); } .formula-moves li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .formula-close { padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); }
 .formula-sign { font-family: var(--f-mono); font-size: .8125rem; letter-spacing: .04em; color: var(--muted); }
+.formula-moves.formula-moves li { grid-template-columns: minmax(0, 1fr); }
+.formula-quote { margin: 0; padding: 14px 16px; border-left: 3px solid var(--ink); background: var(--bg); border-radius: 0 8px 8px 0; display: grid; gap: 6px; }
+.formula-quote blockquote { margin: 0; font-family: var(--f-display); font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
+.formula-quote figcaption { font-family: var(--f-mono); font-size: .8125rem; color: var(--muted); }
+.formula-close { color: var(--ink); }
+.formula .formula-moves { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.formula .formula-moves li { padding: 9px 12px; }

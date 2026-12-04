@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.16.2 — 2026-12-04
+
+- **The Emerson Formula updated** to the six-principle version: Explore freely. Train intentionally. Progress sustainably. (The Sandbox Phase, Respect Your Individuality with Emerson's quote, Simplify the Fundamentals, Progress With Intention, Master the Psychology, Build for Longevity.)
+
 ## 1.16.1 — 2026-12-04
 
 - **The Emerson Formula** is now a note in every member's workflow (coaching clients and RIG members): a new "The Formula" tab with the three principles and the seven foundational movement patterns, and a "Read the Formula" card on the dashboard.
