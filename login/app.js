@@ -170,7 +170,7 @@
 
   async function enroll() {
     stepN = 1;
-    var r = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Emerson Rocha Performance " + Date.now() });
+    var r = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "Emerson Rocha Performance", friendlyName: "Emerson Rocha Performance " + Date.now() });
     if (r.error) return screen("Can't set up the authenticator", "Supabase said: \"" + r.error.message + "\". In Supabase, check that Authentication → Multi-Factor → TOTP is enabled.", null);
     var f = r.data, code = codeInput("mfa-new"), e = err();
     var secret = h("code", { class: "mono", style: "word-break:break-all", text: f.totp.secret });

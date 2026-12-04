@@ -73,6 +73,16 @@
     var consent = h("input", { type: "checkbox", id: "fv-consent" });
     try { consent.checked = localStorage.getItem("msp-ai-consent") === "1"; } catch (e) {}
     consent.addEventListener("change", function () { try { localStorage.setItem("msp-ai-consent", consent.checked ? "1" : "0"); } catch (e) {} });
+    // Explicit consent before any AI analysis. If the box isn't ticked yet, ask once at record/upload time.
+    var asked = false;
+    function ensureConsent() {
+      if (consent.checked || asked) return consent.checked;
+      asked = true;
+      if (confirm("Use form.ai on this video?\n\nThe skeletal rig and angle tracking run on this device. Only the video and the measurements are saved to your profile, and videos are never used to train AI models.")) {
+        consent.checked = true; try { localStorage.setItem("msp-ai-consent", "1"); } catch (e) {}
+      }
+      return consent.checked;
+    }
     var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
     var pick = h("input", { id: "fv-file", type: "file", accept: "video/mp4,video/quicktime,video/webm,video/*", "aria-label": "Upload a video" });
     pick.addEventListener("change", function () { var f = pick.files[0]; pick.value = ""; if (f) process(f); });
@@ -85,7 +95,7 @@
     async function process(file, durationHint) {
       var who = opts.clientName ? opts.clientName + "'s" : "your";
       if (file.size > 200 * 1024 * 1024) return M.toast("That video is over 200 MB. Trim it to the set itself.");
-      var useAi = consent.checked;
+      var useAi = ensureConsent(); asked = false;
       var exercise = exSel.value.trim(), row;
       if (!exercise) return M.toast("Pick or type the exercise first.");
       if (!mod) mod = await import("/app/tracker.js");
@@ -118,21 +128,37 @@
     async function openCamera() {
       var facing = "environment", stream = null, rec = null, chunks = [], t0 = 0, timer = null;
       var preview = h("video", { autoplay: true, muted: true, playsinline: true });
+      var rigCanvas = h("canvas"), rigStatus = h("span", { class: "cam-rig-status", text: "" }), stopRig = null, rigOn = ensureConsent();
+      var stage = h("div", { class: "cam-stage" }, preview, rigCanvas, rigStatus);
       var time = h("span", { class: "rec-time", text: "0:00" });
       var big = h("button", { class: "rec-btn", type: "button", "aria-label": "Start recording" }, h("i"));
       var flip = h("button", { class: "cam-btn", type: "button" }, "Flip");
       var close = h("button", { class: "cam-btn", type: "button" }, "Cancel");
       var panel = h("div", { class: "camera", role: "dialog", "aria-label": "Record a set" },
         h("div", { class: "camera-top" }, h("span", { text: exSel.value || "Set" }), time),
-        preview, h("div", { class: "camera-bar" }, h("div", { class: "side" }, close), big, h("div", { class: "side" }, flip)));
+        stage, h("div", { class: "camera-bar" }, h("div", { class: "side" }, close), big, h("div", { class: "side" }, flip)));
       document.body.appendChild(panel);
       async function startStream() {
         if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } }); }
         catch (e) { shut(); return M.toast("Camera access was blocked. Allow the camera for this site, or use Upload a video."); }
         preview.srcObject = stream;
+        if (rigOn && !stopRig) startRig();
       }
-      function shut() { clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); panel.remove(); }
+      // live form.ai rig on the preview, so you can line yourself up and see the angle while you record
+      async function startRig() {
+        rigStatus.hidden = false; rigStatus.textContent = "Loading form.ai rig…";
+        try {
+          if (!mod) mod = await import("/app/tracker.js");
+          var res = mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value });
+          if (!res.cfg) { rigStatus.textContent = "form.ai can't measure this exercise live"; return; }
+          var stop = await mod.liveRig(preview, rigCanvas, res.cfg);
+          if (!document.body.contains(panel)) return stop();
+          stopRig = stop; rigStatus.textContent = "form.ai rig live · face the camera";
+          setTimeout(function () { rigStatus.hidden = true; }, 4000);
+        } catch (e) { rigStatus.textContent = "Live rig unavailable on this device. The video is still analyzed after you stop."; }
+      }
+      function shut() { if (stopRig) { stopRig(); stopRig = null; } clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); panel.remove(); }
       function mime() {
         var c = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
         for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];

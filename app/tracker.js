@@ -261,6 +261,51 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   });
 }
 
+// Live rig on the camera preview while recording. Draws only the joints the exercise uses, with the
+// live angle and arc (green once the target / full range is reached). Returns stop().
+export async function liveRig(video, canvas, cfg) {
+  cfg = cfg || EXERCISES["Biceps curl"];
+  const lm = await getLandmarker(), ctx = canvas.getContext("2d"), parts = PARTS[cfg.joint] || KEYS, tri = TRIPLE[cfg.joint];
+  const bones = BONES.filter(([p, q]) => parts.includes(p) && parts.includes(q)), sv = [0, 0];
+  const lim = cfg.target != null ? cfg.target : ("full" in cfg ? cfg.full : FULL[cfg.ecc][cfg.joint]), open = cfg.ecc === "open";
+  let stopped = false, last = -1, raf = 0, smoothA = null, seen = 0;
+  function tick() {
+    if (stopped) return;
+    raf = requestAnimationFrame(tick);
+    if (video.readyState < 2 || !video.videoWidth || video.currentTime === last) return;
+    last = video.currentTime;
+    let r; try { r = lm.detectForVideo(video, (clock = Math.max(clock + 1, Math.round(performance.now())))); } catch (e) { return; }
+    const d = window.devicePixelRatio || 1, cw = canvas.clientWidth, ch = canvas.clientHeight;
+    if (canvas.width !== Math.round(cw * d)) { canvas.width = Math.round(cw * d); canvas.height = Math.round(ch * d); }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    // keep the last rig on screen through a brief detection miss instead of flickering
+    const p = r.landmarks && r.landmarks[0]; if (!p) { if (performance.now() - seen > 600) { ctx.clearRect(0, 0, cw, ch); smoothA = null; } return; }
+    seen = performance.now(); ctx.clearRect(0, 0, cw, ch);
+    // object-fit: contain mapping from the camera frame to the on-screen box
+    const vw = video.videoWidth, vh = video.videoHeight, sc = Math.min(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
+    tri.forEach((k) => [0, 1].forEach((sd) => { sv[sd] = sv[sd] * 0.95 + (p[IDX[k][sd]].visibility || 0); }));
+    const side = sv[0] >= sv[1] ? 0 : 1, P = {}, V = {};
+    parts.forEach((k) => { const q = p[IDX[k][side]]; P[k] = [ox + q.x * vw * sc, oy + q.y * vh * sc]; V[k] = q.visibility || 0; });
+    const raw = angle([P[tri[0]][0], P[tri[0]][1]], [P[tri[1]][0], P[tri[1]][1]], [P[tri[2]][0], P[tri[2]][1]], 1);
+    smoothA = smoothA == null ? raw : smoothA * 0.6 + raw * 0.4; const a = Math.round(smoothA);
+    const hit = lim != null && (open ? a >= lim - 5 : a <= lim + 5);
+    ctx.lineCap = "round";
+    bones.forEach(([x, y]) => { ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(...P[x]); ctx.lineTo(...P[y]); ctx.stroke();
+      ctx.setLineDash(V[x] < 0.5 || V[y] < 0.5 ? [6, 6] : []); ctx.strokeStyle = "#fff"; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(...P[x]); ctx.lineTo(...P[y]); ctx.stroke(); ctx.setLineDash([]); });
+    const vx = P[tri[1]], a1 = Math.atan2(P[tri[0]][1] - vx[1], P[tri[0]][0] - vx[0]), a2 = Math.atan2(P[tri[2]][1] - vx[1], P[tri[2]][0] - vx[0]);
+    let dd = a2 - a1; while (dd > Math.PI) dd -= 2 * Math.PI; while (dd < -Math.PI) dd += 2 * Math.PI;
+    ctx.fillStyle = hit ? "rgba(31,163,74,.5)" : "rgba(245,165,36,.4)"; ctx.strokeStyle = hit ? "#1FA34A" : "#F5A524"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(...vx); ctx.arc(vx[0], vx[1], 26, a1, a1 + dd, dd < 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    parts.forEach((k) => { ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(...P[k], 7, 0, 7); ctx.fill();
+      if (V[k] < 0.5) { ctx.strokeStyle = "#E12626"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(...P[k], 5, 0, 7); ctx.stroke(); } else { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(...P[k], 4, 0, 7); ctx.fill(); } });
+    ctx.font = "600 15px ui-monospace, Menlo, monospace"; const txt = a + "°" + (hit && lim != null ? " ✓" : ""), tw = ctx.measureText(txt).width;
+    ctx.fillStyle = hit ? "rgba(31,163,74,.9)" : "rgba(0,0,0,.75)"; ctx.fillRect(vx[0] + 14, vx[1] - 13, tw + 14, 26);
+    ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(txt, vx[0] + 21, vx[1]);
+  }
+  tick();
+  return function stop() { stopped = true; cancelAnimationFrame(raf); try { ctx.clearRect(0, 0, canvas.width, canvas.height); } catch (e) {} try { lm.close(); } catch (e) {} };
+}
+
 // Camera angle from the 3D body model: the direction of the shoulder and hip lines in body space
 // gives the body's rotation relative to the camera (0° = facing it, ±90° = side-on, 180° = back to it).
 function cameraView(raw, aspect) {

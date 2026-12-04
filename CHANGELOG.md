@@ -2,6 +2,12 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.20.0 — 2026-12-04
+
+- **Live form.ai rig while recording.** The camera screen now draws the rig on the preview as you film: only the joints the exercise uses, the live angle, and an arc that turns green when you reach the target or full range (for example 90° on a dip). It holds through brief tracking misses instead of flickering.
+- **Recordings get analyzed.** Before, a recording made without ticking the consent box was saved but never analyzed, so no rig appeared. Now form.ai asks for consent when you start recording or upload, and remembers your answer.
+- **Authenticator name.** New authenticator setups now show as "Emerson Rocha Performance" instead of "localhost".
+
 ## 1.19.1 — 2026-12-04
 
 - **form.ai now recommends front-facing video.** Recording tips, camera advice and the homepage say "film facing the camera (front-on) with your whole body in frame". Side-on still works.
