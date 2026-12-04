@@ -27,7 +27,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at emerso
 ## Before launch
 
 - [ ] Check the bio wording in the "Your coach" section
-- [ ] Confirm Brian Buckmire is happy with his quote and photo; add one more client quote (get each client's OK to use their name)
+- [x] Brian Buckmire approved his quote and photo (2026-12-04). Get each new client's OK before using their name or photo
 - [x] Create the Stripe deposit link and add `DEPOSIT_PAYMENT_LINK` in Vercel (below)
 - [x] Set up Supabase and add the two Vercel variables (below)
 - [x] Put your contact email in `privacy.html` (replace `[CONTACT EMAIL]`)
