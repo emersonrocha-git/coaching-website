@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.13.1 — 2026-12-04
+
+- Error messages no longer start with a "!" (login, portal, dashboard and the apply form).
+
 ## 1.13.0 — 2026-12-04
 
 - **Installable app**: the site installs on phones like an app, with its own Home Screen icon, opening full screen straight to the login. An **Install app** button on the login screen and in the portal/dashboard opens Android's install prompt, or on iPhone shows the three Add to Home Screen steps.

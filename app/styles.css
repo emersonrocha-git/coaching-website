@@ -64,7 +64,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 .btn[disabled] { opacity: .5; cursor: progress; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .error { font-weight: 600; font-size: .875rem; }
-.error::before { content: "! "; }
 
 /* sign-in */
 .signin { max-width: 420px; margin: 8vh auto 0; }
