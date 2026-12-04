@@ -1,8 +1,8 @@
 // Service worker: makes the site installable and keeps the app shell available offline.
 // Pages always come from the network first, so clients never see stale workouts.
-const VERSION = "erp-1.13.0";
+const VERSION = "erp-1.13.1";
 const SHELL = [
-  "/offline.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
+  "/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
   "/app/styles.css", "/app/core.js", "/app/views.js", "/app/messages.js", "/app/loader.js", "/app/vendor/supabase.js",
   "/logo/mark-black.svg", "/logo/mark-white.svg",
 ];
@@ -26,7 +26,7 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fetch(req).then((res) => {
       const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
       return res;
-    }).catch(() => caches.match(req).then((hit) => hit || caches.match("/offline.html"))));
+    }).catch(() => caches.match(req).then((hit) => hit || caches.match("/offline"))));
     return;
   }
 
