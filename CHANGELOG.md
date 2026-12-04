@@ -2,6 +2,14 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.21.0 — 2026-12-04
+
+- **The rig fits any video size.** Landscape laptop and webcam recordings, portrait phone clips and odd dimensions are now drawn at the right place. The rig follows the picture inside its letterbox rather than the whole player, and dragging joints in Configure Rig lands where you point.
+- **Exact sync on any frame rate.** form.ai stores the real time of every frame it reads, so the rig no longer drifts ahead of or behind the body on variable-frame-rate recordings, which are common from laptops and webcams.
+- **Wide videos get a wide player.** Landscape videos use the full width, and the player resizes with the window.
+- **Smoother rig without lag.** A speed-adaptive filter removes jitter when you're still but doesn't drag behind fast reps.
+- **Configure Rig: "Auto-align this frame"** re-reads the body at full resolution on the frame you're looking at and snaps the rig to it, blended into nearby frames. **"Re-track video"** runs the whole analysis again.
+
 ## 1.20.0 — 2026-12-04
 
 - **Live form.ai rig while recording.** The camera screen now draws the rig on the preview as you film: only the joints the exercise uses, the live angle, and an arc that turns green when you reach the target or full range (for example 90° on a dip). It holds through brief tracking misses instead of flickering.

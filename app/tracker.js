@@ -209,7 +209,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   const lm = await getLandmarker();
 
   // Pass 1: read the body on every frame (2D image points + 3D body-space points).
-  const raw = [], total = Math.floor(duration * fps);
+  const raw = [], ts = [], total = Math.floor(duration * fps);
   const clockBase = clock + 1000;
   // Copy each decoded frame to a canvas first: passing a just-seeked <video> can hand the model a stale or blank frame.
   const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
@@ -219,11 +219,16 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   for (let i = 0; i <= total; i++) {
     const t = i / fps;
     await seek(video, Math.min(t, duration - 0.01));
-    if (video.requestVideoFrameCallback) await new Promise((res) => { let done = false; video.requestVideoFrameCallback(() => { done = true; res(); }); setTimeout(() => { if (!done) res(); }, 120); });
+    // the frame actually shown after a seek can differ from the time asked for (variable frame rates,
+    // webcam/laptop recordings), so keep the real media time of every sample for exact playback sync
+    let mt = null;
+    if (video.requestVideoFrameCallback) await new Promise((res) => { let done = false; video.requestVideoFrameCallback((now, md) => { done = true; mt = md && md.mediaTime; res(); }); setTimeout(() => { if (!done) res(); }, 150); });
+    ts.push(Math.round((mt != null ? mt : video.currentTime) * 1000));
     cx.drawImage(video, 0, 0, canvas.width, canvas.height);
     // the model needs ever-increasing timestamps across every video analyzed in this session
     const r = lm.detectForVideo(canvas, (clock = Math.max(clock + 1, clockBase + Math.round(t * 1000) + 1)));
-    raw.push(r.landmarks && r.landmarks[0] ? { p: r.landmarks[0], w: r.worldLandmarks && r.worldLandmarks[0] } : null);
+    const f = r.landmarks && r.landmarks[0] ? { p: r.landmarks[0], w: r.worldLandmarks && r.worldLandmarks[0] } : null;
+    raw.push(f);
     if (i % 3 === 0) onProgress && onProgress(i / total, "Reading your body · frame " + i + " of " + total);
   }
   URL.revokeObjectURL(url);
@@ -250,12 +255,12 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   const fill = (arr, mix) => { for (let i = 0; i < arr.length; i++) if (arr[i] == null) { let a = i - 1; while (a >= 0 && arr[a] == null) a--; let b = i + 1; while (b < arr.length && arr[b] == null) b++; arr[i] = a < 0 ? arr[b] : b >= arr.length ? arr[a] : mix(arr[a], arr[b]); } return arr; };
   fill(pts, (x, y) => x.map((q, j) => [(q[0] + y[j][0]) / 2, (q[1] + y[j][1]) / 2]));
   a3d = a3d.some((x) => x != null) ? fill(a3d, (x, y) => (x + y) / 2).map((x) => Math.round(x)) : null;
-  // weighted 7-frame smoothing (1-2-3-4-3-2-1) removes jitter without lagging the movement
-  const W = [1, 2, 3, 4, 3, 2, 1];
-  pts = pts.map((_, i) => KEYS.map((__, j) => [0, 1].map((d) => { let s = 0, n = 0; for (let o = -3; o <= 3; o++) { const k = i + o; if (k < 0 || k >= pts.length) continue; s += pts[k][j][d] * W[o + 3]; n += W[o + 3]; } return r4(s / n); })));
+  // speed-adaptive smoothing: strong when a joint is still (kills jitter), light when it moves fast
+  // (no lag). Run forwards and backwards and averaged, so nothing is shifted in time.
+  if (opts.smooth !== false) { const tsec = ts.map((x) => x / 1000); KEYS.forEach((_, j) => [0, 1].forEach((d) => { const out = oneEuro(pts.map((q) => q[j][d]), tsec); out.forEach((v, i) => { pts[i][j][d] = r4(v); }); })); }
 
   return compute({
-    v: 3, exercise, cfg, joint: cfg.joint, fps, side: side ? "right" : "left", duration: r1(duration), aspect: Math.round(aspect * 1000) / 1000,
+    v: 5, exercise, cfg, joint: cfg.joint, fps, ts: monotonic(ts), width: video.videoWidth, height: video.videoHeight, side: side ? "right" : "left", duration: r1(duration), aspect: Math.round(aspect * 1000) / 1000,
     perspective: view.perspective, perspective_auto: view.perspective, yaw: view.yaw, view_label: view.label, turning: view.turning, regions,
     plane: cfg.plane, found: Math.round(found / raw.length * 100), frames: pts, vis, a3d,
   });
@@ -304,6 +309,27 @@ export async function liveRig(video, canvas, cfg) {
   }
   tick();
   return function stop() { stopped = true; cancelAnimationFrame(raf); try { ctx.clearRect(0, 0, canvas.width, canvas.height); } catch (e) {} try { lm.close(); } catch (e) {} };
+}
+
+// One Euro filter (Casiez et al.), zero-phase: forward and backward passes averaged.
+function oneEuro(x, t, minCutoff = 1.5, beta = 6, dCutoff = 1) {
+  const alpha = (cut, dt) => { const r = 2 * Math.PI * cut * dt; return r / (r + 1); };
+  const pass = (xs, tsx) => { const out = [xs[0]]; let dx = 0;
+    for (let i = 1; i < xs.length; i++) { const dt = Math.max(1e-3, Math.abs(tsx[i] - tsx[i - 1]));
+      const d = (xs[i] - out[i - 1]) / dt; dx = dx + alpha(dCutoff, dt) * (d - dx);
+      const cut = minCutoff + beta * Math.abs(dx); out.push(out[i - 1] + alpha(cut, dt) * (xs[i] - out[i - 1])); } return out; };
+  const f = pass(x, t), b = pass(x.slice().reverse(), t.slice().reverse()).reverse();
+  return f.map((v, i) => (v + b[i]) / 2);
+}
+
+function monotonic(ts) { for (let i = 1; i < ts.length; i++) if (ts[i] < ts[i - 1]) ts[i] = ts[i - 1]; return ts; }
+
+// Single-image detection at full resolution, used by Configure Rig's "Auto-align this frame".
+export async function detectImage(source) {
+  if (!filesetPromise) filesetPromise = FilesetResolver.forVisionTasks(BASE + "/wasm");
+  const fileset = await filesetPromise, o = (delegate) => ({ baseOptions: { modelAssetPath: BASE + "/pose_landmarker_full.task", delegate }, runningMode: "IMAGE", numPoses: 1, minPoseDetectionConfidence: 0.3 });
+  let lm; try { lm = await PoseLandmarker.createFromOptions(fileset, o("GPU")); } catch (e) { lm = await PoseLandmarker.createFromOptions(fileset, o("CPU")); }
+  try { const r = lm.detect(source); return r.landmarks && r.landmarks[0] ? r.landmarks[0] : null; } finally { try { lm.close(); } catch (e) {} }
 }
 
 // Camera angle from the 3D body model: the direction of the shoulder and hip lines in body space
@@ -475,7 +501,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   const slow = opts.slow ?? 0.3;
   if (tracking && tracking.frames && !(tracking.metrics && tracking.metrics.confidence)) compute(tracking);
   const wrap = el("div", { className: "player" });
-  const video = el("video", { src, muted: true, playsInline: true, loop: true, controls: true, preload: "auto" });
+  const video = el("video", { crossOrigin: "anonymous", src, muted: true, playsInline: true, loop: true, controls: true, preload: "auto" });
   video.setAttribute("playsinline", "");
   const canvas = el("canvas");
   const hud = el("div", { className: "hud" });
@@ -491,7 +517,16 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   const has = () => tracking && tracking.frames && tracking.frames.length;
   const inEcc = (t) => has() && tracking.eccentric.some(([a, b]) => t >= a && t <= b);
   const repAt = (t) => (tracking.reps || []).find((r) => t >= r.start && t <= r.end);
-  const fiAt = (t) => Math.min(tracking.frames.length - 1, Math.max(0, t * tracking.fps));
+  // media time -> fractional frame index, using the real sample times when available
+  const fiAt = (t) => {
+    const n = tracking.frames.length, ts = tracking.ts;
+    if (!ts || ts.length !== n) return Math.min(n - 1, Math.max(0, t * tracking.fps));
+    const ms = t * 1000; if (ms <= ts[0]) return 0; if (ms >= ts[n - 1]) return n - 1;
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ts[mid] <= ms) lo = mid; else hi = mid; }
+    return lo + (ts[hi] > ts[lo] ? (ms - ts[lo]) / (ts[hi] - ts[lo]) : 0);
+  };
+  const timeOf = (i) => tracking.ts && tracking.ts.length === tracking.frames.length ? tracking.ts[i] / 1000 + 0.001 : i / tracking.fps;
+  let shownT = null; // media time of the frame on screen (from requestVideoFrameCallback while playing)
   const isManual = (i, j) => tracking.manual && (tracking.manual[i] || 0) & (1 << j);
   function setConf() {
     if (!has()) { conf.hidden = true; return; }
@@ -500,17 +535,26 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     conf.textContent = "Confidence " + m.confidence + " · " + (tracking.perspective === tracking.perspective_auto && tracking.view_label ? tracking.view_label.split(" · ")[0] : PERSPECTIVES[tracking.perspective || "left"]) + (m.target != null ? " · target " + m.target + "°" : "");
   }
 
-  function size() { const r = video.getBoundingClientRect(), d = window.devicePixelRatio || 1; canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d)); }
+  function size() {
+    const r = video.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d));
+    if (video.videoWidth) wrap.classList.toggle("wide", video.videoWidth > video.videoHeight * 1.05);
+  }
+  // where the picture sits inside the <video> box (object-fit: contain leaves bars on odd shapes)
+  function box(scale) {
+    const cw = canvas.width / (scale || 1), ch = canvas.height / (scale || 1), vw = video.videoWidth || cw, vh = video.videoHeight || ch, sc = Math.min(cw / vw, ch / vh);
+    return { x: (cw - vw * sc) / 2, y: (ch - vh * sc) / 2, w: vw * sc, h: vh * sc };
+  }
   function points(fi) {
-    const i0 = Math.floor(fi), i1 = Math.min(tracking.frames.length - 1, i0 + 1), f = fi - i0, W = canvas.width, H = canvas.height, P = {};
-    KEYS.forEach((k, j) => { const a = tracking.frames[i0][j], b = tracking.frames[i1][j]; P[k] = [(a[0] + (b[0] - a[0]) * f) * W, (a[1] + (b[1] - a[1]) * f) * H]; });
+    const i0 = Math.floor(fi), i1 = Math.min(tracking.frames.length - 1, i0 + 1), f = fi - i0, B = box(), P = {};
+    KEYS.forEach((k, j) => { const a = tracking.frames[i0][j], b = tracking.frames[i1][j]; P[k] = [B.x + (a[0] + (b[0] - a[0]) * f) * B.w, B.y + (a[1] + (b[1] - a[1]) * f) * B.h]; });
     return P;
   }
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (!has()) { phase.textContent = tracking === null ? "No tracking" : "Tracking"; deg.hidden = true; banner.hidden = true; return; }
-    const t = video.currentTime, fi = editing ? cur : fiAt(t), i = Math.round(fi);
-    const s = canvas.width / 420, P = points(fi);
+    const t = !video.paused && shownT != null ? shownT : video.currentTime, fi = editing ? cur : fiAt(t), i = Math.round(fi);
+    const s = box().w / 420, P = points(fi);
     const vis = tracking.vis && tracking.vis[i];
     const rep = editing ? null : repAt(t), lifting = !!rep;
     const a = tracking.angles[i] ?? 0;
@@ -554,10 +598,10 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     ctx.fillStyle = "rgba(0,0,0,.75)"; ctx.fillRect(v[0] + 12 * s, v[1] - 12 * s, tw + 12 * s, 24 * s);
     ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.fillText(txt, v[0] + 18 * s, v[1]);
   }
-  function loop() { draw(); if (!video.paused) (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(loop)); }
-  video.addEventListener("play", loop); video.addEventListener("seeked", draw); video.addEventListener("timeupdate", () => { if (video.paused) draw(); });
-  video.addEventListener("loadeddata", () => { size(); draw(); });
-  window.addEventListener("resize", () => { size(); draw(); });
+  function loop(now, md) { shownT = md && md.mediaTime != null ? md.mediaTime : null; draw(); if (!video.paused) (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(() => loop())); }
+  video.addEventListener("play", () => loop()); video.addEventListener("pause", () => { shownT = null; draw(); }); video.addEventListener("seeked", draw); video.addEventListener("timeupdate", () => { if (video.paused) draw(); });
+  video.addEventListener("loadedmetadata", () => { size(); draw(); }); video.addEventListener("loadeddata", () => { size(); draw(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { size(); draw(); }).observe(video); else window.addEventListener("resize", () => { size(); draw(); });
 
   // ------------------------------------------------------------ toolbar + Configure Rig
   const bar = el("div", { className: "rig-bar" });
@@ -577,7 +621,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   const snap = () => JSON.stringify({ f: tracking.frames, m: tracking.manual || {}, p: tracking.perspective, pl: tracking.plane, c: tracking.cfg });
   const push = () => { undo.push(snap()); if (undo.length > 40) undo.shift(); dirty = true; };
   const scrub = el("input", { type: "range", min: 0, max: has() ? tracking.frames.length - 1 : 0, step: 1, value: 0, ariaLabel: "Frame" });
-  const goTo = (i) => { cur = Math.max(0, Math.min(tracking.frames.length - 1, i)); scrub.value = cur; video.currentTime = Math.min(video.duration || 1e9, cur / tracking.fps); draw(); };
+  const goTo = (i) => { cur = Math.max(0, Math.min(tracking.frames.length - 1, i)); scrub.value = cur; video.currentTime = Math.min(video.duration || 1e9, timeOf(cur)); draw(); };
   scrub.oninput = () => goTo(+scrub.value);
   const btn = (text, fn, cls) => { const b = el("button", { type: "button", className: "btn ghost small " + (cls || ""), textContent: text }); b.onclick = fn; return b; };
   const modeJ = btn("Move a joint", () => setMode("joint")), modeR = btn("Move whole rig", () => setMode("rig"));
@@ -624,7 +668,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
 
   // dragging on the canvas
   let drag = null;
-  const norm = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; };
+  const norm = (e) => { const r = canvas.getBoundingClientRect(), B = box(canvas.width / r.width); return [(e.clientX - r.left - B.x) / B.w, (e.clientY - r.top - B.y) / B.h, { width: B.w, height: B.h }]; };
   canvas.addEventListener("pointerdown", (e) => {
     if (!editing) return;
     const [x, y, r] = norm(e), f = tracking.frames[cur];
@@ -660,8 +704,34 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     el("div", { className: "rig-row" },
       btn("Undo", () => { const s = undo.pop(); if (!s) return; const o = JSON.parse(s); tracking.frames = o.f; tracking.manual = o.m; tracking.perspective = o.p; tracking.plane = o.pl; tracking.cfg = o.c; recalc(); }),
       btn("Reset rig", () => { if (!tracking.auto_frames) return; push(); tracking.frames = JSON.parse(JSON.stringify(tracking.auto_frames)); tracking.manual = {}; tracking.perspective = tracking.perspective_auto || tracking.perspective; tracking.plane = (tracking.cfg || EXERCISES[tracking.exercise] || {}).plane || tracking.plane; recalc(); }),
+      btn("Auto-align this frame", autoAlign), btn("Re-track video", retrack),
       btn("Recalibrate", () => { recalc(); M_toast("Measurements recalculated from the current rig."); }),
       saveBtn, btn("Done", () => setEditing(false))));
+  // Re-detect the body on the paused frame at full resolution and blend it into nearby frames.
+  async function autoAlign() {
+    note.textContent = "Reading this frame at full resolution…";
+    try {
+      const c = document.createElement("canvas"), k = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
+      c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k); c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+      const p = await detectImage(c); if (!p) { note.textContent = "form.ai couldn't find a body on this frame. Drag the joints by hand."; return; }
+      const sd = tracking.side === "right" ? 1 : 0, f = tracking.frames[cur], target = KEYS.map((key) => { const q = p[IDX[key][sd]]; return [q.x, q.y]; });
+      push(); const saveScope = scope.value; scope.value = "near";
+      applyDelta((pt, j, i) => { const dx = target[j][0] - f[j][0], dy = target[j][1] - f[j][1]; return [pt[0] + dx, pt[1] + dy]; }, KEYS.map((_, j) => j));
+      scope.value = saveScope; Object.keys(tracking.manual || {}).forEach((i) => { if (Math.abs(i - cur) <= tracking.fps / 2) delete tracking.manual[i]; });
+      recalc(); note.textContent = "Frame re-detected and blended into the surrounding half second.";
+    } catch (ex) { note.textContent = "Auto-align isn't available for this video (" + ex.message + "). Drag the joints by hand."; }
+  }
+  // Run the whole analysis again on this video (e.g. after changing the exercise settings).
+  async function retrack() {
+    if (!confirm("Re-track the whole video? Your hand corrections will be replaced (you can undo).")) return;
+    try {
+      push(); note.textContent = "Re-tracking…";
+      const blob = await (await fetch(video.currentSrc || video.src)).blob();
+      const t = await analyze(new File([blob], "video", { type: blob.type || "video/mp4" }), tracking.exercise, (p) => { note.textContent = "Re-tracking… " + Math.round(p * 100) + "%"; }, { cfg: tracking.cfg });
+      Object.keys(tracking).forEach((key) => delete tracking[key]); Object.assign(tracking, t);
+      scrub.max = tracking.frames.length - 1; goTo(Math.min(cur, tracking.frames.length - 1)); recalc(); note.textContent = "Re-tracked. Save corrections to keep it.";
+    } catch (ex) { note.textContent = "Couldn't re-track: " + ex.message; }
+  }
   const M_toast = (msg) => (window.MSP && window.MSP.toast ? window.MSP.toast(msg) : null);
 
   function setEditing(on) {

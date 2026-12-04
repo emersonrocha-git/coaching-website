@@ -111,7 +111,9 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 
 /* form tracker */
 .player { position: relative; background: #000; border-radius: 10px; overflow: hidden; width: 100%; max-width: 460px; justify-self: center; }
-.player video { display: block; width: 100%; height: auto; }
+.player video { display: block; width: 100%; height: auto; max-height: 78vh; object-fit: contain; background: #000; }
+.player.wide { max-width: 100%; }
+.grid2:has(.player.wide) { grid-template-columns: minmax(0, 1fr); }
 .player canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .player .hud { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
 .player .hud span { font: 500 .6875rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / .65); padding: 5px 8px; border-radius: 3px; }
