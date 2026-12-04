@@ -15,6 +15,7 @@ export const EXERCISES = {
   "Triceps extension": { joint: "elbow", ecc: "close", drift: true, plane: "sagittal" },
   "Bench press": { joint: "elbow", ecc: "close", plane: "sagittal" },
   "Push-up": { joint: "elbow", ecc: "close", plane: "sagittal" },
+  "Dip": { joint: "elbow", ecc: "close", plane: "sagittal" },
   "Overhead press": { joint: "elbow", ecc: "close", plane: "frontal" },
   "Row": { joint: "elbow", ecc: "open", plane: "sagittal" },
   "Pull-up / pulldown": { joint: "elbow", ecc: "open", plane: "frontal" },
