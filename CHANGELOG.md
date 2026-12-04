@@ -2,6 +2,36 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.17.0 — 2026-12-04
+
+- **form.ai** is the new name for the AI form tracker.
+- **Configure Rig** in the video viewer:
+  - Drag single joints, move, scale or rotate the whole rig, and scrub frame by frame.
+  - Apply a correction to the current moment (it blends into nearby frames) or to the whole video.
+  - Undo, Reset rig, Recalibrate and Save corrections. Corrected joints show in amber.
+  - Coaches can correct any video. Clients can correct their own videos until a video is coach-verified.
+- **Camera perspective and anatomical plane:**
+  - The camera view (front, rear, left or right lateral, oblique) is detected automatically, and you can change it by hand.
+  - Each exercise has a default plane (sagittal, frontal, transverse or multiplanar), also changeable.
+  - The analysis checks whether the view suits the plane. When it doesn't, it recommends a better camera angle, labels the angles as estimates and hides rep verdicts.
+- **Confidence:**
+  - Joint visibility is recorded for every frame.
+  - Hard-to-see joints are drawn as red rings with dashed bones.
+  - A high, medium or low confidence badge shows on the video.
+  - Hidden joints are listed in the observations.
+- **Other video viewer changes:**
+  - A "Hide rig" toggle.
+  - Range of motion and estimated time under tension added to the measurements.
+  - Lighter skeleton smoothing.
+- AI observations are labelled "Automated" and coach reviews "Coach-verified". The coach button is now "Approve & save review".
+- **Privacy:**
+  - A consent checkbox appears before any form.ai analysis.
+  - Videos are never used for training.
+  - Clients can delete their own videos.
+  - A not-medical-advice disclaimer has been added.
+- About section rewritten, with the brand statement "Human expertise. Artificial intelligence. Individual performance."
+- Plan benefits now name form.ai: movement analysis, coach-verified assessments, and comprehensive assessments on Private Coaching.
+
 ## 1.16.3 — 2026-12-04
 
 - The Emerson Formula: shortened Emerson's quote to "What muscle looks like on one person won't look the same on another."

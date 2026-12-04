@@ -183,6 +183,25 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 /* rig verdict: green = full range, red = not full (the only colors outside the greyscale brand) */
 .rig-verdict { position: absolute; left: 50%; top: 44px; transform: translateX(-50%); background: #E12626; color: #fff; font: 600 .8125rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 9px 12px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
 .rig-verdict.ok { background: #1FA34A; }
+.rig-conf { position: absolute; left: 10px; bottom: 54px; font: 500 .6875rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: #fff; background: rgb(0 0 0 / .65); padding: 5px 8px; border-radius: 3px; pointer-events: none; }
+.rig-conf.high::before, .rig-conf.medium::before, .rig-conf.low::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; background: #1FA34A; }
+.rig-conf.medium::before { background: #F5A524; } .rig-conf.low::before { background: #E12626; }
+.player.editing .rig-conf { bottom: 10px; }
+.player.editing { outline: 2px solid #F5A524; }
+.rig-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.rig-legend { display: inline-flex; align-items: center; gap: 6px; font: 500 .6875rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.rig-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-left: 6px; background: #fff; }
+.rig-legend i.man { background: #F5A524; } .rig-legend i.low { background: transparent; border: 2px solid #E12626; width: 7px; height: 7px; }
+.rig-config { display: grid; gap: 10px; margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); }
+.rig-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rig-row input[type=range] { flex: 1; min-width: 140px; padding: 0; }
+.rig-config .btn.on { background: var(--silver); color: #0A0A0A; border-color: transparent; }
+.rig-config .btn.solid { background: var(--ink); color: var(--on-ink); }
+.rig-note { font-size: .8125rem; margin: 0; }
+.ai-tag { font: 500 .625rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 6px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); margin-left: 6px; vertical-align: middle; }
+.ai-tag.verified { background: #1FA34A; color: #fff; border-color: transparent; }
+.consent { display: flex; gap: 8px; align-items: flex-start; font-size: .8125rem; color: var(--muted); }
+.consent input { width: auto; margin-top: 3px; }
 
 /* ---------- Matte black luxury layer ---------- */
 html:root { --msp-load-bg: #0A0A0A; --msp-load-ink: #E6E6E6; --msp-load-shine: #6A6A6A; }

@@ -52,6 +52,9 @@
     try { var lastEx = localStorage.getItem("msp-last-exercise"); } catch (e) {}
     import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISES).forEach(function (n) { exSel.appendChild(h("option", { value: n, text: n, selected: n === lastEx })); }); });
     exSel.addEventListener("change", function () { try { localStorage.setItem("msp-last-exercise", exSel.value); } catch (e) {} });
+    var consent = h("input", { type: "checkbox", id: "fv-consent" });
+    try { consent.checked = localStorage.getItem("msp-ai-consent") === "1"; } catch (e) {}
+    consent.addEventListener("change", function () { try { localStorage.setItem("msp-ai-consent", consent.checked ? "1" : "0"); } catch (e) {} });
     var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
     var pick = h("input", { id: "fv-file", type: "file", accept: "video/mp4,video/quicktime,video/webm,video/*", "aria-label": "Upload a video" });
     pick.addEventListener("change", function () { var f = pick.files[0]; pick.value = ""; if (f) process(f); });
@@ -64,6 +67,7 @@
     async function process(file, durationHint) {
       var who = opts.clientName ? opts.clientName + "'s" : "your";
       if (file.size > 200 * 1024 * 1024) return M.toast("That video is over 200 MB. Trim it to the set itself.");
+      var useAi = consent.checked;
       var exercise = exSel.value || "Biceps curl", row;
       try {
         M.status("Saving to " + who + " profile…", 0.1);
@@ -74,6 +78,7 @@
         M.status("Saved to " + who + " profile. Tracking form…", 0.3);
         onSaved && onSaved(row);
       } catch (ex) { M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
+      if (!useAi) { M.status(null); M.toast("Video saved. form.ai analysis is off, so it will be reviewed by eye."); return onSaved && onSaved(row); }
       try {
         if (!mod) mod = await import("/app/tracker.js");
         var tracking = await mod.analyze(file, exercise, function (p) { M.status("Saved. Tracking form…", 0.3 + p * 0.65); }, { duration: durationHint });
@@ -130,9 +135,10 @@
     }
 
     return h("section", { class: "card" },
-      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "AI + coach review" })),
-      h("p", { class: "muted", text: "Film from the side with the whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; the AI tracking follows a few seconds later." }),
+      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "form.ai + coach review" })),
+      h("p", { class: "muted", text: "Film from the side with the whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; form.ai tracking follows a few seconds later." }),
       h("label", { class: "f" }, "Exercise", exSel),
+      h("label", { class: "consent", for: "fv-consent" }, consent, h("span", { text: "Analyze my videos with form.ai. It runs on this device; only the video and measurements are saved to my profile, and videos are never used to train AI models." })),
       h("div", { class: "capture-actions" }, recBtn, h("label", { class: "btn ghost file-btn" }, "Upload a video", pick)));
   }
 
@@ -155,18 +161,25 @@
       try {
         var signed = M.check(await sb.storage.from("form-videos").createSignedUrl(v.storage_path, 3600));
         var mod = await import("/app/tracker.js");
-        var player = mod.mountPlayer(left, signed.signedUrl, v.tracking && !v.tracking.failed ? v.tracking : null);
+        var player = mod.mountPlayer(left, signed.signedUrl, v.tracking && !v.tracking.failed ? v.tracking : null, {
+          onSave: opts.coach || v.status !== "reviewed" ? async function (t) { t.corrected_by = opts.coach ? "coach" : "client"; M.check(await sb.from("form_videos").update({ tracking: t }).eq("id", v.id)); v.tracking = t; renderFindings(); M.toast("Rig corrections saved"); } : null,
+          onChange: function () { renderFindings(); } });
         var slow = h("input", { type: "checkbox", id: "slow-" + v.id, checked: true, style: "width:auto" });
         slow.addEventListener("change", function () { player.setSlow(slow.checked); });
         left.appendChild(h("label", { class: "actions", for: "slow-" + v.id }, slow, "Slow down the lowering phase"));
       } catch (ex) { left.appendChild(h("p", { class: "error", text: ex.message })); }
       var tr = v.tracking && !v.tracking.failed ? v.tracking : null, m = tr && tr.metrics;
       right.appendChild(h("div", { class: "card-head" }, h("h2", { text: v.exercise }), h("span", { class: "mono muted", text: M.fmtDate(v.recorded_on) })));
-      right.appendChild(h("p", { class: "eyebrow", text: "AI tracking" }));
-      right.appendChild(tr ? h("ul", { class: "findings" }, tr.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "The tracker couldn't follow this video (it works best filmed from the side with the whole body in frame). Emerson reviews it by eye." : "Tracking is still running. Refresh in a moment." }));
-      if (m) right.appendChild(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s on the " + tr.side + " side · confidence " + m.visibility + "%" }));
-      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "AI estimates can be off when the bar or plates hide a joint. Emerson checks every video." }));
-      right.appendChild(h("p", { class: "eyebrow", text: "Coach review" }));
+      right.appendChild(h("p", { class: "eyebrow" }, "form.ai observations", h("span", { class: "ai-tag", text: "Automated" })));
+      var aiBox = h("div"); right.appendChild(aiBox);
+      function renderFindings() {
+        clear(aiBox); tr = v.tracking && !v.tracking.failed ? v.tracking : null; m = tr && tr.metrics;
+        aiBox.appendChild(tr && tr.findings ? h("ul", { class: "findings" }, tr.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "form.ai couldn't follow this video (it works best with the whole body in frame). Emerson reviews it by eye." : v.tracking ? "Tracking is still running. Refresh in a moment." : "This video wasn't analyzed by form.ai. Emerson reviews it by eye." }));
+        if (m) aiBox.appendChild(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s on the " + tr.side + " side · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" + (tr.corrected_at ? " · rig corrected by " + (tr.corrected_by || "hand") : "") }));
+      }
+      renderFindings();
+      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "form.ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement; use Configure Rig to correct the skeleton. Emerson checks every video." }));
+      right.appendChild(h("p", { class: "eyebrow" }, "Coach review", v.status === "reviewed" ? h("span", { class: "ai-tag verified", text: "Coach-verified" }) : null));
       if (opts.coach) {
         var notes = h("textarea", { id: "review-" + v.id, placeholder: "Cues for next session" }); notes.value = v.coach_notes || "";
         right.appendChild(notes);
@@ -175,12 +188,18 @@
           try { M.check(await sb.from("form_videos").update({ coach_notes: notes.value.trim() || null, status: "reviewed" }).eq("id", v.id)); v.coach_notes = notes.value.trim(); v.status = "reviewed"; M.toast("Review saved"); opts.onChange && opts.onChange(); }
           catch (ex) { M.toast(ex.message); }
           e.target.disabled = false;
-        } }, "Save review"), h("button", { class: "btn ghost", type: "button", onclick: async function () {
+        } }, "Approve & save review"), h("button", { class: "btn ghost", type: "button", onclick: async function () {
+          if (!confirm("Delete this video permanently?")) return;
           try { M.check(await sb.storage.from("form-videos").remove([v.storage_path])); M.check(await sb.from("form_videos").delete().eq("id", v.id)); M.toast("Video deleted"); opts.onChange && opts.onChange(); }
           catch (ex) { M.toast(ex.message); }
         } }, "Delete video")));
       } else {
         right.appendChild(v.coach_notes ? h("p", { style: "white-space:pre-wrap", text: v.coach_notes }) : h("p", { class: "muted", text: "Emerson hasn't reviewed this one yet." }));
+        right.appendChild(h("div", { class: "actions" }, h("button", { class: "btn ghost small", type: "button", onclick: async function () {
+          if (!confirm("Delete this video and its measurements permanently?")) return;
+          try { M.check(await sb.storage.from("form-videos").remove([v.storage_path])); M.check(await sb.from("form_videos").delete().eq("id", v.id)); M.toast("Video deleted"); viewer.hidden = true; opts.onChange && opts.onChange(); }
+          catch (ex) { M.toast("Couldn't delete: " + ex.message); }
+        } }, "Delete video")));
       }
       viewer.scrollIntoView({ behavior: "smooth", block: "start" });
     }

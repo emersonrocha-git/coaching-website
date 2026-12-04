@@ -335,7 +335,7 @@
 
   function formTab(p) {
     p.appendChild(V.videoUploader(sb, me.id, async function () { await load(); render(); }));
-    p.appendChild(V.videoSection(sb, data.videos, { title: "Your form videos", emptyText: "Track your first set above." + (isRig() ? " RIG measures your range of motion and tempo on every rep. (Coach reviews are part of personalized coaching.)" : "") }));
+    p.appendChild(V.videoSection(sb, data.videos, { title: "Your form videos", emptyText: "Track your first set above." + (isRig() ? " RIG measures your range of motion and tempo on every rep. (Coach reviews are part of personalized coaching.)" : ""), onChange: async function () { await load(); render(); } }));
   }
 
   start();
