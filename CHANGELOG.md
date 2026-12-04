@@ -2,6 +2,11 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.12.0 — 2026-12-04
+
+- **Automatic confirmation email**: applicants get an email from noreply@emersonrochaperformance.com saying their application is in, that you'll reach out to confirm their consult time, and with the $50 deposit button. Sends once `RESEND_API_KEY` is set in Vercel; until then applications still save as before.
+- Applications now go through `api/apply.js`, which saves them with the same database rules (spam trap included) and then sends the email.
+
 ## 1.11.0 — 2026-12-04
 
 - **The changelog is now private.** It's only in the coach dashboard (**Changelog** button), for the signed-in coach. The public changelog page and its footer link are gone, and the file itself can't be opened from the website.
