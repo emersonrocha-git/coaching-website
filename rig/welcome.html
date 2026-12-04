@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Welcome to RIG · Emerson Rocha Performance</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+  :root { color-scheme: dark; --bg: #0A0A0A; --surface: #141414; --ink: #ECECEC; --muted: #9C9C9C; --line: rgb(255 255 255 / .09); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 16px/1.6 "Instrument Sans", system-ui, -apple-system, sans-serif; padding: 32px 16px; }
+  main { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(24px, 5vw, 40px); }
+  .mark { display: inline-block; font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 125%; letter-spacing: .18em; padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 4px; font-size: .9rem; }
+  h1 { font-family: Archivo, sans-serif; font-stretch: 112%; font-weight: 800; font-size: clamp(2rem, 8vw, 2.75rem); line-height: 1.02; margin: 18px 0 12px; }
+  p { color: var(--muted); margin: 0 0 14px; }
+  ol { margin: 8px 0 24px; padding-left: 1.2em; display: grid; gap: 8px; }
+  ol li::marker { font-family: "IBM Plex Mono", monospace; color: var(--muted); }
+  .btn { display: inline-flex; justify-content: center; width: 100%; padding: 14px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 700; text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); margin-top: 10px; }
+  small { display: block; margin-top: 18px; color: var(--muted); font-size: .8125rem; }
+</style>
+</head>
+<body>
+<main>
+  <span class="mark">RIG</span>
+  <h1>You're in.</h1>
+  <p>Your membership is active and your free trial has started. We've sent a confirmation to your email.</p>
+  <ol>
+    <li>Create your login using the <b>same email</b> you just used at checkout.</li>
+    <li>Confirm your email, then scan the QR code with an authenticator app.</li>
+    <li>Log your first workout and set your first goal.</li>
+  </ol>
+  <a class="btn" href="/login/?signup=1">Create your login</a>
+  <a class="btn ghost" href="/login/">I already have a login</a>
+  <small>Manage or cancel any time in your account under Manage membership. RIG is self-guided and doesn't include coaching; you can apply for personalized coaching from the homepage whenever you're ready.</small>
+</main>
+</body>
+</html>

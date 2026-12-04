@@ -218,6 +218,8 @@
       return signIn(why);
     }
     if (/access_token=|type=signup/.test(location.hash)) history.replaceState(null, "", "/login/");
+    // From the RIG welcome page: go straight to "Create your account" unless already signed in.
+    if (q.get("signup") && !(await sb.auth.getSession()).data.session) { history.replaceState(null, "", "/login/"); return signUp(q.get("email") || ""); }
     try { await route(); } catch (e) { screen("Can't log in right now", "Error: " + (e && e.message ? e.message : String(e)), null); }
   })();
 })();

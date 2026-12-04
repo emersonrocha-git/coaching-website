@@ -2,6 +2,15 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.16.0 — 2026-12-04
+
+- **RIG standalone membership** ($19.99/month, 7-day free trial): a new "Your Performance. Your Control." section on the homepage with Start Your Free Trial and Explore Personalized Coaching, clear billing and cancellation terms, and two new FAQs. Checkout runs on Stripe; the membership switches on automatically and a welcome email goes out.
+- **RIG is included in every coaching plan**, Founding Members too (noted on each plan and in the comparison table).
+- **Self-guided portal for RIG members**: a personal dashboard (sessions this week/month, sets, active-day streak, bodyweight), workout logging with the same logger Emerson uses, self-set goals, daily habits with a 7-day view and streaks, self-set nutrition targets, the AI form tracker, and an Account tab to manage or cancel through Stripe, with an upgrade path to coaching. Messaging stays part of coaching only.
+- **Coaching clients** can now also log their own workouts, set their own goals and track habits, alongside everything Emerson logs.
+- **Coach dashboard**: RIG members are labelled with their trial or renewal date, and a Move to coaching button switches one to coaching (cancelling the $19.99 subscription) while keeping all their history.
+- Ended or unpaid RIG memberships pause access but keep every record; members can restart in one tap (no second free trial).
+
 ## 1.15.0 — 2026-12-04
 
 - **Private mode**: the public sees only a "Coming soon" page; every other page and the API are hidden. Emerson opens the site once with his private access link to see the real site on that device. Turn it off by deleting `SITE_ACCESS_KEY` in Vercel and redeploying.

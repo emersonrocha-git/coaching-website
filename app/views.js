@@ -26,7 +26,7 @@
         h("summary", null, h("span", null, h("b", { text: w.title }), h("span", { class: "muted", text: " · " + exercises.length + " exercise" + (exercises.length === 1 ? "" : "s") })), h("span", { class: "mono muted", text: M.fmtDate(w.performed_on) })),
         h("div", { class: "body" }, setsTable(w.workout_sets || []),
           w.notes ? h("p", null, h("b", { text: "Notes: " }), w.notes) : null,
-          opts.onDelete ? h("div", { class: "actions" }, h("button", { class: "btn ghost small", type: "button", onclick: function () { opts.onDelete(w); } }, "Delete session")) : null));
+          opts.onDelete && (!opts.canDelete || opts.canDelete(w)) ? h("div", { class: "actions" }, h("button", { class: "btn ghost small", type: "button", onclick: function () { opts.onDelete(w); } }, "Delete session")) : null));
     }));
   }
 
@@ -193,5 +193,72 @@
     return Math.max(0, Math.min(1, (c - s) / (t - s)));
   }
 
-  window.MSPViews = { setsTable: setsTable, workoutList: workoutList, progressCard: progressCard, videoUploader: videoUploader, videoSection: videoSection, goalProgress: goalProgress };
+  // Log a session: exercises and sets, with "last time" hints. The draft is kept on this device
+  // so nothing is lost mid-session. opts: key, workouts, saveLabel, onSave(workoutRow, sets), onCleared.
+  function sessionForm(opts) {
+    function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+    var key = opts.key, data = { workouts: opts.workouts };
+    var draft = store(key) || { date: M.today(), title: "Session", notes: "", ex: [{ name: "", sets: [{ reps: "", weight: "", unit: "lb", rpe: "" }] }] };
+    var known = Array.from(new Set(data.workouts.flatMap(function (w) { return (w.workout_sets || []).map(function (s) { return s.exercise; }); }))).sort();
+    var dl = h("datalist", { id: "ex-names" }, known.map(function (n) { return h("option", { value: n }); }));
+    function save() { store(key, draft); }
+    var blocks = h("div", { class: "list" });
+    function drawBlocks() {
+      clear(blocks);
+      draft.ex.forEach(function (ex, xi) {
+        var name = h("input", { list: "ex-names", placeholder: "Exercise, e.g. Back squat", value: ex.name, "aria-label": "Exercise " + (xi + 1) });
+        name.addEventListener("input", function () { ex.name = name.value; save(); });
+        var last = lastTime(ex.name);
+        var rows = h("div", { class: "list", style: "gap:6px" }, h("div", { class: "set-row set-head" }, h("span", { text: "Set" }), h("span", { text: "Reps" }), h("span", { text: "Weight" }), h("span", { text: "Unit" }), h("span", { text: "RPE" }), h("span")));
+        ex.sets.forEach(function (st, si) {
+          function inp(field, attrs) { var i = h("input", Object.assign({ type: "number", inputmode: "decimal", value: st[field], "aria-label": field + " set " + (si + 1) }, attrs)); i.addEventListener("input", function () { st[field] = i.value; save(); }); return i; }
+          var unit = h("select", { "aria-label": "unit set " + (si + 1) }, ["lb", "kg", "bw"].map(function (u) { return h("option", { value: u, selected: st.unit === u, text: u === "bw" ? "BW" : u }); }));
+          unit.addEventListener("change", function () { st.unit = unit.value; save(); });
+          rows.appendChild(h("div", { class: "set-row" }, h("span", { class: "n", text: si + 1 }), inp("reps", { min: "0", step: "1" }), inp("weight", { min: "0", step: "0.5" }), unit, inp("rpe", { min: "1", max: "10", step: "0.5" }),
+            h("button", { class: "icon-btn", type: "button", "aria-label": "Remove set " + (si + 1), onclick: function () { ex.sets.splice(si, 1); if (!ex.sets.length) draft.ex.splice(xi, 1); save(); drawBlocks(); } }, "×")));
+        });
+        blocks.appendChild(h("div", { class: "ex-block" }, name, last ? h("p", { class: "muted mono", style: "font-size:.8125rem", text: "Last time: " + last }) : null, rows,
+          h("div", { class: "actions" }, h("button", { class: "btn ghost small", type: "button", onclick: function () { var prev = ex.sets[ex.sets.length - 1] || {}; ex.sets.push({ reps: prev.reps || "", weight: prev.weight || "", unit: prev.unit || "lb", rpe: "" }); save(); drawBlocks(); } }, "+ Add set"))));
+      });
+    }
+    function lastTime(n) {
+      if (!n) return ""; n = n.toLowerCase();
+      for (var i = 0; i < data.workouts.length; i++) {
+        var s = (data.workouts[i].workout_sets || []).filter(function (x) { return x.exercise.toLowerCase() === n; });
+        if (s.length) return M.fmtDate(data.workouts[i].performed_on) + " · " + s.map(function (x) { return (x.reps == null ? "?" : x.reps) + "×" + (x.unit === "bw" ? "BW" : M.fmtNum(x.weight)); }).join(", ") + (s[0].unit !== "bw" ? " " + s[0].unit : "");
+      }
+      return "";
+    }
+    drawBlocks();
+    var date = h("input", { id: "w-date", type: "date", value: draft.date }), title = h("input", { id: "w-title", value: draft.title }), notes = h("textarea", { id: "w-notes", placeholder: "How the session went, cues for next time" });
+    notes.value = draft.notes;
+    date.addEventListener("input", function () { draft.date = date.value; save(); }); title.addEventListener("input", function () { draft.title = title.value; save(); }); notes.addEventListener("input", function () { draft.notes = notes.value; save(); });
+    var saveBtn = h("button", { class: "btn", type: "submit" }, opts.saveLabel || "Save session");
+    return h("form", { class: "card", onsubmit: async function (e) {
+      e.preventDefault();
+      var sets = []; draft.ex.forEach(function (ex) { if (!ex.name.trim()) return; ex.sets.forEach(function (st) { if (st.reps === "" && st.weight === "") return; sets.push({ exercise: ex.name.trim(), reps: M.num(st.reps), weight: M.num(st.weight), unit: st.unit || "lb", rpe: M.num(st.rpe) }); }); });
+      if (!sets.length) return M.toast("Add at least one exercise with a set.");
+      if (sets.some(function (s) { return s.rpe != null && (s.rpe < 1 || s.rpe > 10); })) return M.toast("RPE goes from 1 to 10.");
+      saveBtn.disabled = true;
+      try {
+        await opts.onSave({ performed_on: draft.date || M.today(), title: (draft.title || "Session").trim(), notes: draft.notes.trim() || null }, sets);
+        store(key, null);
+      } catch (ex) { M.toast(ex.message); saveBtn.disabled = false; }
+    } }, dl, h("div", { class: "card-head" }, h("h2", { text: "Log a session" }), h("span", { class: "muted", text: "Draft saves on this device" })),
+      h("div", { class: "row" }, h("label", { class: "f" }, "Date", date), h("label", { class: "f" }, "Session name", title)),
+      blocks, h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { draft.ex.push({ name: "", sets: [{ reps: "", weight: "", unit: "lb", rpe: "" }] }); save(); drawBlocks(); } }, "+ Add exercise")),
+      h("label", { class: "f" }, "Session notes", notes),
+      h("div", { class: "actions" }, saveBtn, h("button", { class: "btn ghost", type: "button", onclick: function () { store(key, null); opts.onCleared(); } }, "Clear draft")));
+  }
+
+  // Saves a workout row plus its sets; removes the workout again if the sets fail.
+  async function saveSession(sb, row, sets) {
+    var w = M.check(await sb.from("workouts").insert(row).select().single());
+    var res = await sb.from("workout_sets").insert(sets.map(function (s, i) { return Object.assign({ workout_id: w.id, position: i }, s); }));
+    if (res.error) { await sb.from("workouts").delete().eq("id", w.id); throw new Error(res.error.message); }
+    return w;
+  }
+
+
+  window.MSPViews = { sessionForm: sessionForm, saveSession: saveSession, setsTable: setsTable, workoutList: workoutList, progressCard: progressCard, videoUploader: videoUploader, videoSection: videoSection, goalProgress: goalProgress };
 })();

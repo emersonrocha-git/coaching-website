@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
 <title>Emerson Rocha Performance</title>
-<meta name="msp-version" content="1.15.0">
+<meta name="msp-version" content="1.16.0">
 <meta name="description" content="Building your dream body while developing the habits necessary to sustain it. 1:1 coaching with Emerson Rocha.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -229,6 +229,35 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .plan li svg { width: 16px; height: 16px; margin-top: 4px; color: var(--mind); }
 .plan .btn { width: 100%; }
 .plans-note { margin-top: 20px; font-size: var(--step--1); color: var(--muted); }
+
+/* RIG standalone membership */
+.rig { position: relative; overflow: hidden; }
+.rig::before { content: ""; position: absolute; inset: -20% -10% auto auto; width: 60%; aspect-ratio: 1; background: radial-gradient(closest-side, rgb(255 255 255 / .06), transparent); pointer-events: none; }
+.rig .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: start; position: relative; }
+@media (max-width: 920px) { .rig .wrap { grid-template-columns: minmax(0, 1fr); } }
+.rig-mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rig-mark b { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 1rem; letter-spacing: .18em; color: var(--ink); padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 4px; }
+.rig h2 { margin: 14px 0 16px; }
+.rig-features { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; font-size: .9375rem; }
+@media (max-width: 520px) { .rig-features { grid-template-columns: minmax(0, 1fr); } }
+.rig-features li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
+.rig-features svg { width: 16px; height: 16px; margin-top: 4px; color: var(--mind); }
+.rig-buy { display: grid; gap: 18px; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+.rig-buy .price b { font-size: 3rem; }
+.rig-trial { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.rig .rig-form { display: grid; gap: 10px; padding: 0; background: none; border-radius: 0; }
+.rig-form label { font-size: .875rem; font-weight: 600; }
+.rig-form input { width: 100%; font: inherit; font-size: 1rem; padding: 13px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.rig-form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+.rig-form .btn, .rig-buy > .btn { width: 100%; }
+.rig-msg { font-size: .875rem; color: var(--muted); }
+.rig-msg.err { color: #ff8a80; }
+.rig-terms { font-size: .8125rem; color: var(--muted); line-height: 1.5; }
+.rig-vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+@media (max-width: 520px) { .rig-vs { grid-template-columns: minmax(0, 1fr); } }
+.rig-vs div { padding: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.rig-vs h3 { font-size: 1rem; font-stretch: 112%; margin-bottom: 6px; }
+.rig-vs p { margin: 0; font-size: .875rem; color: var(--muted); }
 
 /* Coach */
 .coach .wrap { display: grid; gap: clamp(36px, 5vw, 56px); }
@@ -553,6 +582,7 @@ footer { border-top-color: var(--line); }
       <a href="#app">The App</a>
       <a href="#form">AI Form Analysis</a>
       <a href="#programs">Programs</a>
+      <a href="#rig">RIG</a>
       <a href="#coach">Coach</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -740,14 +770,14 @@ footer { border-top-color: var(--line); }
       <div class="section-head">
         <p class="eyebrow">Programs</p>
         <h2>Pick your level of support</h2>
-        <p class="lede">Every program includes your own client workflow and both tracks, and starts with a video consult. You can change plans at any time.</p>
+        <p class="lede">Every program includes your own client workflow and both tracks, plus full RIG access at no extra cost, and starts with a video consult. You can change plans at any time.</p>
       </div>
       <div class="founding">
         <div class="founding-copy">
           <p class="eyebrow">Founding members · Limited to 10</p>
           <h3>Become a Founding Member</h3>
           <p>Be among the first 10 individuals to experience Emerson Rocha Performance.</p>
-          <p>Founding members receive full access to the Transformation program at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
+          <p>Founding members receive full access to the Transformation program, RIG included, at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
           <p>Your feedback will help shape the future of the coaching experience as we continue to develop our platform.</p>
           <p class="founding-fine">No long-term commitment. Limited availability.</p>
         </div>
@@ -764,6 +794,7 @@ footer { border-top-color: var(--line); }
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client profile</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>General nutritional guidance</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>AI form tracker</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>RIG membership included</span></li>
           </ul>
           <a class="btn btn-ghost" href="#apply" data-plan="Essential">Apply for Essential</a>
         </div>
@@ -795,7 +826,7 @@ footer { border-top-color: var(--line); }
           <a class="btn btn-ghost" href="#apply" data-plan="Private Coaching">Apply for Private Coaching</a>
         </div>
       </div>
-      <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention.</p>
+      <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention. Prefer to train on your own? <a href="#rig">RIG is $19.99/month</a>.</p>
       <div class="compare">
         <h3>How the packages differ</h3>
         <div class="compare-scroll">
@@ -803,6 +834,7 @@ footer { border-top-color: var(--line); }
             <thead><tr><th scope="col">Benefits</th><th scope="col">Essential</th><th scope="col" class="hl">Transformation</th><th scope="col">Private</th></tr></thead>
             <tbody>
               <tr><th scope="row">Personalized training</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">RIG membership</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Progress dashboard</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Nutritional guidance</th><td>Basic</td><td class="hl">Advanced</td><td>Advanced</td></tr>
               <tr><th scope="row">AI form tracker</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
@@ -814,6 +846,40 @@ footer { border-top-color: var(--line); }
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rig" id="rig">
+    <div class="wrap">
+      <div>
+        <p class="rig-mark"><b>RIG</b> Standalone membership</p>
+        <h2>Your Performance. Your Control.</h2>
+        <p class="lede">A centralized fitness tracking system designed to help you train intentionally, monitor progress and build sustainable habits — all on your own terms.</p>
+        <ul class="rig-features">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Full access to the RIG tracking system, including the AI form tracker</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Workout and performance logging</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress analytics and charts</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your personal fitness dashboard</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Goal setting and habit tracking</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Phone and desktop, installable as an app</span></li>
+        </ul>
+        <div class="rig-vs">
+          <div><h3>RIG</h3><p>Self-guided. You set the plan, log the work and track the progress. No coaching, personalized programming or consultations.</p></div>
+          <div><h3>Personalized coaching</h3><p>Emerson builds your program, reviews your form and checks in with you. RIG is included at no extra cost.</p></div>
+        </div>
+      </div>
+      <div class="rig-buy">
+        <div class="price"><b>$19.99</b><span>/ month</span></div>
+        <p class="rig-trial">7-day free trial</p>
+        <form class="rig-form" id="rig-form" novalidate>
+          <label for="rig-email">Email</label>
+          <input id="rig-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+          <button class="btn btn-primary" type="submit">Start Your Free Trial</button>
+          <p class="rig-msg" id="rig-msg" role="status" hidden></p>
+        </form>
+        <a class="btn btn-ghost" href="#programs">Explore Personalized Coaching</a>
+        <p class="rig-terms">Free for 7 days, then $19.99/month, billed monthly until you cancel. Card required to start; cancel before the trial ends and you won't be charged. Cancel any time from your account: you keep access until the end of the month you've paid for, and partial months aren't refunded. One free trial per person. Payments are processed securely by Stripe.</p>
       </div>
     </div>
   </section>
@@ -930,6 +996,8 @@ footer { border-top-color: var(--line); }
         <details><summary>Do I have to fit a set schedule?</summary><p>No. Your training regimen and training days are recommended around your schedule, not the other way around. Tell me which days and times work for you, and your program is built to fit them. If your week changes, we adjust.</p></details>
         <details><summary>How much time does it take each week?</summary><p>Most clients train 3 to 4 times a week for 45 to 60 minutes, plus about 2 minutes a day for check-ins and 15 minutes for the weekly review.</p></details>
         <details><summary>Why is there a $50 deposit?</summary><p>It holds your consult time. If you join, the $50 comes off your first month. If you attend and decide not to join, it's refunded in full. If you miss the call without 24 hours' notice, the deposit isn't refunded. Need to move it? Just reply to your booking email at least 24 hours ahead.</p></details>
+        <details><summary>What's the difference between RIG and coaching?</summary><p>RIG ($19.99/month) is the self-guided tracking platform: you log your workouts, set your goals and habits, and use the AI form tracker on your own. Personalized coaching adds Emerson: a program built for you, form reviews, check-ins and messaging. Every coaching plan includes RIG, and you can move from RIG to coaching any time without losing your history.</p></details>
+        <details><summary>How does the RIG free trial work?</summary><p>Your first 7 days are free. Add a card to start; you won't be charged if you cancel before the trial ends. After that it's $19.99/month until you cancel, which you can do any time from your account. You keep access until the end of the month you've paid for. One free trial per person.</p></details>
         <details><summary>Can I cancel?</summary><p>Yes. Plans are monthly and cancel any time before your next billing date.</p></details>
       </div>
     </div>
@@ -1049,9 +1117,10 @@ footer { border-top-color: var(--line); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.15.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Emerson Rocha Performance · v1.16.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
       <a href="#programs">Programs</a>
+      <a href="#rig">RIG</a>
       <a href="#faq">FAQ</a>
       <a href="#apply">Apply</a>
       <a href="/login/">Log in</a>
@@ -1299,6 +1368,28 @@ footer { border-top-color: var(--line); }
 <script>
 // Installable app: register the service worker (it never caches the API or videos).
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1")) window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+</script>
+<script>
+// RIG: email -> Stripe Checkout (7-day free trial). Membership switches on automatically after checkout.
+(function () {
+  var f = document.getElementById("rig-form"); if (!f) return;
+  var email = document.getElementById("rig-email"), msg = document.getElementById("rig-msg"), btn = f.querySelector("button");
+  function say(text, err, html) { msg.hidden = false; msg.className = "rig-msg" + (err ? " err" : ""); if (html) { msg.textContent = ""; msg.append(text, " ", html); } else msg.textContent = text; }
+  f.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var v = email.value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { email.focus(); return say("Enter your email to start the trial.", true); }
+    btn.disabled = true; say("Opening secure checkout…");
+    try {
+      var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.url) return location.assign(j.url);
+      btn.disabled = false;
+      if (j.login) { var a = document.createElement("a"); a.href = "/login/"; a.textContent = "Log in"; return say(j.error, false, a); }
+      say(j.error || "We couldn't start checkout. Try again in a minute.", true);
+    } catch (x) { btn.disabled = false; say("We couldn't reach checkout. Check your connection and try again.", true); }
+  });
+})();
 </script>
 <script>
 /* Private preview bar: shown only on browsers unlocked with the private access link. */

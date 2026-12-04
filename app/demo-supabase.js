@@ -69,6 +69,7 @@
       if (!me) return false;
       if (self.t === "clients") return r.id === me.id;
       if (self.t === "workout_sets") return db.workouts.some(function (w) { return w.id === r.workout_id && w.client_id === me.id; });
+      if (self.t === "habit_checks") return (db.habits || []).some(function (x) { return x.id === r.habit_id && x.client_id === me.id; });
       if (self.t === "applications") return false;
       return r.client_id === me.id;
     };
@@ -89,6 +90,7 @@
       save(db); return { data: null, error: null };
     }
     var out = rows.filter(match).filter(scope).map(function (r) { return Object.assign({}, r); });
+    if (/habit_checks/.test(this.sel)) out.forEach(function (x) { x.habit_checks = (db.habit_checks || []).filter(function (c) { return c.habit_id === x.id; }); });
     if (/workout_sets/.test(this.sel)) out.forEach(function (w) { w.workout_sets = db.workout_sets.filter(function (s) { return s.workout_id === w.id; }); });
     if (this.o) { var k = this.o[0], asc = this.o[1]; out.sort(function (a, b) { return (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * (asc ? 1 : -1); }); }
     if (this.lim) out = out.slice(0, this.lim);

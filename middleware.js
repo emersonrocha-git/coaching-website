@@ -3,7 +3,7 @@
 // on that browser for a year (?access=off removes it).
 // To go public, delete the SITE_ACCESS_KEY env var in Vercel (or this file) and redeploy.
 export const config = {
-  matcher: ["/((?!coming-soon|logo/|icons/|robots\\.txt|favicon).*)"],
+  matcher: ["/((?!coming-soon|logo/|icons/|robots\\.txt|favicon|api/stripe-webhook).*)"],
 };
 
 const COOKIE = "erp_access";

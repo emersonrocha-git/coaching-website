@@ -247,3 +247,26 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .install-sheet img { border-radius: 14px; }
 .install-sheet ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; color: var(--muted); }
 .install-sheet ol b { color: var(--ink); }
+
+/* RIG member portal: dashboard, habits, account */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+.stat b { font-family: var(--f-display); font-size: 1.75rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat small { font-size: .8125rem; }
+.trial-note { margin: 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: .9375rem; }
+.trial-note.warn { border-color: #b8860b; background: rgb(184 134 11 / .12); }
+.linkish { background: none; border: 0; padding: 0; color: var(--ink); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.habit-list { display: grid; gap: 8px; }
+.habit { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 500; }
+.habit input { width: 22px; height: 22px; flex: none; accent-color: var(--ink); margin: 0; }
+.habit.done { border-color: var(--ink); }
+.habit.done span { color: var(--muted); text-decoration: line-through; }
+.habit-week td, .habit-week th { text-align: center; }
+.habit-week td:first-child, .habit-week th:first-child { text-align: left; }
+.hcell::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--line); vertical-align: middle; }
+.hcell.on::before { background: var(--ink); border-color: var(--ink); }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.kv b { text-align: right; overflow-wrap: anywhere; }
+.steps-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.card.upgrade { border-color: var(--ink); }
+.plan-tag { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }

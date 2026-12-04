@@ -1,16 +1,23 @@
-// Client portal: a client's own workouts, routines, nutrition, goals and form videos.
+// Member portal. Coaching clients: everything Emerson logs plus their own tracking and messages.
+// RIG members (self-guided, $19.99/month): their own dashboard, workouts, goals, habits, nutrition
+// and form tracking, plus membership billing. No messaging (that's part of coaching).
 (function () {
   "use strict";
   var M = window.MSP, V = window.MSPViews, h = M.h, clear = M.clear;
   var root = document.getElementById("app");
-  var sb, me, data = {}, tab = "workouts";
+  var sb, me, data = {}, tab = "dashboard", session;
   try { tab = localStorage.getItem("msp-client-tab") || tab; } catch (e) {}
 
-  var TABS = [["workouts", "Workouts"], ["messages", "Messages"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form check"]];
+  var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["habits", "Habits"], ["form", "Form check"], ["account", "Account"]];
+  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["form", "Form check"], ["account", "Account"]];
+  var LIVE = ["trialing", "active", "past_due"];
+  function isRig() { return me.plan === "rig"; }
+  function live() { return !isRig() || LIVE.indexOf(me.sub_status) >= 0; }
+  function tabs() { return isRig() ? RIG_TABS : COACHING_TABS; }
 
   async function start() {
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
-    var s = (await sb.auth.getSession()).data.session;
+    var s = session = (await sb.auth.getSession()).data.session;
     if (!s) return location.replace(M.base ? M.base + "/" : "/login/");
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
     if (aal.currentLevel !== "aal2") return location.replace(M.base ? M.base + "/" : "/login/");
@@ -18,12 +25,17 @@
     var rows = M.check(await sb.from("clients").select("*").limit(1));
     if (!rows.length) { if ((await sb.rpc("is_coach")).data) return location.replace(M.base + "/coach/"); return notSetUp(s.user.email); }
     me = rows[0];
-    await load(); await loadUnread();
-    MSPMessages.subscribe(sb, "coach", async function (m) {
-      MSPMessages.notify("New message from Emerson", m.body);
-      if (openThread) await openThread.refresh();
-      await loadUnread(); updateBadge();
-    }, async function () { await loadUnread(); updateBadge(); });
+    if (!live()) return lapsed();
+    if (!tabs().some(function (t) { return t[0] === tab; })) tab = "dashboard";
+    await load();
+    if (!isRig()) {
+      await loadUnread();
+      MSPMessages.subscribe(sb, "coach", async function (m) {
+        MSPMessages.notify("New message from Emerson", m.body);
+        if (openThread) await openThread.refresh();
+        await loadUnread(); updateBadge();
+      }, async function () { await loadUnread(); updateBadge(); });
+    }
     render();
   }
 
@@ -36,21 +48,24 @@
       sb.from("nutrition_logs").select("*").eq("client_id", id).order("logged_on", { ascending: false }).limit(60),
       sb.from("goals").select("*").eq("client_id", id).order("updated_at", { ascending: false }),
       sb.from("form_videos").select("*").eq("client_id", id).order("created_at", { ascending: false }),
+      sb.from("habits").select("*, habit_checks(done_on)").eq("client_id", id).eq("active", true).order("created_at"),
     ]);
-    data = { workouts: M.check(res[0]), routines: M.check(res[1]), targets: M.check(res[2]), logs: M.check(res[3]), goals: M.check(res[4]), videos: M.check(res[5]) };
+    data = { workouts: M.check(res[0]), routines: M.check(res[1]), targets: M.check(res[2]), logs: M.check(res[3]), goals: M.check(res[4]), videos: M.check(res[5]), habits: res[6].error ? [] : res[6].data };
   }
 
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the portal" }), h("p", { text: msg })))); }
   function notSetUp(email) {
     clear(root).append(M.topbar("Client portal", signOut, email), h("main", { class: "wrap" }, h("div", { class: "card" },
-      h("h1", { text: "Your workflow isn't set up yet" }),
-      h("p", null, "You're signed in as ", h("b", { text: email }), ". Ask Emerson to add this email to your client profile, then sign in again."))));
+      h("h1", { text: "No membership on this email yet" }),
+      h("p", null, "You're signed in as ", h("b", { text: email }), "."),
+      h("p", { class: "muted", text: "Started a RIG trial? Log in with the same email you used at checkout. Coaching client? Ask Emerson to add this email to your profile, then sign in again." }),
+      h("div", { class: "actions" }, h("a", { class: "btn", href: (M.base || "") + "/#rig" }, "Start a RIG free trial"), h("button", { class: "btn ghost", type: "button", onclick: signOut }, "Use a different email")))));
   }
   var unread = 0, openThread = null;
   async function loadUnread() { var r = await sb.from("messages").select("id").eq("client_id", me.id).eq("sender", "coach").is("read_at", null); unread = (r.data || []).length; }
   function updateBadge() {
     var t = document.querySelector('.tab[data-tab="messages"]'); if (t) t.textContent = "Messages" + (unread ? " (" + unread + ")" : "");
-    document.title = (unread ? "(" + unread + ") " : "") + "Client Portal · Emerson Rocha Performance";
+    document.title = (unread ? "(" + unread + ") " : "") + (me && isRig() ? "RIG" : "Client Portal") + " · Emerson Rocha Performance";
   }
   function messagesTab(p) {
     openThread = MSPMessages.thread(sb, me.id, "client", { title: "Message Emerson", subtitle: "Replies show up here", onChange: async function () { await loadUnread(); updateBadge(); } });
@@ -61,20 +76,24 @@
   async function signOut() { await sb.auth.signOut(); location.replace(M.base ? M.base + "/" : "/login/"); }
 
   function render() {
-    var tabs = h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
+    var tabBar = h("div", { class: "tabs", role: "tablist" }, tabs().map(function (t) {
       return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
     }));
     openThread = null;
     var panel = h("div", { class: "list" });
-    ({ messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
-    clear(root).append(M.topbar("Client portal", signOut, me.email),
-      h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), tabs, panel));
+    ({ dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
+    var label = isRig() ? "RIG" : "Client portal";
+    clear(root).append(M.topbar(label, signOut, me.email),
+      h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: isRig() ? "RIG · Self-guided" : "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), trialNote(), tabBar, panel));
     updateBadge();
   }
 
   function workoutsTab(p) {
     var pc = V.progressCard(data.workouts); if (pc) p.appendChild(pc);
-    p.appendChild(h("section", { class: "card" }, h("h2", { text: "Sessions" }), V.workoutList(data.workouts, { emptyText: "Your sessions show up here as soon as Emerson logs them." })));
+    p.appendChild(h("section", { class: "card" }, h("h2", { text: "Sessions" }), V.workoutList(data.workouts, {
+      emptyText: isRig() ? "No sessions yet. Tap Log workout to add your first." : "Your sessions show up here as soon as you or Emerson log them.",
+      canDelete: function (w) { return w.created_by === "client"; },
+      onDelete: async function (w) { if (!confirmIt("Delete the " + M.fmtDate(w.performed_on) + " session?")) return; try { M.check(await sb.from("workouts").delete().eq("id", w.id)); M.toast("Session deleted"); await load(); render(); } catch (ex) { M.toast(ex.message); } } })));
   }
 
   function routinesTab(p) {
@@ -87,8 +106,9 @@
     p.appendChild(h("section", { class: "card" }, h("h2", { text: "Daily targets" }),
       t ? h("div", { class: "macros" }, [["Calories", t.calories, ""], ["Protein", t.protein_g, "g"], ["Carbs", t.carbs_g, "g"], ["Fat", t.fat_g, "g"]].map(function (m) {
         return h("div", { class: "macro" }, h("span", { class: "eyebrow", text: m[0] }), h("b", { text: m[1] == null ? "–" : M.fmtNum(m[1]) + m[2] }));
-      })) : h("p", { class: "muted", text: "Emerson will set your targets after your first check-in." }),
+      })) : h("p", { class: "muted", text: isRig() ? "Set your daily targets below." : "Emerson will set your targets after your first check-in." }),
       t && t.notes ? h("p", { style: "white-space:pre-wrap", text: t.notes }) : null));
+    if (isRig()) p.appendChild(targetsForm(t || {}));
 
     var f = { date: h("input", { id: "nl-date", type: "date", value: M.today() }), cal: h("input", { id: "nl-cal", type: "number", inputmode: "numeric", min: "0" }), pro: h("input", { id: "nl-pro", type: "number", inputmode: "numeric", min: "0" }),
       bw: h("input", { id: "nl-bw", type: "number", inputmode: "decimal", step: "0.1", min: "0" }), unit: h("select", { id: "nl-unit" }, h("option", { text: "lb" }), h("option", { text: "kg" })), notes: h("input", { id: "nl-notes", placeholder: "Optional" }) };
@@ -116,8 +136,9 @@
   }
 
   function goalsTab(p) {
+    p.appendChild(goalForm());
     var card = h("section", { class: "card" }, h("h2", { text: "Goals" }));
-    if (!data.goals.length) card.appendChild(h("div", { class: "empty", text: "You'll set goals with Emerson at your first session." }));
+    if (!data.goals.length) card.appendChild(h("div", { class: "empty", text: isRig() ? "Add your first goal above." : "Add a goal above, or set them with Emerson at your first session." }));
     data.goals.forEach(function (g) {
       var pr = V.goalProgress(g);
       var inp = h("input", { id: "goal-" + g.id, type: "number", step: "0.1", inputmode: "decimal", value: g.current_value == null ? "" : g.current_value, style: "max-width:120px" });
@@ -126,14 +147,192 @@
         pr == null ? null : h("div", { class: "bar", role: "img", "aria-label": Math.round(pr * 100) + "% of the way" }, h("i", { style: "width:" + Math.round(pr * 100) + "%" })),
         h("p", { class: "muted mono", text: "Start " + M.fmtNum(g.start_value) + " · now " + M.fmtNum(g.current_value) + " · target " + M.fmtNum(g.target_value) + (g.unit ? " " + g.unit : "") + (g.due_on ? " · by " + M.fmtDate(g.due_on) : "") }),
         g.status === "active" ? h("div", { class: "actions" }, h("label", { class: "f", for: "goal-" + g.id, style: "font-weight:500" }, "Update progress"), inp,
-          h("button", { class: "btn small", type: "button", onclick: async function () { try { M.check(await sb.from("goals").update({ current_value: M.num(inp.value) }).eq("id", g.id)); M.toast("Progress saved"); await load(); render(); } catch (ex) { M.toast(ex.message); } } }, "Save")) : null));
+          h("button", { class: "btn small", type: "button", onclick: async function () { try { var ch = { current_value: M.num(inp.value) }; if (g.created_by === "client" && g.target_value != null && ch.current_value != null && (g.target_value >= g.start_value ? ch.current_value >= g.target_value : ch.current_value <= g.target_value)) ch.status = "achieved"; M.check(await sb.from("goals").update(ch).eq("id", g.id)); M.toast(ch.status ? "Goal achieved. Nice work." : "Progress saved"); await load(); render(); } catch (ex) { M.toast(ex.message); } } }, "Save")) : null,
+        g.created_by === "client" ? h("div", { class: "actions" },
+          g.status !== "active" ? h("button", { class: "btn ghost small", type: "button", onclick: async function () { try { M.check(await sb.from("goals").update({ status: "active" }).eq("id", g.id)); await load(); render(); } catch (ex) { M.toast(ex.message); } } }, "Reopen") : null,
+          h("button", { class: "btn ghost small", type: "button", onclick: async function () { if (!confirmIt("Delete this goal?")) return; try { M.check(await sb.from("goals").delete().eq("id", g.id)); await load(); render(); } catch (ex) { M.toast(ex.message); } } }, "Delete")) : h("p", { class: "muted", style: "font-size:.8125rem", text: "Set with Emerson" })));
     });
     p.appendChild(card);
   }
 
+  function confirmIt(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
+  function dayISO(d) { var x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
+  function fmtLong(iso) { return iso ? new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : ""; }
+
+  // Trial / renewal reminder under the greeting for RIG members.
+  function trialNote() {
+    if (!isRig()) return null;
+    var msg = me.sub_status === "trialing" && me.trial_ends_at ? "Free trial until " + fmtLong(me.trial_ends_at) + (me.cancel_at_period_end ? ". Your membership is set to end then." : ", then $19.99/month.")
+      : me.sub_status === "past_due" ? "We couldn't take your last payment. Update your card in Account to keep RIG."
+      : me.cancel_at_period_end && me.period_ends_at ? "Your membership ends on " + fmtLong(me.period_ends_at) + "." : "";
+    return msg ? h("p", { class: "trial-note" + (me.sub_status === "past_due" ? " warn" : ""), role: "status" }, msg, " ", h("button", { class: "linkish", type: "button", onclick: function () { tab = "account"; render(); } }, "Manage")) : null;
+  }
+
+  // ---------- Dashboard
+  function dashboardTab(p) {
+    var today = M.today(), d = new Date(), week = new Date(d); week.setDate(d.getDate() - 6);
+    var weekISO = dayISO(week), month = today.slice(0, 7);
+    var wk = data.workouts.filter(function (w) { return w.performed_on >= weekISO; }).length;
+    var mo = data.workouts.filter(function (w) { return w.performed_on.slice(0, 7) === month; }).length;
+    var sets = data.workouts.filter(function (w) { return w.performed_on >= weekISO; }).reduce(function (n, w) { return n + (w.workout_sets || []).length; }, 0);
+    var days = {}; data.workouts.forEach(function (w) { days[w.performed_on] = 1; }); data.habits.forEach(function (x) { (x.habit_checks || []).forEach(function (c) { days[c.done_on] = 1; }); });
+    var streak = 0, c = new Date(d); if (!days[today]) c.setDate(c.getDate() - 1);
+    while (days[dayISO(c)]) { streak++; c.setDate(c.getDate() - 1); }
+    var bw = data.logs.filter(function (l) { return l.bodyweight != null; });
+    var active = data.goals.filter(function (g) { return g.status === "active"; });
+    function stat(label, value, sub) { return h("div", { class: "stat" }, h("span", { class: "eyebrow", text: label }), h("b", { text: value }), sub ? h("small", { class: "muted", text: sub }) : null); }
+    p.appendChild(h("section", { class: "stats" },
+      stat("This week", String(wk), wk === 1 ? "session" : "sessions"),
+      stat("This month", String(mo), mo === 1 ? "session" : "sessions"),
+      stat("Sets this week", String(sets)),
+      stat("Streak", String(streak), streak === 1 ? "day active" : "days active"),
+      bw.length ? stat("Bodyweight", M.fmtNum(bw[0].bodyweight) + " " + bw[0].bw_unit, M.fmtDate(bw[0].logged_on)) : null));
+    var todo = data.habits.filter(function (x) { return !(x.habit_checks || []).some(function (c) { return c.done_on === today; }); });
+    p.appendChild(h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Today" }), h("span", { class: "muted mono", text: M.fmtDate(today) })),
+      data.habits.length ? habitChecklist(today) : h("p", { class: "muted", text: "Add a habit to track each day." }),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: function () { tab = "log"; render(); } }, "Log a workout"),
+        h("button", { class: "btn ghost", type: "button", onclick: function () { tab = "habits"; render(); } }, data.habits.length ? (todo.length ? todo.length + " habit" + (todo.length === 1 ? "" : "s") + " left today" : "All habits done today") : "Add a habit"))));
+    var pc = V.progressCard(data.workouts); if (pc) p.appendChild(pc);
+    if (active.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Goals in progress" }), active.slice(0, 4).map(function (g) {
+      var pr = V.goalProgress(g);
+      return h("div", { class: "goal" }, h("div", { class: "goal-top" }, h("b", { text: g.title }), h("span", { class: "mono muted", text: pr == null ? "" : Math.round(pr * 100) + "%" })),
+        pr == null ? null : h("div", { class: "bar", role: "img", "aria-label": Math.round(pr * 100) + "% of the way" }, h("i", { style: "width:" + Math.round(pr * 100) + "%" })));
+    })));
+    if (!data.workouts.length && !data.goals.length && isRig()) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Get started" }),
+      h("ol", { class: "steps-list" }, h("li", { text: "Log your first workout." }), h("li", { text: "Set a goal with a target and a date." }), h("li", { text: "Add one or two daily habits." }), h("li", { text: "Record a set in Form check to see your range of motion." }))));
+  }
+
+  // ---------- Log workout (same logger Emerson uses)
+  function logTab(p) {
+    p.appendChild(V.sessionForm({ key: "msp-draft-self-" + me.id, workouts: data.workouts, saveLabel: "Save session", onCleared: render,
+      onSave: async function (row, sets) {
+        await V.saveSession(sb, Object.assign({ client_id: me.id, created_by: "client" }, row), sets);
+        try { localStorage.removeItem("msp-draft-self-" + me.id); } catch (e) {}
+        M.toast("Session saved"); tab = "workouts"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} await load(); render();
+      } }));
+  }
+
+  // ---------- Habits
+  function habitChecklist(day) {
+    return h("div", { class: "habit-list" }, data.habits.map(function (x) {
+      var done = (x.habit_checks || []).some(function (c) { return c.done_on === day; });
+      var box = h("input", { type: "checkbox", checked: done, id: "hb-" + x.id + "-" + day });
+      box.addEventListener("change", async function () {
+        box.disabled = true;
+        try {
+          if (box.checked) M.check(await sb.from("habit_checks").insert({ habit_id: x.id, done_on: day }));
+          else M.check(await sb.from("habit_checks").delete().eq("habit_id", x.id).eq("done_on", day));
+          await load(); render();
+        } catch (ex) { box.checked = !box.checked; box.disabled = false; M.toast(ex.message); }
+      });
+      return h("label", { class: "habit" + (done ? " done" : ""), for: "hb-" + x.id + "-" + day }, box, h("span", { text: x.title }));
+    }));
+  }
+  function habitStreak(x) {
+    var set = {}; (x.habit_checks || []).forEach(function (c) { set[c.done_on] = 1; });
+    var n = 0, c = new Date(); if (!set[M.today()]) c.setDate(c.getDate() - 1);
+    while (set[dayISO(c)]) { n++; c.setDate(c.getDate() - 1); }
+    return n;
+  }
+  function habitsTab(p) {
+    var title = h("input", { id: "hb-new", placeholder: "e.g. 10k steps, sleep 8 hours, 3 L water", maxlength: "120" });
+    p.appendChild(h("form", { class: "card", onsubmit: async function (e) {
+      e.preventDefault(); if (!title.value.trim()) return M.toast("Name the habit.");
+      try { M.check(await sb.from("habits").insert({ client_id: me.id, title: title.value.trim(), active: true })); M.toast("Habit added"); await load(); render(); } catch (ex) { M.toast(ex.message); }
+    } }, h("h2", { text: "Add a habit" }), h("label", { class: "f" }, "Habit", title), h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Add habit"))));
+    if (!data.habits.length) return p.appendChild(h("div", { class: "empty", text: "Small daily habits add up. Add one above and tick it off each day." }));
+    var days = []; for (var i = 6; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); days.push(dayISO(d)); }
+    p.appendChild(h("section", { class: "card" }, h("h2", { text: "Today" }), habitChecklist(M.today())));
+    p.appendChild(h("section", { class: "card" }, h("h2", { text: "Last 7 days" }), h("div", { class: "table-scroll" }, h("table", { class: "sets habit-week" },
+      h("thead", null, h("tr", null, h("th", { text: "Habit" }), days.map(function (d) { return h("th", { class: "mono", text: new Date(d + "T12:00").toLocaleDateString(undefined, { weekday: "narrow" }) }); }), h("th", { text: "Streak" }), h("th"))),
+      h("tbody", null, data.habits.map(function (x) {
+        var set = {}; (x.habit_checks || []).forEach(function (c) { set[c.done_on] = 1; });
+        return h("tr", null, h("td", { text: x.title }), days.map(function (d) { return h("td", { class: "hcell" + (set[d] ? " on" : ""), "aria-label": d + (set[d] ? " done" : " not done") }); }),
+          h("td", { class: "mono", text: habitStreak(x) + "d" }),
+          h("td", null, h("button", { class: "btn ghost small", type: "button", "aria-label": "Remove " + x.title, onclick: async function () { if (!confirmIt("Remove " + x.title + "? Its history is kept.")) return; try { M.check(await sb.from("habits").update({ active: false }).eq("id", x.id)); await load(); render(); } catch (ex) { M.toast(ex.message); } } }, "Remove")));
+      }))))));
+  }
+
+  // ---------- Goals and targets the member sets themselves
+  function goalForm() {
+    var f = { title: h("input", { id: "g-title", placeholder: "e.g. Bench 185 lb for 5", maxlength: "120" }), start: h("input", { id: "g-start", type: "number", step: "0.1", inputmode: "decimal" }), target: h("input", { id: "g-target", type: "number", step: "0.1", inputmode: "decimal" }), unit: h("input", { id: "g-unit", placeholder: "lb, kg, in, %" }), due: h("input", { id: "g-due", type: "date" }) };
+    return h("form", { class: "card", onsubmit: async function (e) {
+      e.preventDefault(); if (!f.title.value.trim()) return M.toast("Name the goal.");
+      try { M.check(await sb.from("goals").insert({ client_id: me.id, created_by: "client", title: f.title.value.trim(), start_value: M.num(f.start.value), current_value: M.num(f.start.value), target_value: M.num(f.target.value), unit: f.unit.value.trim() || null, due_on: f.due.value || null })); M.toast("Goal added"); await load(); render(); }
+      catch (ex) { M.toast(ex.message); }
+    } }, h("h2", { text: "Set a goal" }), h("label", { class: "f" }, "Goal", f.title),
+      h("div", { class: "row" }, h("label", { class: "f" }, "Where you are now", f.start), h("label", { class: "f" }, "Target", f.target), h("label", { class: "f" }, "Unit", f.unit), h("label", { class: "f" }, "By", f.due)),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Add goal")));
+  }
+  function targetsForm(t) {
+    var f = { cal: h("input", { id: "t-cal", type: "number", inputmode: "numeric", value: t.calories ?? "" }), pro: h("input", { id: "t-pro", type: "number", inputmode: "numeric", value: t.protein_g ?? "" }), carb: h("input", { id: "t-carb", type: "number", inputmode: "numeric", value: t.carbs_g ?? "" }), fat: h("input", { id: "t-fat", type: "number", inputmode: "numeric", value: t.fat_g ?? "" }) };
+    return h("form", { class: "card", onsubmit: async function (e) {
+      e.preventDefault();
+      try { M.check(await sb.from("nutrition_targets").upsert({ client_id: me.id, calories: M.num(f.cal.value), protein_g: M.num(f.pro.value), carbs_g: M.num(f.carb.value), fat_g: M.num(f.fat.value), updated_at: new Date().toISOString() })); M.toast("Targets saved"); await load(); render(); }
+      catch (ex) { M.toast(ex.message); }
+    } }, h("h2", { text: "Your daily targets" }), h("div", { class: "row" }, h("label", { class: "f" }, "Calories", f.cal), h("label", { class: "f" }, "Protein (g)", f.pro), h("label", { class: "f" }, "Carbs (g)", f.carb), h("label", { class: "f" }, "Fat (g)", f.fat)),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Save targets")));
+  }
+
+  // ---------- Account: membership and billing
+  async function openBilling(btn) {
+    if (M.base) return M.toast("Billing opens Stripe on the real site.");
+    btn.disabled = true;
+    try {
+      var tok = (await sb.auth.getSession()).data.session.access_token;
+      var r = await fetch("/api/billing-portal", { method: "POST", headers: { Authorization: "Bearer " + tok } });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.url) throw new Error(j.error || "Error " + r.status);
+      location.assign(j.url);
+    } catch (ex) { btn.disabled = false; M.toast(ex.message); }
+  }
+  async function restart(btn) {
+    if (M.base) return M.toast("Checkout opens Stripe on the real site.");
+    btn.disabled = true;
+    try {
+      var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: me.email }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.url) throw new Error(j.error || "Error " + r.status);
+      location.assign(j.url);
+    } catch (ex) { btn.disabled = false; M.toast(ex.message); }
+  }
+  function accountTab(p) {
+    var status = { trialing: "Free trial", active: "Active", past_due: "Payment due", canceled: "Ended", unpaid: "Unpaid", incomplete: "Incomplete", incomplete_expired: "Expired", paused: "Paused" }[me.sub_status] || "—";
+    function row(k, v) { return v ? h("div", { class: "kv" }, h("span", { class: "muted", text: k }), h("b", { text: v })) : null; }
+    var billBtn = h("button", { class: "btn", type: "button", onclick: function () { openBilling(billBtn); } }, "Manage membership");
+    if (isRig()) {
+      p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "RIG · $19.99/month" }),
+        row("Status", status),
+        row(me.sub_status === "trialing" ? "Trial ends" : null, fmtLong(me.trial_ends_at)),
+        row(me.cancel_at_period_end ? "Ends on" : "Renews on", me.sub_status === "trialing" ? null : fmtLong(me.period_ends_at)),
+        row("Email", me.email),
+        h("p", { class: "muted", text: "Change your card, see receipts or cancel in Stripe's secure billing page. If you cancel, you keep RIG until the end of the month you've paid for." }),
+        h("div", { class: "actions" }, billBtn)));
+      p.appendChild(h("section", { class: "card upgrade" }, h("p", { class: "eyebrow", text: "Want a coach?" }), h("h2", { text: "Upgrade to personalized coaching" }),
+        h("p", { text: "Emerson builds your program, reviews your form, checks in every week and answers your messages. RIG stays included, and everything you've logged comes with you." }),
+        h("div", { class: "actions" }, h("a", { class: "btn", href: (M.base || "") + "/#programs" }, "Explore Personalized Coaching"))));
+    } else {
+      p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "Personalized coaching" }),
+        h("p", { class: "muted", text: "RIG is included with your coaching at no extra cost. Billing for coaching is handled directly with Emerson." }),
+        row("Email", me.email), me.stripe_customer_id ? h("div", { class: "actions" }, billBtn) : null));
+    }
+    p.appendChild(h("section", { class: "card" }, h("h2", { text: "Your login" }), h("p", { class: "muted", text: "Signed in as " + me.email + ". To change your password, sign out and use Forgot password." }),
+      h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: signOut }, "Sign out"))));
+  }
+
+  // RIG membership ended or unpaid: data is kept, access pauses until they restart.
+  function lapsed() {
+    var go = h("button", { class: "btn", type: "button", onclick: function () { restart(go); } }, "Restart membership");
+    var bill = h("button", { class: "btn ghost", type: "button", onclick: function () { openBilling(bill); } }, "Billing and receipts");
+    clear(root).append(M.topbar("RIG", signOut, me.email), h("main", { class: "wrap" }, h("div", { class: "card" },
+      h("p", { class: "eyebrow", text: "RIG membership" }), h("h1", { text: me.sub_status === "unpaid" || me.sub_status === "past_due" ? "Your payment didn't go through" : "Your membership has ended" }),
+      h("p", { text: "Everything you logged is saved. Restart RIG for $19.99/month to pick up where you left off, or apply for personalized coaching, which includes RIG." }),
+      h("div", { class: "actions" }, go, bill, h("a", { class: "btn ghost", href: (M.base || "") + "/#programs" }, "Explore Personalized Coaching")))));
+  }
+
   function formTab(p) {
     p.appendChild(V.videoUploader(sb, me.id, async function () { await load(); render(); }));
-    p.appendChild(V.videoSection(sb, data.videos, { title: "Your form videos", emptyText: "Track your first set above." }));
+    p.appendChild(V.videoSection(sb, data.videos, { title: "Your form videos", emptyText: "Track your first set above." + (isRig() ? " RIG measures your range of motion and tempo on every rep. (Coach reviews are part of personalized coaching.)" : "") }));
   }
 
   start();

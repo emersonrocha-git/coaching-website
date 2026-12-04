@@ -128,3 +128,16 @@ The mark is an "M" drawn as a pair of broad shoulders on long, lean arms. A head
 While the Vercel env var `SITE_ACCESS_KEY` is set, `middleware.js` shows everyone `coming-soon.html` and blocks the API.
 Open `https://emersonrochaperformance.com/?access=<SITE_ACCESS_KEY>` once on each device/browser to see the real site (lasts a year; `?access=off` signs that browser out).
 To launch publicly: Vercel → mr-shoulders → Settings → Environment Variables → delete `SITE_ACCESS_KEY` → Deployments → Redeploy.
+
+## RIG membership ($19.99/month, 7-day free trial)
+
+Self-guided members sign up from the homepage `#rig` section. Flow: email → `api/rig-checkout` → Stripe Checkout → Stripe calls `api/stripe-webhook` → a `clients` row with `plan = 'rig'` is created and a welcome email is sent → the member creates their login with the same email. Access lasts while the Stripe subscription is trialing, active or past_due (enforced in the database by `my_client_id()`).
+
+Setup, once:
+1. Database: run `supabase/rig.sql` (after `schema.sql`).
+2. Vercel env vars: `STRIPE_SECRET_KEY` (sk_live_…) and `STRIPE_WEBHOOK_SECRET` (whsec_…). Optional `STRIPE_RIG_PRICE_ID`; without it checkout uses $19.99/month directly.
+3. Stripe → Developers → Webhooks → add endpoint `https://emersonrochaperformance.com/api/stripe-webhook` with events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
+4. Stripe → Settings → Billing → Customer portal: turn on cancel and payment-method updates (used by Account → Manage membership).
+
+The webhook path is exempt from private mode; it only accepts requests signed with `STRIPE_WEBHOOK_SECRET`.
+Moving a RIG member to coaching: Coach dashboard → pick them → Move to coaching (cancels their RIG subscription; data stays).
