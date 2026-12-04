@@ -2,6 +2,11 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.11.0 — 2026-12-04
+
+- **The changelog is now private.** It's only in the coach dashboard (**Changelog** button), for the signed-in coach. The public changelog page and its footer link are gone, and the file itself can't be opened from the website.
+- The $50 deposit button now works even when the Stripe link is saved in Vercel under a slightly different name.
+
 ## 1.10.3 — 2026-12-04
 
 - Fixed: applications couldn't save on new Supabase projects, which no longer give the website table access by default. `supabase/schema.sql` now grants it (row-level security still applies). The form also shows the database's error if a save fails.

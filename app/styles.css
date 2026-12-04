@@ -231,3 +231,10 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .step-dots i.on { width: 20px; background: #D9D9D9; }
 @media (prefers-reduced-motion: reduce) { .signin, .signin .card > *, .card.shake { transition: none !important; animation: none !important; transform: none !important; filter: none !important; } }
 
+
+/* Changelog (coach only) */
+.changelog { display: grid; gap: 12px; }
+.changelog h1 { font-size: 1.6rem; }
+.changelog h2 { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line, rgba(255,255,255,.12)); font-size: 1.15rem; }
+.changelog ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.changelog code { font-family: var(--f-mono); font-size: .875em; }

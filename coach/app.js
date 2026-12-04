@@ -72,10 +72,13 @@
         view === "apps" ? "Back to clients" : "Applications" + (newCount ? " (" + newCount + " new)" : "")),
       h("button", { id: "inbox-btn", class: "btn" + (view === "msgs" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "msgs" ? "client" : "msgs"; render(); } },
         view === "msgs" ? "Back to clients" : "Messages" + (totalUnread() ? " (" + totalUnread() + " new)" : "")),
+      h("button", { class: "btn" + (view === "changelog" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "changelog" ? "client" : "changelog"; render(); } },
+        view === "changelog" ? "Back to clients" : "Changelog"),
       MSPMessages.notifyButton()));
     var main = h("main", { class: "wrap" }, head);
     openThread = null;
     if (view === "apps") { main.appendChild(appsView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
+    if (view === "changelog") { main.appendChild(changelogView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
     if (view === "msgs") { main.appendChild(inboxView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
     if (cur) {
       main.appendChild(h("div", { class: "tabs", role: "tablist" }, TABS.map(function (t) {
@@ -86,6 +89,37 @@
     }
     clear(root).append(M.topbar("Coach", signOut, email), main);
     updateBadges();
+  }
+
+  // The changelog is private: /api/changelog sends it only to the signed-in coach.
+  function changelogView() {
+    var card = h("section", { class: "card changelog" }, h("p", { class: "muted", text: "Loading the changelog…" }));
+    (async function () {
+      try {
+        var s = (await sb.auth.getSession()).data.session;
+        var r = await fetch("/api/changelog", { cache: "no-store", headers: { Authorization: "Bearer " + (s ? s.access_token : "") } });
+        if (!r.ok) throw new Error();
+        renderMarkdown(card, await r.text());
+      } catch (e) { clear(card).appendChild(h("p", { class: "muted", text: "The changelog is only visible to Emerson when signed in." })); }
+    })();
+    return card;
+  }
+  function renderMarkdown(out, md) {
+    clear(out); var list = null;
+    function inline(el, text) {
+      text.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(function (part) {
+        if (/^\*\*.+\*\*$/.test(part)) el.appendChild(h("b", { text: part.slice(2, -2) }));
+        else if (/^`.+`$/.test(part)) el.appendChild(h("code", { text: part.slice(1, -1) }));
+        else el.appendChild(document.createTextNode(part));
+      });
+      return el;
+    }
+    md.split("\n").forEach(function (line) {
+      var m;
+      if ((m = line.match(/^(#{1,3}) (.*)/))) { list = null; out.appendChild(inline(h(m[1].length === 1 ? "h1" : m[1].length === 2 ? "h2" : "h3"), m[2])); }
+      else if ((m = line.match(/^- (.*)/))) { if (!list) { list = h("ul"); out.appendChild(list); } list.appendChild(inline(h("li"), m[1])); }
+      else if (line.trim()) { list = null; out.appendChild(inline(h("p", { class: "muted" }), line)); }
+    });
   }
 
   var APP_STATUS = [["new", "New"], ["deposit_paid", "Deposit paid"], ["booked", "Consult booked"], ["joined", "Joined"], ["declined", "Didn't join"], ["refunded", "Deposit refunded"]];

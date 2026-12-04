@@ -40,5 +40,27 @@
         }
       ]
     }
+  ],
+  "functions": {
+    "api/changelog.js": {
+      "includeFiles": "CHANGELOG.md"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/CHANGELOG.md",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/changelog.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/changelog",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

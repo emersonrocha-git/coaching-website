@@ -10,7 +10,7 @@ Brand guide: [BRAND.md](BRAND.md). Coach: Emerson Rocha, ISSA Certified Personal
 
 No build step. Push to `main` and Vercel redeploys.
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md), also shown at emersonrochaperformance.com/changelog.html. **With every release:** add a changelog entry and bump the version in two places in `index.html` (`<meta name="msp-version">` and the `v1.0.0` in the footer).
+What changed in each version: [CHANGELOG.md](CHANGELOG.md). It's private on the website: only the signed-in coach sees it, under **Changelog** in the coach dashboard. **With every release:** add a changelog entry and bump the version in two places in `index.html` (`<meta name="msp-version">` and the `v1.0.0` in the footer).
 
 | Piece | What it does | Where |
 | --- | --- | --- |
