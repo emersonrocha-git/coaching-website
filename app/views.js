@@ -260,5 +260,41 @@
   }
 
 
-  window.MSPViews = { sessionForm: sessionForm, saveSession: saveSession, setsTable: setsTable, workoutList: workoutList, progressCard: progressCard, videoUploader: videoUploader, videoSection: videoSection, goalProgress: goalProgress };
+  // The Emerson Formula: Emerson's training philosophy, shown in every member's workflow.
+  var FORMULA_MOVES = [
+    ["Squat", "Lower-body strength and development."],
+    ["Hip Hinge", "Deadlifts and posterior-chain development."],
+    ["Horizontal Push", "Bench presses and push-ups."],
+    ["Vertical Push", "Overhead shoulder presses."],
+    ["Horizontal Pull", "Rows and back development."],
+    ["Vertical Pull", "Pull-ups and pulldowns."],
+    ["Core Stability", "Abdominal strength, stability and control."],
+  ];
+  function formula() {
+    return h("article", { class: "card formula" },
+      h("p", { class: "eyebrow", text: "Note from Emerson" }),
+      h("h2", { class: "formula-title", text: "The Emerson Formula" }),
+      h("p", { class: "formula-tag", text: "Less complexity. More intention. Sustainable results." }),
+      h("p", { class: "formula-lead", text: "Fitness should complement your life, not consume it." }),
+      h("p", { text: "My philosophy is simple: do what works for you. Training should never become an overwhelming obligation. The goal is to build a physique, a routine and a lifestyle that you can sustain for years, not just weeks." }),
+      h("p", { text: "The Emerson Formula takes a less-is-more approach to physical development, centered around three fundamental principles." }),
+      h("section", { class: "formula-step" }, h("span", { class: "formula-n", text: "01" }), h("div", null,
+        h("h3", { text: "Master the Fundamentals" }),
+        h("p", { text: "Build your training around seven foundational movement patterns:" }),
+        h("ul", { class: "formula-moves" }, FORMULA_MOVES.map(function (m) { return h("li", null, h("b", { text: m[0] }), h("span", { text: m[1] })); })),
+        h("p", { text: "Choose variations that suit your body, experience, goals and available equipment." }))),
+      h("section", { class: "formula-step" }, h("span", { class: "formula-n", text: "02" }), h("div", null,
+        h("h3", { text: "Progress With Intention" }),
+        h("p", { text: "You don't need to constantly change your routine to see results. Focus on mastering your movements and gradually improving your strength, repetitions, technique or overall performance through progressive overload." }),
+        h("p", { text: "Train intelligently, recover adequately and prioritize quality over quantity." }))),
+      h("section", { class: "formula-step" }, h("span", { class: "formula-n", text: "03" }), h("div", null,
+        h("h3", { text: "Track. Reflect. Repeat." }),
+        h("p", { text: "Use RIG to document your performance, evaluate your progress each week and make intentional adjustments when necessary." }),
+        h("p", { text: "Progress isn't about outperforming everyone else. It's about becoming incrementally better than you were before." }))),
+      h("p", { class: "formula-close", text: "Seven foundational movements. Three guiding principles. One sustainable approach." }),
+      h("p", { class: "formula-lead", text: "Build a body you love and a lifestyle you can maintain." }),
+      h("p", { class: "formula-sign", text: "— Emerson Rocha Performance" }));
+  }
+
+  window.MSPViews = { formula: formula, sessionForm: sessionForm, saveSession: saveSession, setsTable: setsTable, workoutList: workoutList, progressCard: progressCard, videoUploader: videoUploader, videoSection: videoSection, goalProgress: goalProgress };
 })();

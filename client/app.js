@@ -8,8 +8,8 @@
   var sb, me, data = {}, tab = "dashboard", session;
   try { tab = localStorage.getItem("msp-client-tab") || tab; } catch (e) {}
 
-  var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["habits", "Habits"], ["form", "Form check"], ["account", "Account"]];
-  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["form", "Form check"], ["account", "Account"]];
+  var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["habits", "Habits"], ["form", "Form check"], ["formula", "The Formula"], ["account", "Account"]];
+  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["form", "Form check"], ["formula", "The Formula"], ["account", "Account"]];
   var LIVE = ["trialing", "active", "past_due"];
   function isRig() { return me.plan === "rig"; }
   function live() { return !isRig() || LIVE.indexOf(me.sub_status) >= 0; }
@@ -81,7 +81,7 @@
     }));
     openThread = null;
     var panel = h("div", { class: "list" });
-    ({ dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
+    ({ formula: function (p) { p.appendChild(V.formula()); }, dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
     var label = isRig() ? "RIG" : "Client portal";
     clear(root).append(M.topbar(label, signOut, me.email),
       h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: isRig() ? "RIG · Self-guided" : "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), trialNote(), tabBar, panel));
@@ -193,6 +193,9 @@
       h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: function () { tab = "log"; render(); } }, "Log a workout"),
         h("button", { class: "btn ghost", type: "button", onclick: function () { tab = "habits"; render(); } }, data.habits.length ? (todo.length ? todo.length + " habit" + (todo.length === 1 ? "" : "s") + " left today" : "All habits done today") : "Add a habit"))));
     var pc = V.progressCard(data.workouts); if (pc) p.appendChild(pc);
+    p.appendChild(h("section", { class: "card formula-teaser" }, h("p", { class: "eyebrow", text: "Note from Emerson" }), h("h2", { text: "The Emerson Formula" }),
+      h("p", { class: "muted", text: "Less complexity. More intention. Sustainable results. Seven foundational movements, three guiding principles." }),
+      h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { tab = "formula"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); window.scrollTo(0, 0); } }, "Read the Formula"))));
     if (active.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Goals in progress" }), active.slice(0, 4).map(function (g) {
       var pr = V.goalProgress(g);
       return h("div", { class: "goal" }, h("div", { class: "goal-top" }, h("b", { text: g.title }), h("span", { class: "mono muted", text: pr == null ? "" : Math.round(pr * 100) + "%" })),

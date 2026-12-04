@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.16.1 — 2026-12-04
+
+- **The Emerson Formula** is now a note in every member's workflow (coaching clients and RIG members): a new "The Formula" tab with the three principles and the seven foundational movement patterns, and a "Read the Formula" card on the dashboard.
+
 ## 1.16.0 — 2026-12-04
 
 - **RIG standalone membership** ($19.99/month, 7-day free trial): a new "Your Performance. Your Control." section on the homepage with Start Your Free Trial and Explore Personalized Coaching, clear billing and cancellation terms, and two new FAQs. Checkout runs on Stripe; the membership switches on automatically and a welcome email goes out.

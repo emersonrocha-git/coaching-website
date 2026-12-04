@@ -270,3 +270,21 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .steps-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 .card.upgrade { border-color: var(--ink); }
 .plan-tag { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
+
+/* The Emerson Formula note */
+.formula { gap: 16px; max-width: 760px; line-height: 1.65; }
+.formula p { margin: 0; }
+.formula-title { font-size: clamp(1.9rem, 6vw, 2.75rem); font-stretch: 112%; font-weight: 800; line-height: 1.02; }
+.formula-tag { font-family: var(--f-mono); font-size: .8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.formula-lead { font-family: var(--f-display); font-weight: 700; font-size: 1.2rem; line-height: 1.3; }
+.formula-step { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 4px 14px; padding-top: 18px; border-top: 1px solid var(--line); }
+.formula-step > div { display: grid; gap: 10px; min-width: 0; }
+.formula-step h3 { margin: 0; font-family: var(--f-display); font-size: 1.25rem; font-stretch: 108%; }
+.formula-n { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 1.75rem; line-height: 1; color: var(--muted); }
+.formula-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.formula-moves li { display: grid; grid-template-columns: minmax(130px, auto) minmax(0, 1fr); gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.formula-moves b { font-weight: 700; }
+.formula-moves span { color: var(--muted); }
+@media (max-width: 520px) { .formula-step { grid-template-columns: minmax(0, 1fr); } .formula-moves li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+.formula-close { padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); }
+.formula-sign { font-family: var(--f-mono); font-size: .8125rem; letter-spacing: .04em; color: var(--muted); }
