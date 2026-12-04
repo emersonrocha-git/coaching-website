@@ -35,5 +35,7 @@ export default async function middleware(request) {
   if (url.pathname.startsWith("/api/")) {
     return new Response(JSON.stringify({ error: "Coming soon." }), { status: 403, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
+  // Any other page sends the public to the homepage, so search engines drop the old pages.
+  if (url.pathname !== "/") return new Response(null, { status: 302, headers: { Location: "/", "Cache-Control": "no-store" } });
   return new Response(null, { headers: { "x-middleware-rewrite": new URL("/coming-soon", url).toString(), "Cache-Control": "no-store" } });
 }
