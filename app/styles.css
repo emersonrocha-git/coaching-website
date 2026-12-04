@@ -238,3 +238,13 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .changelog h2 { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line, rgba(255,255,255,.12)); font-size: 1.15rem; }
 .changelog ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
 .changelog code { font-family: var(--f-mono); font-size: .875em; }
+
+/* Install app */
+.install-btn { white-space: nowrap; }
+.install-btn[hidden] { display: none; }
+.install-login { display: block; margin: 14px auto 0; }
+.install-sheet { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .6); display: grid; align-items: end; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.install-sheet .card { max-width: 420px; width: 100%; margin: 0 auto; display: grid; gap: 12px; justify-items: start; }
+.install-sheet img { border-radius: 14px; }
+.install-sheet ol { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; color: var(--muted); }
+.install-sheet ol b { color: var(--ink); }

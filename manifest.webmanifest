@@ -1,0 +1,17 @@
+{
+  "name": "Emerson Rocha Performance",
+  "short_name": "ER Performance",
+  "description": "Your training, nutrition, goals, form checks and messages with Emerson Rocha.",
+  "id": "/login/",
+  "start_url": "/login/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

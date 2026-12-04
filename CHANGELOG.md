@@ -2,6 +2,11 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.13.0 — 2026-12-04
+
+- **Installable app**: the site installs on phones like an app, with its own Home Screen icon, opening full screen straight to the login. An **Install app** button on the login screen and in the portal/dashboard opens Android's install prompt, or on iPhone shows the three Add to Home Screen steps.
+- Works on a weak connection: the app's look and code are kept on the phone, while workouts and messages always load fresh. Offline, it shows a simple "You're offline" screen.
+
 ## 1.12.0 — 2026-12-04
 
 - **Automatic confirmation email**: applicants get an email from noreply@emersonrochaperformance.com saying their application is in, that you'll reach out to confirm their consult time, and with the $50 deposit button. Sends once `RESEND_API_KEY` is set in Vercel; until then applications still save as before.

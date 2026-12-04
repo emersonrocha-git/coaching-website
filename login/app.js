@@ -12,7 +12,7 @@
     var card = h("div", { class: "card" },
       h("p", { class: "eyebrow", text: "Emerson Rocha Performance" }), h("h1", { text: title }), intro ? h("p", { class: "muted", text: intro }) : null, body);
     var dots = h("div", { class: "step-dots", "aria-hidden": "true" }, [0, 1, 2].map(function (i) { return h("i", { class: i === stepN ? "on" : "" }); }));
-    var next = h("div", { class: "wrap signin enter" }, card, dots);
+    var next = h("div", { class: "wrap signin enter" }, card, dots, M.installButton("install-login"));
     var prev = root.querySelector(".signin");
     var reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
     if (prev && !reduce) {

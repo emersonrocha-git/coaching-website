@@ -75,7 +75,7 @@
     return h("header", { class: "topbar" }, h("div", { class: "wrap" },
       h("a", { class: "brand", href: (window.MSP_BASE ? window.MSP_BASE + "/" : "/"), "aria-label": "Emerson Rocha Performance home" },
         h("span", { html: LOGO }), h("span", null, h("b", { text: "Emerson Rocha" }), h("small", { text: label }))),
-      email ? h("div", { class: "who" }, h("span", { text: email }), h("button", { class: "btn ghost small", type: "button", onclick: onSignOut }, "Sign out")) : null));
+      email ? h("div", { class: "who" }, installButton(), h("span", { text: email }), h("button", { class: "btn ghost small", type: "button", onclick: onSignOut }, "Sign out")) : null));
   }
 
   function signInScreen(root, opts) {
@@ -179,6 +179,39 @@
     return pts;
   }
 
+  // ---------- installable app (service worker + "Install app" button)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+  }
+  var installEvt = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; document.querySelectorAll(".install-btn").forEach(function (b) { b.hidden = false; }); });
+  window.addEventListener("appinstalled", function () { installEvt = null; document.querySelectorAll(".install-btn").forEach(function (b) { b.hidden = true; }); });
+  function isStandalone() { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } }
+  function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+  function iosHelp() {
+    var close = function () { sheet.remove(); };
+    var sheet = h("div", { class: "install-sheet", role: "dialog", "aria-label": "Install the app", onclick: function (e) { if (e.target === sheet) close(); } },
+      h("div", { class: "card" },
+        h("img", { src: "/icons/icon-192.png", alt: "", width: 56, height: 56 }),
+        h("h2", { text: "Add to your Home Screen" }),
+        h("ol", null,
+          h("li", null, "Tap the ", h("b", { text: "Share" }), " button (the square with an arrow) in Safari."),
+          h("li", null, "Scroll down and tap ", h("b", { text: "Add to Home Screen" }), "."),
+          h("li", null, "Tap ", h("b", { text: "Add" }), ". The app opens from your Home Screen like any other.")),
+        h("button", { class: "btn", type: "button", onclick: close }, "Got it")));
+    document.body.appendChild(sheet);
+  }
+  function installButton(cls) {
+    if (isStandalone()) return null;
+    var b = h("button", { class: "btn ghost small install-btn" + (cls ? " " + cls : ""), type: "button", onclick: async function () {
+      if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; b.hidden = true; }
+      else if (isIOS()) iosHelp();
+      else toast("Open this site in Chrome or Safari on your phone, then use \"Add to Home Screen\".");
+    } }, "Install app");
+    b.hidden = !(installEvt || isIOS());
+    return b;
+  }
+
   window.MSP = { base: window.MSP_BASE || "", loading: loading, h: h, clear: clear, toast: toast, status: status, fmtDate: fmtDate, today: today, num: num, fmtNum: fmtNum,
-    connect: connect, check: check, topbar: topbar, signInScreen: signInScreen, lineChart: lineChart, progressPoints: progressPoints, LOGO: LOGO };
+    connect: connect, check: check, topbar: topbar, signInScreen: signInScreen, lineChart: lineChart, progressPoints: progressPoints, LOGO: LOGO, installButton: installButton };
 })();
