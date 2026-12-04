@@ -159,7 +159,7 @@
 
     return h("section", { class: "card" },
       h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "form.ai + coach review" })),
-      h("p", { class: "muted", text: "Film from the side with the whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; form.ai tracking follows a few seconds later." }),
+      h("p", { class: "muted", text: "For the best rig, film facing the camera (front-on) with your whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; form.ai tracking follows a few seconds later." }),
       h("label", { class: "f" }, "Exercise", exSel), exList, exInfo,
       h("div", { class: "grid2" }, h("label", { class: "f" }, "What to measure", jointSel), h("label", { class: "f" }, "Target angle (°)", targetIn)),
       h("label", { class: "consent", for: "fv-consent" }, consent, h("span", { text: "Analyze my videos with form.ai. It runs on this device; only the video and measurements are saved to my profile, and videos are never used to train AI models." })),

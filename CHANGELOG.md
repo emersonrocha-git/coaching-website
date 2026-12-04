@@ -2,6 +2,11 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.19.1 — 2026-12-04
+
+- **form.ai now recommends front-facing video.** Recording tips, camera advice and the homepage say "film facing the camera (front-on) with your whole body in frame". Side-on still works.
+- A front-on view of a sagittal movement (curl, squat, press) is now rated usable rather than unreliable. Its rep verdicts are shown, and angles toward the camera use the 3D body model.
+
 ## 1.19.0 — 2026-12-04
 
 - **Camera angle from the 3D body model.**

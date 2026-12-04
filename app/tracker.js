@@ -131,16 +131,16 @@ export const PERSPECTIVES = { front: "Front", rear: "Rear", left: "Left lateral"
 export const PLANES = { sagittal: "Sagittal", frontal: "Frontal (coronal)", transverse: "Transverse", multiplanar: "Multiplanar" };
 // How well a 2D camera view can measure motion in each plane.
 const FIT = {
-  sagittal: { left: "good", right: "good", oblique: "fair", front: "poor", rear: "poor" },
+  sagittal: { left: "good", right: "good", oblique: "fair", front: "fair", rear: "poor" },
   frontal: { front: "good", rear: "good", oblique: "fair", left: "poor", right: "poor" },
   transverse: { front: "poor", rear: "poor", left: "poor", right: "poor", oblique: "poor" },
   multiplanar: { front: "fair", rear: "fair", left: "fair", right: "fair", oblique: "fair" },
 };
 const ADVICE = {
-  sagittal: "Film from the side (left or right lateral) at hip height.",
-  frontal: "Film from directly in front or behind.",
+  sagittal: "For the best rig, film facing the camera (front-on) at chest-to-hip height with your whole body in frame. Side-on also works.",
+  frontal: "Film facing the camera (front-on) with your whole body in frame.",
   transverse: "Rotation can't be measured reliably from one 2D video. Treat these angles as estimates.",
-  multiplanar: "Film from a 45° diagonal, or record one clip from the side and one from the front.",
+  multiplanar: "Film facing the camera (front-on), or from a 45° diagonal, with your whole body in frame.",
 };
 export function fit(plane, persp) { return (FIT[plane] || FIT.sagittal)[persp] || "fair"; }
 
@@ -378,6 +378,7 @@ export function compute(t) {
   if (jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames ${jumps} times, so form.ai probably lost the joint at moments. Check the rig with Configure Rig or film again with the joint in clear view.`);
   if (hiddenJoints.length) F.push(`Hard to see: ${hiddenJoints.join(", ")}. Measurements involving ${hiddenJoints.length > 1 ? "these joints" : "this joint"} are less reliable.`);
   if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure ${PLANES[plane].toLowerCase()}-plane movement reliably. ${ADVICE[plane]}`);
+  else if (persp === "front") F.push("Front-on view: the recommended camera angle for the rig.");
   else if (fitness === "fair") F.push(`Camera angle is usable but not ideal. ${ADVICE[plane]}`);
 
   return Object.assign(t, { plane, angles: ang.map(Math.round), eccentric: ecc, concentric: con, reps, metrics, findings: F });
@@ -545,7 +546,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     const tg = (tracking.cfg || EXERCISES[tracking.exercise] || {}).target; target.value = tg == null ? "" : tg;
     const f = fit(plane.value, persp.value);
     note.textContent = (tracking.perspective_auto ? "Detected view: " + PERSPECTIVES[tracking.perspective_auto] + ". " : "") +
-      (f === "good" ? "This view suits the selected plane." : f === "fair" ? "Usable view. " + ADVICE[plane.value] : "Unreliable for this plane. " + ADVICE[plane.value]);
+      (f === "good" || persp.value === "front" ? "This view suits the rig." : f === "fair" ? "Usable view. " + ADVICE[plane.value] : "Unreliable for this plane. " + ADVICE[plane.value]);
   }
   const target = el("input", { type: "number", min: 0, max: 180, step: 1, placeholder: "None", ariaLabel: "Target angle" });
   target.onchange = () => { push(); const c = Object.assign({}, tracking.cfg || EXERCISES[tracking.exercise] || EXERCISES["Biceps curl"]); if (target.value === "") delete c.target; else c.target = Math.max(0, Math.min(180, Math.round(+target.value))); tracking.cfg = c; recalc(); };
