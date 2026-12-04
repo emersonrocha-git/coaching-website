@@ -50,7 +50,7 @@
     var mod = null;
     var exSel = h("select", { id: "fv-exercise" });
     try { var lastEx = localStorage.getItem("msp-last-exercise"); } catch (e) {}
-    import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISES).forEach(function (n) { exSel.appendChild(h("option", { value: n, text: n, selected: n === lastEx })); }); });
+    import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISE_GROUPS).forEach(function (g) { exSel.appendChild(h("optgroup", { label: g }, m.EXERCISE_GROUPS[g].map(function (n) { return h("option", { value: n, text: n, selected: n === lastEx }); }))); }); });
     exSel.addEventListener("change", function () { try { localStorage.setItem("msp-last-exercise", exSel.value); } catch (e) {} });
     var consent = h("input", { type: "checkbox", id: "fv-consent" });
     try { consent.checked = localStorage.getItem("msp-ai-consent") === "1"; } catch (e) {}

@@ -2,6 +2,17 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.18.0 — 2026-12-04
+
+- **form.ai exercise library grows from 12 to 121 exercises**, grouped in the picker by the 7 major movements:
+  - Squat, Hip hinge, Horizontal push, Vertical push, Horizontal pull, Vertical pull, Core stability.
+  - Also Lunge / single leg, Legs (isolation), Arms, Shoulders, and Carries & power.
+- **How each exercise is set up:** it has its own measured joint, lowering direction and plane of motion. Exercises where a full-range verdict doesn't apply (flyes, rack pulls, leg raises, jumps) skip that verdict.
+- **Holds and carries** (plank, side plank, hollow hold, wall sit, Pallof press, farmer's, suitcase and overhead carries):
+  - These have no rep count.
+  - form.ai reports hold time, the average joint angle, how steady the position stays, and torso movement.
+- **Tracking glitches:** form.ai now catches joint points that jump implausibly between frames. When that happens it lowers confidence, says so, and hides per-rep verdicts.
+
 ## 1.17.0 — 2026-12-04
 
 - **form.ai** is the new name for the AI form tracker.

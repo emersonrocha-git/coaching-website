@@ -8,22 +8,85 @@ const BASE = "/app/vendor/mediapipe";
 const SAMPLE_FPS = 15;
 const MAX_SECONDS = 60;
 
-// joint: which angle drives the rep. ecc: does that angle "open" or "close" while lowering. plane: main plane of motion.
-export const EXERCISES = {
-  "Biceps curl": { joint: "elbow", ecc: "open", drift: true, plane: "sagittal" },
-  "Hammer curl": { joint: "elbow", ecc: "open", drift: true, plane: "sagittal" },
-  "Triceps extension": { joint: "elbow", ecc: "close", drift: true, plane: "sagittal" },
-  "Bench press": { joint: "elbow", ecc: "close", plane: "sagittal" },
-  "Push-up": { joint: "elbow", ecc: "close", plane: "sagittal" },
-  "Dip": { joint: "elbow", ecc: "close", plane: "sagittal" },
-  "Overhead press": { joint: "elbow", ecc: "close", plane: "frontal" },
-  "Row": { joint: "elbow", ecc: "open", plane: "sagittal" },
-  "Pull-up / pulldown": { joint: "elbow", ecc: "open", plane: "frontal" },
-  "Lateral raise": { joint: "shoulder", ecc: "close", plane: "frontal" },
-  "Squat": { joint: "knee", ecc: "close", plane: "sagittal" },
-  "Lunge / split squat": { joint: "knee", ecc: "close", plane: "sagittal" },
-  "Deadlift / hinge": { joint: "hip", ecc: "close", plane: "sagittal" },
+// Exercise library, grouped by the 7 major movements (The Emerson Formula) and common accessories.
+// joint: the angle that drives the rep (elbow, shoulder, hip, knee). ecc: does it "open" or "close" while
+// lowering. plane: main plane of motion. hold: isometric/carry (no reps; measures position and stability).
+// full: angle that counts as full range at the start of each lift (null = no verdict; default per joint).
+const L = (joint, ecc, plane, extra) => Object.assign({ joint, ecc, plane }, extra || {});
+const GROUPS = {
+  "Squat": {
+    "Squat": L("knee", "close", "sagittal"), "Back squat": L("knee", "close", "sagittal"), "Front squat": L("knee", "close", "sagittal"),
+    "Goblet squat": L("knee", "close", "sagittal"), "Box squat": L("knee", "close", "sagittal"), "Hack squat": L("knee", "close", "sagittal"),
+    "Leg press": L("knee", "close", "sagittal"), "Smith machine squat": L("knee", "close", "sagittal"), "Zercher squat": L("knee", "close", "sagittal"),
+    "Overhead squat": L("knee", "close", "sagittal"), "Sumo squat": L("knee", "close", "frontal"), "Pistol squat": L("knee", "close", "sagittal"),
+    "Belt squat": L("knee", "close", "sagittal"), "Wall sit": L("knee", "close", "sagittal", { hold: true }),
+  },
+  "Hip hinge": {
+    "Deadlift / hinge": L("hip", "close", "sagittal"), "Conventional deadlift": L("hip", "close", "sagittal"), "Sumo deadlift": L("hip", "close", "sagittal"),
+    "Romanian deadlift": L("hip", "close", "sagittal", { full: 110 }), "Stiff-leg deadlift": L("hip", "close", "sagittal", { full: 110 }),
+    "Trap bar deadlift": L("hip", "close", "sagittal"), "Single-leg RDL": L("hip", "close", "sagittal", { full: 110 }), "Good morning": L("hip", "close", "sagittal", { full: 110 }),
+    "Rack pull": L("hip", "close", "sagittal", { full: null }), "Kettlebell swing": L("hip", "close", "sagittal", { full: 110 }),
+    "Hip thrust": L("hip", "close", "sagittal", { full: 110 }), "Glute bridge": L("hip", "close", "sagittal", { full: 130 }),
+    "Back extension": L("hip", "close", "sagittal", { full: 110 }), "Cable pull-through": L("hip", "close", "sagittal", { full: 110 }),
+  },
+  "Horizontal push": {
+    "Bench press": L("elbow", "close", "sagittal"), "Incline bench press": L("elbow", "close", "sagittal"), "Decline bench press": L("elbow", "close", "sagittal"),
+    "Dumbbell bench press": L("elbow", "close", "sagittal"), "Incline dumbbell press": L("elbow", "close", "sagittal"), "Close-grip bench press": L("elbow", "close", "sagittal"),
+    "Floor press": L("elbow", "close", "sagittal", { full: 100 }), "Machine chest press": L("elbow", "close", "sagittal"), "Push-up": L("elbow", "close", "sagittal"),
+    "Incline push-up": L("elbow", "close", "sagittal"), "Dip": L("elbow", "close", "sagittal"), "Landmine press": L("elbow", "close", "sagittal"),
+    "Dumbbell fly": L("shoulder", "open", "transverse", { full: null }), "Cable fly": L("shoulder", "open", "transverse", { full: null }), "Pec deck": L("shoulder", "open", "transverse", { full: null }),
+  },
+  "Vertical push": {
+    "Overhead press": L("elbow", "close", "frontal"), "Seated dumbbell press": L("elbow", "close", "frontal"), "Arnold press": L("elbow", "close", "multiplanar"),
+    "Push press": L("elbow", "close", "frontal"), "Machine shoulder press": L("elbow", "close", "frontal"), "Z press": L("elbow", "close", "frontal"),
+    "Pike push-up": L("elbow", "close", "sagittal"), "Handstand push-up": L("elbow", "close", "sagittal"),
+  },
+  "Horizontal pull": {
+    "Row": L("elbow", "open", "sagittal"), "Barbell row": L("elbow", "open", "sagittal"), "Pendlay row": L("elbow", "open", "sagittal"),
+    "Dumbbell row": L("elbow", "open", "sagittal"), "Chest-supported row": L("elbow", "open", "sagittal"), "Seated cable row": L("elbow", "open", "sagittal"),
+    "T-bar row": L("elbow", "open", "sagittal"), "Inverted row": L("elbow", "open", "sagittal"), "Machine row": L("elbow", "open", "sagittal"),
+    "Face pull": L("elbow", "open", "transverse", { full: null }), "Reverse fly": L("shoulder", "close", "transverse", { full: null }),
+  },
+  "Vertical pull": {
+    "Pull-up / pulldown": L("elbow", "open", "frontal"), "Pull-up": L("elbow", "open", "frontal"), "Chin-up": L("elbow", "open", "sagittal"),
+    "Lat pulldown": L("elbow", "open", "frontal"), "Close-grip pulldown": L("elbow", "open", "sagittal"), "Assisted pull-up": L("elbow", "open", "frontal"),
+    "Straight-arm pulldown": L("shoulder", "open", "sagittal", { full: null }), "Pullover": L("shoulder", "open", "sagittal", { full: null }),
+  },
+  "Core stability": {
+    "Plank": L("hip", "close", "sagittal", { hold: true }), "Side plank": L("hip", "close", "frontal", { hold: true }), "Hollow hold": L("hip", "close", "sagittal", { hold: true }),
+    "Dead bug": L("hip", "open", "sagittal", { full: null }), "Hanging leg raise": L("hip", "open", "sagittal", { full: null }), "Hanging knee raise": L("hip", "open", "sagittal", { full: null }),
+    "Ab wheel rollout": L("shoulder", "open", "sagittal", { full: null }), "Sit-up": L("hip", "open", "sagittal", { full: null }), "Cable crunch": L("hip", "open", "sagittal", { full: null }),
+    "Pallof press": L("elbow", "close", "transverse", { hold: true }), "Russian twist": L("hip", "close", "transverse", { full: null }), "Bird dog": L("hip", "close", "sagittal", { full: null }),
+  },
+  "Lunge / single leg": {
+    "Lunge / split squat": L("knee", "close", "sagittal"), "Forward lunge": L("knee", "close", "sagittal"), "Reverse lunge": L("knee", "close", "sagittal"),
+    "Walking lunge": L("knee", "close", "sagittal"), "Bulgarian split squat": L("knee", "close", "sagittal"), "Step-up": L("knee", "close", "sagittal", { full: null }),
+    "Lateral lunge": L("knee", "close", "frontal"), "Curtsy lunge": L("knee", "close", "multiplanar"),
+  },
+  "Legs (isolation)": {
+    "Leg extension": L("knee", "close", "sagittal", { full: 100 }), "Lying leg curl": L("knee", "open", "sagittal", { full: 160 }), "Seated leg curl": L("knee", "open", "sagittal", { full: null }),
+    "Nordic curl": L("knee", "open", "sagittal", { full: null }),
+  },
+  "Arms": {
+    "Biceps curl": L("elbow", "open", "sagittal", { drift: true }), "Hammer curl": L("elbow", "open", "sagittal", { drift: true }), "Preacher curl": L("elbow", "open", "sagittal", { full: 160 }),
+    "Incline dumbbell curl": L("elbow", "open", "sagittal", { drift: true }), "Cable curl": L("elbow", "open", "sagittal", { drift: true }), "Concentration curl": L("elbow", "open", "sagittal", { full: 160 }),
+    "EZ-bar curl": L("elbow", "open", "sagittal", { drift: true }), "Spider curl": L("elbow", "open", "sagittal", { full: 160 }),
+    "Triceps extension": L("elbow", "close", "sagittal", { drift: true }), "Triceps pushdown": L("elbow", "close", "sagittal", { drift: true, full: 100 }),
+    "Overhead triceps extension": L("elbow", "close", "sagittal", { drift: true }), "Skull crusher": L("elbow", "close", "sagittal", { drift: true }),
+    "Triceps kickback": L("elbow", "close", "sagittal", { drift: true, full: 100 }),
+  },
+  "Shoulders": {
+    "Lateral raise": L("shoulder", "close", "frontal"), "Cable lateral raise": L("shoulder", "close", "frontal"), "Front raise": L("shoulder", "close", "sagittal"),
+    "Upright row": L("shoulder", "close", "frontal", { full: null }), "Y-raise": L("shoulder", "close", "multiplanar", { full: null }),
+  },
+  "Carries & power": {
+    "Farmer's carry": L("hip", "close", "frontal", { hold: true }), "Suitcase carry": L("hip", "close", "frontal", { hold: true }), "Overhead carry": L("elbow", "close", "frontal", { hold: true }),
+    "Power clean": L("hip", "close", "sagittal", { full: null }), "Hang clean": L("hip", "close", "sagittal", { full: null }), "Thruster": L("knee", "close", "sagittal"),
+    "Wall ball": L("knee", "close", "sagittal"), "Box jump": L("knee", "close", "sagittal", { full: null }), "Jump squat": L("knee", "close", "sagittal", { full: null }),
+  },
 };
+export const EXERCISES = {}, EXERCISE_GROUPS = {};
+Object.keys(GROUPS).forEach((g) => { EXERCISE_GROUPS[g] = Object.keys(GROUPS[g]); Object.keys(GROUPS[g]).forEach((n) => { EXERCISES[n] = Object.assign({ group: g }, GROUPS[g][n]); }); });
 export const PERSPECTIVES = { front: "Front", rear: "Rear", left: "Left lateral", right: "Right lateral", oblique: "Oblique / diagonal" };
 export const PLANES = { sagittal: "Sagittal", frontal: "Frontal (coronal)", transverse: "Transverse", multiplanar: "Multiplanar" };
 // How well a 2D camera view can measure motion in each plane.
@@ -159,7 +222,11 @@ export function compute(t) {
   const tri = TRIPLE[cfg.joint], pts = t.frames, P = (i, k) => pts[i][KEYS.indexOf(k)];
   const plane = t.plane || cfg.plane, persp = t.perspective || "left", fitness = fit(plane, persp);
 
-  const ang = smooth(pts.map((_, i) => angle(P(i, tri[0]), P(i, tri[1]), P(i, tri[2]), aspect)), 2);
+  const rawAng = pts.map((_, i) => angle(P(i, tri[0]), P(i, tri[1]), P(i, tri[2]), aspect));
+  // a joint angle can't change ~700°/s between frames; frequent jumps mean the rig lost the joint
+  let jumps = 0; for (let i = 1; i < rawAng.length; i++) if (Math.abs(rawAng[i] - rawAng[i - 1]) > 45 * 15 / fps) jumps++;
+  const jumpy = jumps > Math.max(1, rawAng.length * 0.04);
+  const ang = smooth(rawAng, 2);
   const lean = smooth(pts.map((_, i) => Math.atan2((P(i, "sh")[0] - P(i, "hip")[0]) * aspect, P(i, "hip")[1] - P(i, "sh")[1]) * 180 / Math.PI), 4);
   const upper = smooth(pts.map((_, i) => Math.atan2((P(i, "el")[0] - P(i, "sh")[0]) * aspect, P(i, "el")[1] - P(i, "sh")[1]) * 180 / Math.PI), 4);
 
@@ -191,7 +258,8 @@ export function compute(t) {
   (t.vis || []).forEach((f) => ti.forEach((j) => { vs += f[j]; vn++; if (f[j] < LOW_VIS) hidden[KEYS[j]] = (hidden[KEYS[j]] || 0) + 1; }));
   const visibility = vn ? Math.round(vs / vn / 9 * 100) : 80;
   const score = 0.5 * visibility / 100 + 0.3 * (t.found ?? 100) / 100 + 0.2 * ({ good: 1, fair: 0.6, poor: 0.2 }[fitness]);
-  const confidence = fitness === "poor" ? "low" : score >= 0.78 ? "high" : score >= 0.6 ? "medium" : "low";
+  let confidence = fitness === "poor" ? "low" : score >= 0.78 ? "high" : score >= 0.6 ? "medium" : "low";
+  if (jumpy) confidence = confidence === "high" ? "medium" : "low";
   const nFrames = (t.vis || []).length || 1;
   const hiddenJoints = Object.keys(hidden).filter((k) => hidden[k] > nFrames * 0.2).map((k) => KEY_NAME[k]);
 
@@ -209,6 +277,8 @@ export function compute(t) {
   };
   metrics.rom = metrics.angle_max - metrics.angle_min;
 
+  metrics.jumps = jumps; metrics.jumpy = jumpy;
+  if (cfg.hold) return holdResult(t, cfg, ang, lean, metrics, fitness, plane, persp, hiddenJoints, jumpy);
   const reps = repVerdicts(cfg, ang, con, fps);
   const J = JOINT_NAME[cfg.joint], F = [], est = fitness === "poor" ? " (estimate)" : "";
   F.push(`${metrics.reps} rep${metrics.reps === 1 ? "" : "s"} detected.`);
@@ -218,14 +288,29 @@ export function compute(t) {
   F.push(`${J} angle moves between ${metrics.angle_min}° and ${metrics.angle_max}° (range of motion ${metrics.rom}°)${est}.` +
     (fitness !== "poor" && cfg.joint === "elbow" && cfg.ecc === "open" && metrics.angle_max < 170 ? " The arm doesn't fully straighten at the bottom." : "") +
     (fitness !== "poor" && cfg.joint === "knee" && metrics.angle_min > 100 ? " Depth stops above parallel." : ""));
-  if (fitness !== "poor") reps.forEach((r, i) => { if (r.label) F.push(`Rep ${i + 1}: ${r.full ? "full" : "near-full"} ${r.label.toLowerCase()} (${r.angle}°).`); });
+  if (fitness !== "poor" && !jumpy) reps.forEach((r, i) => { if (r.label) F.push(`Rep ${i + 1}: ${r.full ? "full" : "near-full"} ${r.label.toLowerCase()} (${r.angle}°).`); });
   if (confidence !== "low" && metrics.lean[1] - metrics.lean[0] > 10) F.push(`Torso angle changes ${metrics.lean[1] - metrics.lean[0]}° during the set, which usually means momentum is helping.`);
   if (confidence !== "low" && metrics.drift != null && metrics.drift > 15) F.push(`Upper arm drifts about ${metrics.drift}° during the set. Keep the elbows pinned.`);
+  if (jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames ${jumps} times, so form.ai probably lost the joint at moments. Check the rig with Configure Rig or film again with the joint in clear view.`);
   if (hiddenJoints.length) F.push(`Hard to see: ${hiddenJoints.join(", ")}. Measurements involving ${hiddenJoints.length > 1 ? "these joints" : "this joint"} are less reliable.`);
   if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure ${PLANES[plane].toLowerCase()}-plane movement reliably. ${ADVICE[plane]}`);
   else if (fitness === "fair") F.push(`Camera angle is usable but not ideal. ${ADVICE[plane]}`);
 
   return Object.assign(t, { plane, angles: ang.map(Math.round), eccentric: ecc, concentric: con, reps, metrics, findings: F });
+}
+
+// Holds and carries: no reps. Reports how long the position is held and how steady the joint and torso stay.
+function holdResult(t, cfg, ang, lean, metrics, fitness, plane, persp, hidden, jumpy) {
+  const J = JOINT_NAME[cfg.joint], s = ang.slice().sort((a, b) => a - b), q = (f) => Math.round(s[Math.round(f * (s.length - 1))]);
+  const avg = Math.round(ang.reduce((a, b) => a + b, 0) / ang.length), spread = q(0.9) - q(0.1), leanSpread = metrics.lean[1] - metrics.lean[0];
+  Object.assign(metrics, { reps: 0, eccentric_s: null, concentric_s: null, tut_s: t.duration, hold: true, angle_avg: avg, angle_spread: spread });
+  const F = [`Held for about ${t.duration} s.`, `${J} angle averages ${avg}° and stays within ${spread}° (10th–90th percentile)${fitness === "poor" ? " (estimate)" : ""}.`];
+  F.push(spread <= 8 ? "Very steady position." : spread <= 15 ? "Mostly steady, with some movement." : "The position shifts noticeably during the hold.");
+  if (metrics.confidence !== "low" && leanSpread > 8) F.push(`Torso angle changes ${leanSpread}° during the hold.`);
+  if (jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames, so form.ai probably lost the joint at moments.`);
+  if (hidden.length) F.push(`Hard to see: ${hidden.join(", ")}.`);
+  if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure ${PLANES[plane].toLowerCase()}-plane position reliably. ${ADVICE[plane]}`);
+  return Object.assign(t, { plane, angles: ang.map(Math.round), eccentric: [], concentric: [], reps: [], metrics, findings: F });
 }
 
 // Full range check at the start of each lift. Elbow pulls (curls, rows): the arm must be fully straight (>= 170°, allowing for tracking error).
@@ -234,7 +319,7 @@ const FULL = { open: { elbow: 170, shoulder: 165 }, close: { elbow: 90, knee: 90
 function repVerdicts(cfg, ang, con, fps) {
   return (con || []).map(([a, b]) => {
     const i = Math.round(a * fps), win = ang.slice(Math.max(0, i - 3), i + 4);
-    const open = cfg.ecc === "open", angle = Math.round(open ? Math.max(...win) : Math.min(...win)), lim = FULL[cfg.ecc][cfg.joint];
+    const open = cfg.ecc === "open", angle = Math.round(open ? Math.max(...win) : Math.min(...win)), lim = "full" in cfg ? cfg.full : FULL[cfg.ecc][cfg.joint];
     if (lim == null) return { start: a, end: b, angle, full: null, label: "" };
     const full = open ? angle >= lim : angle <= lim;
     return { start: a, end: b, angle, full, label: open ? "Extension" : "Depth" };
@@ -288,9 +373,9 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     const a = tracking.angles[i] ?? 0;
     deg.hidden = false; deg.textContent = `${JOINT_NAME[tracking.joint]} ${a}°`;
     const ecc = !editing && inEcc(t);
-    phase.textContent = editing ? "Configure rig · frame " + (i + 1) + "/" + tracking.frames.length : ecc ? (slowOn ? `Lowering · ${slow}×` : "Lowering") : "Lifting";
+    phase.textContent = editing ? "Configure rig · frame " + (i + 1) + "/" + tracking.frames.length : tracking.metrics.hold ? "Hold" : ecc ? (slowOn ? `Lowering · ${slow}×` : "Lowering") : "Lifting";
     if (!editing) { const want = ecc && slowOn ? slow : 1; if (video.playbackRate !== want) video.playbackRate = want; }
-    if (rep && rep.label && show && tracking.metrics.fit !== "poor") {
+    if (rep && rep.label && show && tracking.metrics.fit !== "poor" && !tracking.metrics.jumpy) {
       banner.hidden = false; banner.classList.toggle("ok", !!rep.full);
       banner.textContent = (rep.full ? "✓ Full " : "✕ Near-full ") + rep.label.toLowerCase() + " · " + rep.angle + "°";
     } else banner.hidden = true;
