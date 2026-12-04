@@ -2,6 +2,28 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.19.0 — 2026-12-04
+
+- **Camera angle from the 3D body model.**
+  - form.ai works out the body's rotation to the camera on every frame, for example "Rear-left diagonal · 130° from facing the camera".
+  - Front and rear views are told apart by nose depth. It also flags when you turn during the clip.
+  - Front, rear, both sides and diagonals are recognised.
+- **Body regions in view.** form.ai reports how much of the clip shows the arms, torso and lower body, and warns when a region the exercise needs is out of frame.
+- **Only the needed body parts.** Each exercise tracks and draws only its own joint chain: arm plus torso for elbow work, torso and leg for hips and knees.
+- **Reads the body more carefully.** It analyzes every frame at 30 fps (previously 15) at up to 1280 px, measures the side the camera sees best, and smooths over 7 frames.
+  - When the camera isn't side-on, it uses the 3D joint angle, but only when that's steadier than the 2D one.
+- **Smart exercise entry.**
+  - Type any exercise: library names match exactly, and other names are recognised from keywords (curl, press, dip, row, raise, squat…).
+  - It tells you what it will measure, and flags movements it can't measure yet (calves, shrugs, wrists).
+  - "What to measure" and "Target angle" can override the guess.
+- **Target angles and degree verdicts.**
+  - A live angle arc at the measured joint turns green when the target or full range is reached.
+  - Each rep shows a verdict, for example "✓ 90° reached · 88°" or "✕ 104° · target 90°".
+  - Dips default to a 90° target. The target can also be set in Configure Rig.
+  - Verdicts are withheld when tracking isn't reliable enough.
+- **Fix:** analyzing a second video in the same session no longer fails or locks onto the previous video (each analysis now gets a fresh model).
+- **Homepage:** the AI Form Analysis section now explains per-rep degrees and target verdicts.
+
 ## 1.18.0 — 2026-12-04
 
 - **form.ai exercise library grows from 12 to 121 exercises**, grouped in the picker by the 7 major movements:

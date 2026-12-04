@@ -48,10 +48,28 @@
   function videoUploader(sb, clientId, onSaved, opts) {
     opts = opts || {};
     var mod = null;
-    var exSel = h("select", { id: "fv-exercise" });
+    // Smart exercise entry: type any exercise. Library names match exactly; anything else is read for
+    // keywords to decide which joint form.ai measures. "What to measure" and "Target angle" override it.
     try { var lastEx = localStorage.getItem("msp-last-exercise"); } catch (e) {}
-    import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISE_GROUPS).forEach(function (g) { exSel.appendChild(h("optgroup", { label: g }, m.EXERCISE_GROUPS[g].map(function (n) { return h("option", { value: n, text: n, selected: n === lastEx }); }))); }); });
-    exSel.addEventListener("change", function () { try { localStorage.setItem("msp-last-exercise", exSel.value); } catch (e) {} });
+    var exSel = h("input", { id: "fv-exercise", list: "fv-exercise-list", autocomplete: "off", placeholder: "Type or pick an exercise, e.g. Dip", value: lastEx || "" });
+    var exList = h("datalist", { id: "fv-exercise-list" });
+    var jointSel = h("select", { id: "fv-joint" }, [["", "Automatic"], ["elbow", "Elbow"], ["shoulder", "Shoulder"], ["hip", "Hip"], ["knee", "Knee"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); }));
+    var targetIn = h("input", { id: "fv-target", type: "number", inputmode: "numeric", min: "0", max: "180", placeholder: "Optional, e.g. 90" });
+    var exInfo = h("p", { class: "muted ex-info", "aria-live": "polite" });
+    var targetTouched = false;
+    function resolved() { return mod ? mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value }) : null; }
+    function showInfo() {
+      var r = resolved(); if (!r) return;
+      if (!targetTouched) { var base = mod.resolveExercise(exSel.value, { joint: jointSel.value }); targetIn.value = base.cfg && base.cfg.target != null ? base.cfg.target : ""; r = resolved(); }
+      exInfo.textContent = !exSel.value.trim() ? "Pick an exercise so form.ai knows which joint to read." :
+        r.how === "unsupported" ? "form.ai can't measure this movement yet (it reads elbows, shoulders, hips and knees). Choose what to measure below, or it will be reviewed by eye." :
+        !r.cfg ? "New exercise: choose what to measure below." :
+        (r.how === "library" ? "" : r.how === "guessed" ? "Recognised from the name. " : "") + mod.describe(r.cfg) + ".";
+    }
+    import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISES).forEach(function (n) { exList.appendChild(h("option", { value: n })); }); showInfo(); });
+    exSel.addEventListener("input", function () { targetTouched = false; showInfo(); try { localStorage.setItem("msp-last-exercise", exSel.value.trim()); } catch (e) {} });
+    jointSel.addEventListener("change", function () { targetTouched = false; showInfo(); });
+    targetIn.addEventListener("input", function () { targetTouched = true; showInfo(); });
     var consent = h("input", { type: "checkbox", id: "fv-consent" });
     try { consent.checked = localStorage.getItem("msp-ai-consent") === "1"; } catch (e) {}
     consent.addEventListener("change", function () { try { localStorage.setItem("msp-ai-consent", consent.checked ? "1" : "0"); } catch (e) {} });
@@ -68,7 +86,12 @@
       var who = opts.clientName ? opts.clientName + "'s" : "your";
       if (file.size > 200 * 1024 * 1024) return M.toast("That video is over 200 MB. Trim it to the set itself.");
       var useAi = consent.checked;
-      var exercise = exSel.value || "Biceps curl", row;
+      var exercise = exSel.value.trim(), row;
+      if (!exercise) return M.toast("Pick or type the exercise first.");
+      if (!mod) mod = await import("/app/tracker.js");
+      var res = mod.resolveExercise(exercise, { joint: jointSel.value, target: targetIn.value });
+      exercise = res.name;
+      if (!res.cfg) useAi = false;
       try {
         M.status("Saving to " + who + " profile…", 0.1);
         var ext = /mp4/.test(file.type) ? "mp4" : /webm/.test(file.type) ? "webm" : /quicktime/.test(file.type) ? "mov" : ((file.name || "").split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
@@ -78,10 +101,10 @@
         M.status("Saved to " + who + " profile. Tracking form…", 0.3);
         onSaved && onSaved(row);
       } catch (ex) { M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
-      if (!useAi) { M.status(null); M.toast("Video saved. form.ai analysis is off, so it will be reviewed by eye."); return onSaved && onSaved(row); }
+      if (!useAi) { M.status(null); M.toast(res.cfg ? "Video saved. form.ai analysis is off, so it will be reviewed by eye." : "Video saved. form.ai can't measure this exercise, so it will be reviewed by eye."); return onSaved && onSaved(row); }
       try {
         if (!mod) mod = await import("/app/tracker.js");
-        var tracking = await mod.analyze(file, exercise, function (p) { M.status("Saved. Tracking form…", 0.3 + p * 0.65); }, { duration: durationHint });
+        var tracking = await mod.analyze(file, exercise, function (p, label) { M.status("Saved. form.ai: " + (label || "reading your body") + "…", 0.3 + p * 0.65); }, { duration: durationHint, cfg: res.cfg });
         M.check(await sb.from("form_videos").update({ tracking: tracking, status: "tracked" }).eq("id", row.id));
         M.status(null); M.toast("Form tracked: " + tracking.metrics.reps + " rep" + (tracking.metrics.reps === 1 ? "" : "s"));
       } catch (ex) {
@@ -137,7 +160,8 @@
     return h("section", { class: "card" },
       h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "form.ai + coach review" })),
       h("p", { class: "muted", text: "Film from the side with the whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; form.ai tracking follows a few seconds later." }),
-      h("label", { class: "f" }, "Exercise", exSel),
+      h("label", { class: "f" }, "Exercise", exSel), exList, exInfo,
+      h("div", { class: "grid2" }, h("label", { class: "f" }, "What to measure", jointSel), h("label", { class: "f" }, "Target angle (°)", targetIn)),
       h("label", { class: "consent", for: "fv-consent" }, consent, h("span", { text: "Analyze my videos with form.ai. It runs on this device; only the video and measurements are saved to my profile, and videos are never used to train AI models." })),
       h("div", { class: "capture-actions" }, recBtn, h("label", { class: "btn ghost file-btn" }, "Upload a video", pick)));
   }

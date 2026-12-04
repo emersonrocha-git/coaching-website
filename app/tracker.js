@@ -5,7 +5,7 @@
 import { FilesetResolver, PoseLandmarker } from "/app/vendor/mediapipe/vision_bundle.mjs";
 
 const BASE = "/app/vendor/mediapipe";
-const SAMPLE_FPS = 15;
+const SAMPLE_FPS = 30; // reads every frame of a 30 fps video, so fast reps and end positions aren't missed
 const MAX_SECONDS = 60;
 
 // Exercise library, grouped by the 7 major movements (The Emerson Formula) and common accessories.
@@ -33,7 +33,7 @@ const GROUPS = {
     "Bench press": L("elbow", "close", "sagittal"), "Incline bench press": L("elbow", "close", "sagittal"), "Decline bench press": L("elbow", "close", "sagittal"),
     "Dumbbell bench press": L("elbow", "close", "sagittal"), "Incline dumbbell press": L("elbow", "close", "sagittal"), "Close-grip bench press": L("elbow", "close", "sagittal"),
     "Floor press": L("elbow", "close", "sagittal", { full: 100 }), "Machine chest press": L("elbow", "close", "sagittal"), "Push-up": L("elbow", "close", "sagittal"),
-    "Incline push-up": L("elbow", "close", "sagittal"), "Dip": L("elbow", "close", "sagittal"), "Landmine press": L("elbow", "close", "sagittal"),
+    "Incline push-up": L("elbow", "close", "sagittal"), "Dip": L("elbow", "close", "sagittal", { target: 90 }), "Landmine press": L("elbow", "close", "sagittal"),
     "Dumbbell fly": L("shoulder", "open", "transverse", { full: null }), "Cable fly": L("shoulder", "open", "transverse", { full: null }), "Pec deck": L("shoulder", "open", "transverse", { full: null }),
   },
   "Vertical push": {
@@ -87,6 +87,46 @@ const GROUPS = {
 };
 export const EXERCISES = {}, EXERCISE_GROUPS = {};
 Object.keys(GROUPS).forEach((g) => { EXERCISE_GROUPS[g] = Object.keys(GROUPS[g]); Object.keys(GROUPS[g]).forEach((n) => { EXERCISES[n] = Object.assign({ group: g }, GROUPS[g][n]); }); });
+// Smart exercise entry: any name works. Library names match exactly; anything else is read for
+// keywords (curl, press, squat, row, raise…) to decide which joint to measure. o.joint / o.target override.
+const GUESS = [
+  [/plank|hollow|wall sit|l-sit|dead hang|isometric|\bhold\b/, L("hip", "close", "sagittal", { hold: true })],
+  [/carry|farmer|suitcase|yoke|walk\b/, L("hip", "close", "frontal", { hold: true })],
+  [/(leg|hamstring|nordic|glute.?ham).*curl|curl.*(leg|hamstring)/, L("knee", "open", "sagittal", { full: null })],
+  [/(leg|knee|quad).*extension|sissy/, L("knee", "close", "sagittal", { full: 100 })],
+  [/calf|heel raise|tibialis|shrug|wrist|neck/, null],
+  [/curl/, L("elbow", "open", "sagittal", { drift: true })],
+  [/pushdown|push-down|kickback|skull|tricep|french press|jm press/, L("elbow", "close", "sagittal", { drift: true })],
+  [/(leg|knee|toes).*raise|knee.?up|v-up|crunch|sit-?up|jackknife/, L("hip", "open", "sagittal", { full: null })],
+  [/lateral raise|side raise|lat raise|y-raise|upright/, L("shoulder", "close", "frontal")],
+  [/front raise|plate raise/, L("shoulder", "close", "sagittal")],
+  [/rear delt|reverse fl|face pull/, L("shoulder", "close", "transverse", { full: null })],
+  [/fly|flye|pec deck|crossover/, L("shoulder", "open", "transverse", { full: null })],
+  [/pullover|straight.?arm/, L("shoulder", "open", "sagittal", { full: null })],
+  [/deadlift|rdl|hinge|swing|thrust|bridge|good ?morning|pull.?through|hyperextension|back extension|clean|snatch/, L("hip", "close", "sagittal", { full: 110 })],
+  [/squat|leg press|lunge|split|step.?up|pistol|thruster|wall ball|jump|sled|hack/, L("knee", "close", "sagittal")],
+  [/row|pull.?up|chin|pulldown|pull.?down|muscle.?up/, L("elbow", "open", "sagittal")],
+  [/\bdips?\b/, L("elbow", "close", "sagittal", { target: 90 })],
+  [/overhead|shoulder press|military|arnold|push press|jerk|handstand|pike/, L("elbow", "close", "frontal")],
+  [/press|push.?up|dip|bench|floor press/, L("elbow", "close", "sagittal")],
+];
+const JOINT_DEFAULT = { elbow: L("elbow", "close", "sagittal"), shoulder: L("shoulder", "close", "frontal"), hip: L("hip", "close", "sagittal"), knee: L("knee", "close", "sagittal") };
+export function resolveExercise(name, o = {}) {
+  const n = String(name || "").trim(), lc = n.toLowerCase();
+  const key = Object.keys(EXERCISES).find((k) => k.toLowerCase() === lc);
+  let cfg = key ? Object.assign({}, EXERCISES[key]) : null, how = key ? "library" : null;
+  if (!cfg && lc) for (const [re, c] of GUESS) if (re.test(lc)) { if (c) { cfg = Object.assign({}, c); how = "guessed"; } else how = "unsupported"; break; }
+  if (o.joint && JOINT_DEFAULT[o.joint] && (!cfg || cfg.joint !== o.joint)) { cfg = Object.assign({}, JOINT_DEFAULT[o.joint]); how = "manual"; }
+  if (cfg && o.target !== undefined && o.target !== null && o.target !== "" && isFinite(+o.target)) cfg.target = Math.max(0, Math.min(180, Math.round(+o.target)));
+  if (cfg) delete cfg.group;
+  return { name: key || n, cfg, how };
+}
+export function describe(cfg) {
+  if (!cfg) return "";
+  return "Measures the " + JOINT_NAME[cfg.joint].toLowerCase() + (cfg.hold ? " · hold (no reps)" : " · lowering " + (cfg.ecc === "open" ? "straightens" : "bends") + " it") +
+    " · " + PLANES[cfg.plane].toLowerCase() + " plane" + (cfg.target != null ? " · target " + cfg.target + "°" : "");
+}
+
 export const PERSPECTIVES = { front: "Front", rear: "Rear", left: "Left lateral", right: "Right lateral", oblique: "Oblique / diagonal" };
 export const PLANES = { sagittal: "Sagittal", frontal: "Frontal (coronal)", transverse: "Transverse", multiplanar: "Multiplanar" };
 // How well a 2D camera view can measure motion in each plane.
@@ -111,18 +151,24 @@ export const KEYS = ["ear", "sh", "el", "wr", "hip", "kn", "an"];
 const KEY_NAME = { ear: "head", sh: "shoulder", el: "elbow", wr: "wrist", hip: "hip", kn: "knee", an: "ankle" };
 const TRIPLE = { elbow: ["sh", "el", "wr"], knee: ["hip", "kn", "an"], hip: ["sh", "hip", "kn"], shoulder: ["hip", "sh", "el"] };
 const BONES = [["ear", "sh"], ["sh", "hip"], ["sh", "el"], ["el", "wr"], ["hip", "kn"], ["kn", "an"]];
+// Only the body parts an exercise needs are tracked and drawn.
+const PARTS = { elbow: ["sh", "el", "wr", "hip"], shoulder: ["hip", "sh", "el", "wr"], hip: ["sh", "hip", "kn", "an"], knee: ["sh", "hip", "kn", "an"] };
+const REGIONS = { arms: [11, 12, 13, 14, 15, 16], torso: [11, 12, 23, 24], lower: [23, 24, 25, 26, 27, 28] };
+const NEEDS = { elbow: ["arms"], shoulder: ["arms", "torso"], hip: ["torso", "lower"], knee: ["lower", "torso"] };
+export const REGION_NAME = { arms: "Arms", torso: "Torso", lower: "Lower body" };
 const LOW_VIS = 5; // visibility stored 0-9; below this a joint is treated as hidden
 
-let landmarkerPromise = null;
+let clock = 0;
+// A fresh landmarker per video: in video mode the model follows the person from frame to frame, so
+// reusing one across videos can lock onto where the last person was. The model files stay cached.
+let filesetPromise = null;
 async function getLandmarker() {
-  if (!landmarkerPromise) landmarkerPromise = (async () => {
-    const fileset = await FilesetResolver.forVisionTasks(BASE + "/wasm");
-    const opts = (delegate) => ({ baseOptions: { modelAssetPath: BASE + "/pose_landmarker_full.task", delegate },
-      runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minTrackingConfidence: 0.4 });
-    try { return await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
-    catch (e) { return await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
-  })();
-  return landmarkerPromise;
+  if (!filesetPromise) filesetPromise = FilesetResolver.forVisionTasks(BASE + "/wasm");
+  const fileset = await filesetPromise;
+  const opts = (delegate) => ({ baseOptions: { modelAssetPath: BASE + "/pose_landmarker_full.task", delegate },
+    runningMode: "VIDEO", numPoses: 1, minPoseDetectionConfidence: 0.4, minPosePresenceConfidence: 0.4, minTrackingConfidence: 0.4 });
+  try { return await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
+  catch (e) { return await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
 }
 
 function angle(a, b, c, aspect) {
@@ -151,82 +197,113 @@ async function fixDuration(video, hint) {
 }
 
 export async function analyze(file, exercise, onProgress, opts = {}) {
-  const cfg = EXERCISES[exercise] || EXERCISES["Biceps curl"];
+  const cfg = opts.cfg || resolveExercise(exercise).cfg || EXERCISES["Biceps curl"];
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
   video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
   await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error("This video format can't be read in this browser. Try an MP4.")); });
   const duration = Math.min(await fixDuration(video, opts.duration), MAX_SECONDS);
   if (!duration) throw new Error("The video has no length.");
-  const aspect = video.videoWidth / video.videoHeight;
+  const aspect = video.videoWidth / video.videoHeight, fps = SAMPLE_FPS;
   onProgress && onProgress(0, "Loading form.ai");
   const lm = await getLandmarker();
 
-  const raw = [];
-  const total = Math.floor(duration * SAMPLE_FPS);
+  // Pass 1: read the body on every frame (2D image points + 3D body-space points).
+  const raw = [], total = Math.floor(duration * fps);
+  const clockBase = clock + 1000;
   // Copy each decoded frame to a canvas first: passing a just-seeked <video> can hand the model a stale or blank frame.
-  const scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
+  const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(video.videoWidth * scale); canvas.height = Math.round(video.videoHeight * scale);
   const cx = canvas.getContext("2d", { willReadFrequently: true });
   for (let i = 0; i <= total; i++) {
-    const t = i / SAMPLE_FPS;
+    const t = i / fps;
     await seek(video, Math.min(t, duration - 0.01));
     if (video.requestVideoFrameCallback) await new Promise((res) => { let done = false; video.requestVideoFrameCallback(() => { done = true; res(); }); setTimeout(() => { if (!done) res(); }, 120); });
     cx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const r = lm.detectForVideo(canvas, Math.round(t * 1000) + 1);
-    raw.push(r.landmarks && r.landmarks[0] ? r.landmarks[0] : null);
-    if (i % 3 === 0) onProgress && onProgress(i / total, "Tracking frame " + i + " of " + total);
+    // the model needs ever-increasing timestamps across every video analyzed in this session
+    const r = lm.detectForVideo(canvas, (clock = Math.max(clock + 1, clockBase + Math.round(t * 1000) + 1)));
+    raw.push(r.landmarks && r.landmarks[0] ? { p: r.landmarks[0], w: r.worldLandmarks && r.worldLandmarks[0] } : null);
+    if (i % 3 === 0) onProgress && onProgress(i / total, "Reading your body · frame " + i + " of " + total);
   }
   URL.revokeObjectURL(url);
+  try { lm.close(); } catch (e) {}
   const found = raw.filter(Boolean).length;
   if (found < raw.length * 0.5) throw new Error("form.ai couldn't find you in most of the video. Film with your whole body in frame.");
+  onProgress && onProgress(1, "Working out the camera angle");
 
-  // side nearest the camera (smaller z) for the joints that matter
-  const tri = TRIPLE[cfg.joint];
-  let zl = 0, zr = 0;
-  raw.forEach((p) => { if (!p) return; tri.forEach((k) => { zl += p[IDX[k][0]].z; zr += p[IDX[k][1]].z; }); });
-  const side = zl <= zr ? 0 : 1;
+  // Pass 2: camera angle, body regions in view, which side to measure.
+  const view = cameraView(raw, aspect);
+  const regions = {};
+  Object.keys(REGIONS).forEach((g) => { let n = 0; raw.forEach((f) => { if (f && REGIONS[g].reduce((s, j) => s + (f.p[j].visibility || 0), 0) / REGIONS[g].length >= 0.5) n++; }); regions[g] = Math.round(n / raw.length * 100); });
+  // measure the side the camera sees best for this exercise's joints (visibility first, then nearness)
+  const tri = TRIPLE[cfg.joint], sv = [0, 0], sz = [0, 0];
+  raw.forEach((f) => { if (!f) return; tri.forEach((k) => [0, 1].forEach((sd) => { const q = f.p[IDX[k][sd]]; sv[sd] += q.visibility || 0; sz[sd] += q.z; })); });
+  const side = Math.abs(sv[0] - sv[1]) > 0.04 * Math.max(sv[0], sv[1]) ? (sv[0] >= sv[1] ? 0 : 1) : (sz[0] <= sz[1] ? 0 : 1);
 
-  // camera perspective: shoulder width relative to torso length tells front/rear from side-on
-  const ratios = [], noseVis = [];
-  raw.forEach((p) => { if (!p) return;
-    const sw = Math.abs(p[11].x - p[12].x) * aspect;
-    const torso = Math.hypot(((p[11].x + p[12].x) - (p[23].x + p[24].x)) / 2 * aspect, ((p[11].y + p[12].y) - (p[23].y + p[24].y)) / 2) || 1;
-    ratios.push(sw / torso); noseVis.push(p[0].visibility || 0); });
-  const ratio = median(ratios);
-  const perspective = ratio < 0.3 ? (side ? "right" : "left") : ratio > 0.6 ? (median(noseVis) > 0.5 ? "front" : "rear") : "oblique";
-
-  // per-frame points (normalized x,y) and visibility (0-9); gaps filled from neighbours
-  let pts = raw.map((p) => p ? KEYS.map((k) => { const q = p[IDX[k][side]]; return [q.x, q.y]; }) : null);
-  const vis = raw.map((p) => p ? KEYS.map((k) => Math.round(Math.max(0, Math.min(1, p[IDX[k][side]].visibility || 0)) * 9)) : KEYS.map(() => 0));
-  for (let i = 0; i < pts.length; i++) if (!pts[i]) {
-    let a = i - 1; while (a >= 0 && !pts[a]) a--;
-    let b = i + 1; while (b < pts.length && !pts[b]) b++;
-    pts[i] = a < 0 ? pts[b] : b >= pts.length ? pts[a] : pts[a].map((q, j) => [(q[0] + pts[b][j][0]) / 2, (q[1] + pts[b][j][1]) / 2]);
-  }
-  // weighted 5-frame smoothing (1-2-3-2-1) to remove jitter without lagging the movement
-  const W = [1, 2, 3, 2, 1];
-  pts = pts.map((_, i) => KEYS.map((__, j) => [0, 1].map((d) => { let s = 0, n = 0; for (let o = -2; o <= 2; o++) { const k = i + o; if (k < 0 || k >= pts.length) continue; s += pts[k][j][d] * W[o + 2]; n += W[o + 2]; } return r4(s / n); })));
+  // Pass 3: per-frame points, visibility (0-9) and the 3D joint angle; gaps filled from neighbours.
+  let pts = raw.map((f) => f ? KEYS.map((k) => { const q = f.p[IDX[k][side]]; return [q.x, q.y]; }) : null);
+  const vis = raw.map((f) => f ? KEYS.map((k) => Math.round(Math.max(0, Math.min(1, f.p[IDX[k][side]].visibility || 0)) * 9)) : KEYS.map(() => 0));
+  let a3d = raw.map((f) => { if (!f || !f.w) return null; const [A, B, C] = tri.map((k) => f.w[IDX[k][side]]);
+    const u = [A.x - B.x, A.y - B.y, A.z - B.z], v = [C.x - B.x, C.y - B.y, C.z - B.z], d = Math.hypot(...u) * Math.hypot(...v) || 1;
+    return Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / d))) * 180 / Math.PI; });
+  const fill = (arr, mix) => { for (let i = 0; i < arr.length; i++) if (arr[i] == null) { let a = i - 1; while (a >= 0 && arr[a] == null) a--; let b = i + 1; while (b < arr.length && arr[b] == null) b++; arr[i] = a < 0 ? arr[b] : b >= arr.length ? arr[a] : mix(arr[a], arr[b]); } return arr; };
+  fill(pts, (x, y) => x.map((q, j) => [(q[0] + y[j][0]) / 2, (q[1] + y[j][1]) / 2]));
+  a3d = a3d.some((x) => x != null) ? fill(a3d, (x, y) => (x + y) / 2).map((x) => Math.round(x)) : null;
+  // weighted 7-frame smoothing (1-2-3-4-3-2-1) removes jitter without lagging the movement
+  const W = [1, 2, 3, 4, 3, 2, 1];
+  pts = pts.map((_, i) => KEYS.map((__, j) => [0, 1].map((d) => { let s = 0, n = 0; for (let o = -3; o <= 3; o++) { const k = i + o; if (k < 0 || k >= pts.length) continue; s += pts[k][j][d] * W[o + 3]; n += W[o + 3]; } return r4(s / n); })));
 
   return compute({
-    v: 2, exercise, joint: cfg.joint, fps: SAMPLE_FPS, side: side ? "right" : "left", duration: r1(duration), aspect: Math.round(aspect * 1000) / 1000,
-    perspective, perspective_auto: perspective, plane: cfg.plane, found: Math.round(found / raw.length * 100), frames: pts, vis,
+    v: 3, exercise, cfg, joint: cfg.joint, fps, side: side ? "right" : "left", duration: r1(duration), aspect: Math.round(aspect * 1000) / 1000,
+    perspective: view.perspective, perspective_auto: view.perspective, yaw: view.yaw, view_label: view.label, turning: view.turning, regions,
+    plane: cfg.plane, found: Math.round(found / raw.length * 100), frames: pts, vis, a3d,
   });
+}
+
+// Camera angle from the 3D body model: the direction of the shoulder and hip lines in body space
+// gives the body's rotation relative to the camera (0° = facing it, ±90° = side-on, 180° = back to it).
+function cameraView(raw, aspect) {
+  let cs = 0, sn = 0; const per = [], nose = [];
+  // facing direction: the nose sits nearer the camera than the ears when facing it, further when facing away
+  raw.forEach((f) => {
+    if (!f || !f.w) return; const w = f.w;
+    const ang = (a, b) => Math.atan2(w[a].z - w[b].z, w[a].x - w[b].x); // left minus right
+    const vs = [ang(11, 12), ang(23, 24)], x = Math.cos(vs[0]) + Math.cos(vs[1]), y = Math.sin(vs[0]) + Math.sin(vs[1]);
+    const yaw = Math.atan2(y, x); per.push(yaw); cs += Math.cos(yaw); sn += Math.sin(yaw); nose.push(w[0].z - (w[7].z + w[8].z) / 2);
+  });
+  if (!per.length) return { perspective: "oblique", yaw: null, label: "Unknown", turning: false };
+  let yaw = Math.atan2(sn, cs) * 180 / Math.PI;
+  const R = Math.hypot(cs, sn) / per.length, spread = Math.sqrt(-2 * Math.log(Math.max(1e-6, R))) * 180 / Math.PI;
+  // Front and back can look alike to the model; settle it with the nose depth. Mirroring front-to-back
+  // keeps which side of the body is nearer the camera.
+  const facingAway = median(nose) > 0.02, facingCam = median(nose) < -0.02;
+  if ((facingAway && Math.abs(yaw) < 90) || (facingCam && Math.abs(yaw) > 90)) yaw = yaw >= 0 ? 180 - yaw : -180 - yaw;
+  const a = Math.abs(yaw), lr = yaw < 0 ? "left" : "right";
+  const perspective = a <= 25 ? "front" : a >= 155 ? "rear" : a >= 65 && a <= 115 ? lr : "oblique";
+  const label = perspective === "oblique" ? (a < 90 ? "Front-" : "Rear-") + lr + " diagonal" : PERSPECTIVES[perspective];
+  return { perspective, yaw: Math.round(yaw), label: label + " · " + Math.round(a) + "° from facing the camera", turning: spread > 45 };
 }
 
 // (Re)calculates angles, reps, tempo, confidence and observations from t.frames. Used after
 // analysis and after Configure Rig corrections, so measurements always match the rig shown.
 export function compute(t) {
-  const cfg = EXERCISES[t.exercise] || EXERCISES["Biceps curl"], fps = t.fps, aspect = t.aspect;
+  const cfg = t.cfg || EXERCISES[t.exercise] || EXERCISES["Biceps curl"], fps = t.fps, aspect = t.aspect;
   const tri = TRIPLE[cfg.joint], pts = t.frames, P = (i, k) => pts[i][KEYS.indexOf(k)];
   const plane = t.plane || cfg.plane, persp = t.perspective || "left", fitness = fit(plane, persp);
 
-  const rawAng = pts.map((_, i) => angle(P(i, tri[0]), P(i, tri[1]), P(i, tri[2]), aspect));
+  // Side-on to the movement, the 2D image angle is the most accurate. When the camera isn't, use the
+  // 3D body-model angle instead (an estimate). Hand-corrected rigs always use the corrected 2D points.
+  const edited = t.manual && Object.keys(t.manual).length > 0;
   // a joint angle can't change ~700°/s between frames; frequent jumps mean the rig lost the joint
-  let jumps = 0; for (let i = 1; i < rawAng.length; i++) if (Math.abs(rawAng[i] - rawAng[i - 1]) > 45 * 15 / fps) jumps++;
+  const countJumps = (a) => { let n = 0; for (let i = 1; i < a.length; i++) if (Math.abs(a[i] - a[i - 1]) > 45 * 15 / fps) n++; return n; };
+  const ang2d = pts.map((_, i) => angle(P(i, tri[0]), P(i, tri[1]), P(i, tri[2]), aspect));
+  const has3d = !!(t.a3d && t.a3d.length === pts.length && fitness !== "good" && !edited);
+  const j2 = countJumps(ang2d), j3 = has3d ? countJumps(t.a3d) : Infinity;
+  const use3d = has3d && j3 <= j2; // 3D only when it's at least as steady as the image angle
+  const rawAng = use3d ? t.a3d.slice() : ang2d, jumps = use3d ? j3 : j2;
   const jumpy = jumps > Math.max(1, rawAng.length * 0.04);
-  const ang = smooth(rawAng, 2);
+  const ang = smooth(rawAng, Math.max(1, Math.round(fps / 15) * 2));
   const lean = smooth(pts.map((_, i) => Math.atan2((P(i, "sh")[0] - P(i, "hip")[0]) * aspect, P(i, "hip")[1] - P(i, "sh")[1]) * 180 / Math.PI), 4);
   const upper = smooth(pts.map((_, i) => Math.atan2((P(i, "el")[0] - P(i, "sh")[0]) * aspect, P(i, "el")[1] - P(i, "sh")[1]) * 180 / Math.PI), 4);
 
@@ -277,9 +354,12 @@ export function compute(t) {
   };
   metrics.rom = metrics.angle_max - metrics.angle_min;
 
-  metrics.jumps = jumps; metrics.jumpy = jumpy;
+  metrics.jumps = jumps; metrics.jumpy = jumpy; metrics.source = use3d ? "3d" : "2d";
+  if (cfg.target != null) metrics.target = cfg.target;
+  const missing = (NEEDS[cfg.joint] || []).filter((g) => t.regions && t.regions[g] < 60);
+  metrics.missing = missing.map((g) => REGION_NAME[g]);
   if (cfg.hold) return holdResult(t, cfg, ang, lean, metrics, fitness, plane, persp, hiddenJoints, jumpy);
-  const reps = repVerdicts(cfg, ang, con, fps);
+  const reps = repVerdicts(cfg, ang, con, fps, ecc);
   const J = JOINT_NAME[cfg.joint], F = [], est = fitness === "poor" ? " (estimate)" : "";
   F.push(`${metrics.reps} rep${metrics.reps === 1 ? "" : "s"} detected.`);
   if (metrics.eccentric_s != null) F.push(`Lowering phase averages ${metrics.eccentric_s} s. ` + (metrics.eccentric_s < 1.5 ? "That's quick; 2–3 seconds keeps tension on the muscle." : "Good control."));
@@ -288,7 +368,11 @@ export function compute(t) {
   F.push(`${J} angle moves between ${metrics.angle_min}° and ${metrics.angle_max}° (range of motion ${metrics.rom}°)${est}.` +
     (fitness !== "poor" && cfg.joint === "elbow" && cfg.ecc === "open" && metrics.angle_max < 170 ? " The arm doesn't fully straighten at the bottom." : "") +
     (fitness !== "poor" && cfg.joint === "knee" && metrics.angle_min > 100 ? " Depth stops above parallel." : ""));
-  if (fitness !== "poor" && !jumpy) reps.forEach((r, i) => { if (r.label) F.push(`Rep ${i + 1}: ${r.full ? "full" : "near-full"} ${r.label.toLowerCase()} (${r.angle}°).`); });
+  if (fitness !== "poor" && !jumpy) reps.forEach((r, i) => { if (r.label) F.push(repText(r, i)); });
+  if (cfg.target != null && (fitness === "poor" || jumpy)) F.push(`Target angle ${cfg.target}°: not judged on this video, because the tracking isn't reliable enough.`);
+  if (use3d) F.push("Angles are measured from the 3D body model because the camera isn't side-on to the movement (estimate).");
+  if (t.view_label) F.push(`Camera angle: ${t.view_label}${t.turning ? " (you turn during the clip)" : ""}.`);
+  if (missing.length) F.push(`Out of view for much of the video: ${metrics.missing.join(", ").toLowerCase()}. Keep ${missing.length > 1 ? "them" : "it"} in frame for this exercise.`);
   if (confidence !== "low" && metrics.lean[1] - metrics.lean[0] > 10) F.push(`Torso angle changes ${metrics.lean[1] - metrics.lean[0]}° during the set, which usually means momentum is helping.`);
   if (confidence !== "low" && metrics.drift != null && metrics.drift > 15) F.push(`Upper arm drifts about ${metrics.drift}° during the set. Keep the elbows pinned.`);
   if (jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames ${jumps} times, so form.ai probably lost the joint at moments. Check the rig with Configure Rig or film again with the joint in clear view.`);
@@ -316,14 +400,27 @@ function holdResult(t, cfg, ang, lean, metrics, fitness, plane, persp, hidden, j
 // Full range check at the start of each lift. Elbow pulls (curls, rows): the arm must be fully straight (>= 170°, allowing for tracking error).
 // Presses and squats: depth at the bottom (elbow <= 90°, knee <= 90°, hip <= 100°).
 const FULL = { open: { elbow: 170, shoulder: 165 }, close: { elbow: 90, knee: 90, hip: 100, shoulder: 30 } };
-function repVerdicts(cfg, ang, con, fps) {
+// With a target angle (e.g. 90° on a dip), a rep passes when the end position is within 5° of it or beyond.
+// The verdict shows on screen from the bottom of the lowering phase until the end of the lift.
+function repVerdicts(cfg, ang, con, fps, ecc) {
+  const pad = Math.round(fps / 5);
   return (con || []).map(([a, b]) => {
-    const i = Math.round(a * fps), win = ang.slice(Math.max(0, i - 3), i + 4);
-    const open = cfg.ecc === "open", angle = Math.round(open ? Math.max(...win) : Math.min(...win)), lim = "full" in cfg ? cfg.full : FULL[cfg.ecc][cfg.joint];
-    if (lim == null) return { start: a, end: b, angle, full: null, label: "" };
-    const full = open ? angle >= lim : angle <= lim;
-    return { start: a, end: b, angle, full, label: open ? "Extension" : "Depth" };
+    const i = Math.round(a * fps), win = ang.slice(Math.max(0, i - pad), i + pad + 1);
+    const open = cfg.ecc === "open", angle = Math.round(open ? Math.max(...win) : Math.min(...win));
+    const before = (ecc || []).find((e) => Math.abs(e[1] - a) < 0.2), start = before ? Math.max(before[0], a - 0.4) : a;
+    if (cfg.target != null) return { start, end: b, angle, target: cfg.target, full: open ? angle >= cfg.target - 5 : angle <= cfg.target + 5, label: open ? "Extension" : "Depth" };
+    const lim = "full" in cfg ? cfg.full : FULL[cfg.ecc][cfg.joint];
+    if (lim == null) return { start, end: b, angle, full: null, label: "" };
+    return { start, end: b, angle, full: open ? angle >= lim : angle <= lim, label: open ? "Extension" : "Depth" };
   });
+}
+function repText(r, i) {
+  if (r.target != null) return r.full ? `Rep ${i + 1}: reached the ${r.target}° target (${r.angle}°).` : `Rep ${i + 1}: stopped at ${r.angle}°, ${Math.abs(r.angle - r.target)}° short of the ${r.target}° target.`;
+  return `Rep ${i + 1}: ${r.full ? "full" : "near-full"} ${r.label.toLowerCase()} (${r.angle}°).`;
+}
+export function verdictText(r) {
+  if (r.target != null) return r.full ? `✓ ${r.target}° reached · ${r.angle}°` : `✕ ${r.angle}° · target ${r.target}°`;
+  return (r.full ? "✓ Full " : "✕ Near-full ") + r.label.toLowerCase() + " · " + r.angle + "°";
 }
 
 // Player with rig overlay, rig toggle and Configure Rig. opts.onSave(tracking) persists corrections.
@@ -354,7 +451,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     if (!has()) { conf.hidden = true; return; }
     const m = tracking.metrics; conf.hidden = false;
     conf.className = "rig-conf " + m.confidence;
-    conf.textContent = "Confidence " + m.confidence + " · " + PERSPECTIVES[tracking.perspective || "left"];
+    conf.textContent = "Confidence " + m.confidence + " · " + (tracking.perspective === tracking.perspective_auto && tracking.view_label ? tracking.view_label.split(" · ")[0] : PERSPECTIVES[tracking.perspective || "left"]) + (m.target != null ? " · target " + m.target + "°" : "");
   }
 
   function size() { const r = video.getBoundingClientRect(), d = window.devicePixelRatio || 1; canvas.width = Math.max(1, Math.round(r.width * d)); canvas.height = Math.max(1, Math.round(r.height * d)); }
@@ -377,20 +474,29 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     if (!editing) { const want = ecc && slowOn ? slow : 1; if (video.playbackRate !== want) video.playbackRate = want; }
     if (rep && rep.label && show && tracking.metrics.fit !== "poor" && !tracking.metrics.jumpy) {
       banner.hidden = false; banner.classList.toggle("ok", !!rep.full);
-      banner.textContent = (rep.full ? "✓ Full " : "✕ Near-full ") + rep.label.toLowerCase() + " · " + rep.angle + "°";
+      banner.textContent = verdictText(rep);
     } else banner.hidden = true;
     if (!show && !editing) return;
     ctx.lineCap = "round";
-    BONES.forEach(([p, q]) => { ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 8 * s; ctx.beginPath(); ctx.moveTo(...P[p]); ctx.lineTo(...P[q]); ctx.stroke(); });
+    const parts = PARTS[tracking.joint] || KEYS, bones = BONES.filter(([p, q]) => parts.includes(p) && parts.includes(q));
+    bones.forEach(([p, q]) => { ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.lineWidth = 8 * s; ctx.beginPath(); ctx.moveTo(...P[p]); ctx.lineTo(...P[q]); ctx.stroke(); });
     const chain = (CHAIN[tracking.joint] || []).map((x) => x.join("-"));
-    BONES.forEach(([p, q]) => {
+    bones.forEach(([p, q]) => {
       const hot = lifting && (chain.includes(p + "-" + q) || chain.includes(q + "-" + p));
       const low = vis && (vis[KEYS.indexOf(p)] < LOW_VIS || vis[KEYS.indexOf(q)] < LOW_VIS);
       ctx.setLineDash(low ? [6 * s, 6 * s] : []);
       ctx.strokeStyle = hot ? (rep && rep.full ? GREEN : RED) : "#fff"; ctx.lineWidth = (hot ? 4.5 : 3.5) * s; ctx.beginPath(); ctx.moveTo(...P[p]); ctx.lineTo(...P[q]); ctx.stroke();
     });
     ctx.setLineDash([]);
+    // angle arc at the measured joint: green once the target / full range is reached in the current rep
+    const tri = TRIPLE[tracking.joint], vx = P[tri[1]], a1 = Math.atan2(P[tri[0]][1] - vx[1], P[tri[0]][0] - vx[0]), a2 = Math.atan2(P[tri[2]][1] - vx[1], P[tri[2]][0] - vx[0]);
+    let d = a2 - a1; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    const tg = tracking.metrics.target, open = (tracking.cfg || EXERCISES[tracking.exercise] || {}).ecc === "open";
+    const hit = tg != null ? (open ? a >= tg - 5 : a <= tg + 5) : rep && rep.full;
+    ctx.fillStyle = hit ? "rgba(31,163,74,.45)" : "rgba(245,165,36,.35)"; ctx.strokeStyle = hit ? GREEN : AMBER; ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.moveTo(...vx); ctx.arc(vx[0], vx[1], 26 * s, a1, a1 + d, d < 0); ctx.closePath(); ctx.fill(); ctx.stroke();
     KEYS.forEach((k, j) => {
+      if (!parts.includes(k)) return;
       const man = isManual(i, j), low = vis && vis[j] < LOW_VIS && !man, r = (editing ? 9 : 7) * s;
       ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(...P[k], r, 0, 7); ctx.fill();
       if (low) { ctx.strokeStyle = RED; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.arc(...P[k], r - 2 * s, 0, 7); ctx.stroke(); }
@@ -422,7 +528,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   const panel = el("div", { className: "rig-config", hidden: true });
   container.append(panel);
   let cur = 0, sel = -1, mode = "joint", undo = [], dirty = false;
-  const snap = () => JSON.stringify({ f: tracking.frames, m: tracking.manual || {}, p: tracking.perspective, pl: tracking.plane });
+  const snap = () => JSON.stringify({ f: tracking.frames, m: tracking.manual || {}, p: tracking.perspective, pl: tracking.plane, c: tracking.cfg });
   const push = () => { undo.push(snap()); if (undo.length > 40) undo.shift(); dirty = true; };
   const scrub = el("input", { type: "range", min: 0, max: has() ? tracking.frames.length - 1 : 0, step: 1, value: 0, ariaLabel: "Frame" });
   const goTo = (i) => { cur = Math.max(0, Math.min(tracking.frames.length - 1, i)); scrub.value = cur; video.currentTime = Math.min(video.duration || 1e9, cur / tracking.fps); draw(); };
@@ -436,10 +542,13 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   const note = el("p", { className: "muted rig-note" });
   function syncSelects() {
     persp.value = tracking.perspective || "left"; plane.value = tracking.plane || "sagittal";
+    const tg = (tracking.cfg || EXERCISES[tracking.exercise] || {}).target; target.value = tg == null ? "" : tg;
     const f = fit(plane.value, persp.value);
     note.textContent = (tracking.perspective_auto ? "Detected view: " + PERSPECTIVES[tracking.perspective_auto] + ". " : "") +
       (f === "good" ? "This view suits the selected plane." : f === "fair" ? "Usable view. " + ADVICE[plane.value] : "Unreliable for this plane. " + ADVICE[plane.value]);
   }
+  const target = el("input", { type: "number", min: 0, max: 180, step: 1, placeholder: "None", ariaLabel: "Target angle" });
+  target.onchange = () => { push(); const c = Object.assign({}, tracking.cfg || EXERCISES[tracking.exercise] || EXERCISES["Biceps curl"]); if (target.value === "") delete c.target; else c.target = Math.max(0, Math.min(180, Math.round(+target.value))); tracking.cfg = c; recalc(); };
   persp.onchange = () => { push(); tracking.perspective = persp.value; recalc(); };
   plane.onchange = () => { push(); tracking.plane = plane.value; recalc(); };
   const field = (label, ctl) => el("label", { className: "f" }, label, ctl);
@@ -473,7 +582,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   canvas.addEventListener("pointerdown", (e) => {
     if (!editing) return;
     const [x, y, r] = norm(e), f = tracking.frames[cur];
-    let best = -1, bd = 1e9; f.forEach((p, j) => { const d = Math.hypot((p[0] - x) * r.width, (p[1] - y) * r.height); if (d < bd) { bd = d; best = j; } });
+    let best = -1, bd = 1e9; const parts = PARTS[tracking.joint] || KEYS; f.forEach((p, j) => { if (!parts.includes(KEYS[j])) return; const d = Math.hypot((p[0] - x) * r.width, (p[1] - y) * r.height); if (d < bd) { bd = d; best = j; } });
     if (mode === "joint" && bd > 40) return;
     push(); sel = mode === "joint" ? best : -1; drag = { x, y, base: JSON.parse(JSON.stringify(tracking.frames)), man: JSON.parse(JSON.stringify(tracking.manual || {})) };
     canvas.setPointerCapture(e.pointerId); e.preventDefault(); draw();
@@ -500,10 +609,11 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     el("div", { className: "rig-row" }, btn("◀", () => goTo(cur - 1)), scrub, btn("▶", () => goTo(cur + 1))),
     el("div", { className: "rig-row" }, modeJ, modeR, btn("Scale −", () => scaleBy(0.97)), btn("Scale +", () => scaleBy(1.03)), btn("Rotate ⟲", () => rotateBy(-3)), btn("Rotate ⟳", () => rotateBy(3))),
     field("Apply corrections to", scope),
-    el("div", { className: "grid2 rig-selects" }, field("Camera perspective", persp), field("Anatomical plane", plane)), note,
+    el("div", { className: "grid2 rig-selects" }, field("Camera perspective", persp), field("Anatomical plane", plane)),
+    field("Target angle (°) · each rep is checked against it", target), note,
     el("div", { className: "rig-row" },
-      btn("Undo", () => { const s = undo.pop(); if (!s) return; const o = JSON.parse(s); tracking.frames = o.f; tracking.manual = o.m; tracking.perspective = o.p; tracking.plane = o.pl; recalc(); }),
-      btn("Reset rig", () => { if (!tracking.auto_frames) return; push(); tracking.frames = JSON.parse(JSON.stringify(tracking.auto_frames)); tracking.manual = {}; tracking.perspective = tracking.perspective_auto || tracking.perspective; tracking.plane = (EXERCISES[tracking.exercise] || {}).plane || tracking.plane; recalc(); }),
+      btn("Undo", () => { const s = undo.pop(); if (!s) return; const o = JSON.parse(s); tracking.frames = o.f; tracking.manual = o.m; tracking.perspective = o.p; tracking.plane = o.pl; tracking.cfg = o.c; recalc(); }),
+      btn("Reset rig", () => { if (!tracking.auto_frames) return; push(); tracking.frames = JSON.parse(JSON.stringify(tracking.auto_frames)); tracking.manual = {}; tracking.perspective = tracking.perspective_auto || tracking.perspective; tracking.plane = (tracking.cfg || EXERCISES[tracking.exercise] || {}).plane || tracking.plane; recalc(); }),
       btn("Recalibrate", () => { recalc(); M_toast("Measurements recalculated from the current rig."); }),
       saveBtn, btn("Done", () => setEditing(false))));
   const M_toast = (msg) => (window.MSP && window.MSP.toast ? window.MSP.toast(msg) : null);
