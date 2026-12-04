@@ -23,14 +23,22 @@ export default async function middleware(request) {
   if (asked !== null) {
     url.searchParams.delete("access");
     const ok = asked === key;
-    const cookie = ok
-      ? `${COOKIE}=${token}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`
-      : `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
-    return new Response(null, { status: 302, headers: { Location: url.pathname + url.search, "Set-Cookie": cookie, "Cache-Control": "no-store" } });
+    const age = ok ? 31536000 : 0;
+    const h = new Headers({ Location: url.pathname + url.search, "Cache-Control": "no-store" });
+    h.append("Set-Cookie", `${COOKIE}=${ok ? token : ""}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`);
+    // Readable by the page, only to show the owner the "Private preview" bar.
+    h.append("Set-Cookie", `erp_preview=${ok ? "1" : ""}; Path=/; Max-Age=${age}; Secure; SameSite=Lax`);
+    return new Response(null, { status: 302, headers: h });
   }
 
-  const has = (request.headers.get("cookie") || "").split(/;\s*/).some((c) => c === `${COOKIE}=${token}`);
-  if (has) return new Response(null, { headers: { "x-middleware-next": "1" } });
+  const cookies = (request.headers.get("cookie") || "").split(/;\s*/);
+  if (cookies.includes(`${COOKIE}=${token}`)) {
+    // Unlocked before the preview bar existed: add its cookie once, on a page load.
+    if (!cookies.includes("erp_preview=1") && request.method === "GET" && (request.headers.get("accept") || "").includes("text/html")) {
+      return new Response(null, { status: 302, headers: { Location: url.pathname + url.search, "Set-Cookie": "erp_preview=1; Path=/; Max-Age=31536000; Secure; SameSite=Lax", "Cache-Control": "no-store" } });
+    }
+    return new Response(null, { headers: { "x-middleware-next": "1" } });
+  }
 
   if (url.pathname.startsWith("/api/")) {
     return new Response(JSON.stringify({ error: "Coming soon." }), { status: 403, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
