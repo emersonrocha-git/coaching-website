@@ -11,6 +11,8 @@ module.exports = (req, res) => {
     return;
   }
   // Stripe Payment Link for the $50 consult deposit (optional until you create it).
-  const depositLink = process.env.DEPOSIT_PAYMENT_LINK || "";
+  // Accepts the variable under a few names, in case it was saved without underscores.
+  const depositLink = [process.env.DEPOSIT_PAYMENT_LINK, process.env.DEPOSITPAYMENTLINK, process.env.Deposit]
+    .map((v) => (v || "").trim()).find((v) => /^https:\/\//.test(v)) || "";
   res.end(JSON.stringify({ url, anonKey, depositLink }));
 };
