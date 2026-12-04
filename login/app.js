@@ -104,25 +104,68 @@
 
   function forgot(prefill) {
     var email = h("input", { id: "fp-email", type: "email", autocomplete: "email", value: prefill || "" });
-    var e = err();
+    var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Send link");
     screen("Reset your password", "We'll email you a link to choose a new password.",
       h("form", { class: "list", onsubmit: async function (ev) {
-        ev.preventDefault();
-        var r = await sb.auth.resetPasswordForEmail(email.value.trim().toLowerCase(), { redirectTo: location.origin + "/login/" });
-        if (r.error) return fail(e, r.error.message);
-        signIn("If that email has an account, a reset link is on its way.");
-      } }, h("label", { class: "f" }, "Email", email), e, h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Send link"), h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "Back"))));
+        ev.preventDefault(); e.hidden = true;
+        var addr = email.value.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) return fail(e, "Enter the email you log in with.");
+        btn.disabled = true;
+        try {
+          if (M.base) { // demo: no real emails
+            var d = await sb.auth.resetPasswordForEmail(addr, { redirectTo: location.origin + "/login/" });
+            if (d.error) throw new Error(d.error.message);
+          } else {
+            var r = await fetch("/api/reset-request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: addr }) });
+            if (!r.ok) { var j = {}; try { j = await r.json(); } catch (x) {} throw new Error(j.error || "Error " + r.status); }
+          }
+        } catch (x) { btn.disabled = false; return fail(e, "We couldn't send the link. Check your connection and try again. (" + x.message + ")"); }
+        screen("Check your email", "If " + addr + " has an account, a link to choose a new password is on its way. It can take a minute; check spam too. The link works once and expires in 1 hour.",
+          h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "Back to log in")));
+      } }, h("label", { class: "f" }, "Email", email), e, h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "Back"))));
+  }
+
+  // Opened from the reset email: check the one-time link, ask for the authenticator code
+  // if the account has one (Supabase needs it to change a password), then the new password.
+  var recovering = false;
+  async function recover(tokenHash) {
+    recovering = true; M.loading(root);
+    history.replaceState(null, "", "/login/");
+    var v = await sb.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
+    if (v.error) { recovering = false; return signIn("That reset link has expired or was already used. Tap Forgot password to get a new one."); }
+    var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
+    if (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      var f = (await sb.auth.mfa.listFactors()).data || {};
+      var totp = (f.totp || []).filter(function (x) { return x.status === "verified"; })[0];
+      if (totp) return verify(totp.id, newPassword, "Enter the 6-digit code from your authenticator app, then choose your new password.");
+    }
+    newPassword();
   }
 
   function newPassword() {
-    var pw = h("input", { id: "np-pw", type: "password", autocomplete: "new-password" }), e = err();
-    screen("Choose a new password", "At least 10 characters.",
+    stepN = 2;
+    var pw = h("input", { id: "np-pw", type: "password", autocomplete: "new-password", minlength: "10" });
+    var pw2 = h("input", { id: "np-pw2", type: "password", autocomplete: "new-password", minlength: "10" });
+    var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Save password");
+    screen("Choose a new password", "At least 10 characters. You'll stay logged in on this device.",
       h("form", { class: "list", onsubmit: async function (ev) {
-        ev.preventDefault(); if (pw.value.length < 10) return fail(e, "Use at least 10 characters.");
+        ev.preventDefault(); e.hidden = true;
+        if (pw.value.length < 10) return fail(e, "Use at least 10 characters.");
+        if (pw.value !== pw2.value) return fail(e, "The two passwords don't match.");
+        btn.disabled = true;
         var r = await sb.auth.updateUser({ password: pw.value });
-        if (r.error) return fail(e, /aal2|AAL2|assurance/i.test(r.error.message) ? "Enter your authenticator code first, then change the password." : r.error.message);
+        btn.disabled = false;
+        if (r.error) {
+          var m = r.error.message || "";
+          if (/aal2|assurance/i.test(m)) return fail(e, "Enter your authenticator code first, then change the password. Open the reset link again.");
+          if (/same|different from the old/i.test(m)) return fail(e, "Choose a password you haven't used here before.");
+          if (/session|jwt|expired/i.test(m)) return signIn("Your reset link timed out. Tap Forgot password to get a new one.");
+          return fail(e, m);
+        }
+        recovering = false;
+        M.toast && M.toast("Password changed");
         route();
-      } }, h("label", { class: "f" }, "New password", pw), e, h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Save password"))));
+      } }, h("label", { class: "f" }, "New password", pw), h("label", { class: "f" }, "Type it again", pw2), e, h("div", { class: "actions" }, btn)));
   }
 
   async function enroll() {
@@ -143,16 +186,16 @@
     code.focus();
   }
 
-  function verify(factorId) {
+  function verify(factorId, then, intro) {
     stepN = 1;
-    var code = codeInput("mfa-code"), e = err(), btn = h("button", { class: "btn", type: "submit" }, "Log in");
-    screen("Enter your code", "Open your authenticator app and enter the 6-digit code for Emerson Rocha Performance.",
+    var code = codeInput("mfa-code"), e = err(), btn = h("button", { class: "btn", type: "submit" }, then ? "Continue" : "Log in");
+    screen("Enter your code", intro || "Open your authenticator app and enter the 6-digit code for Emerson Rocha Performance.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true; btn.disabled = true;
         var v = await sb.auth.mfa.challengeAndVerify({ factorId: factorId, code: code.value.trim() });
         btn.disabled = false;
         if (v.error) return fail(e, "That code didn't match. Wait for a new one and try again.");
-        route();
+        then ? then() : route();
       } }, h("label", { class: "f" }, "Authenticator code", code), e,
         h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: async function () { await sb.auth.signOut(); signIn(); } }, "Use a different account")),
         h("p", { class: "muted", style: "font-size:.8125rem", text: "Lost your phone? Ask Emerson to reset your authenticator." })));
@@ -161,7 +204,9 @@
 
   (async function () {
     try { sb = await M.connect(); } catch (e) { return screen("Can't log in right now", e.message, null); }
-    sb.auth.onAuthStateChange(function (event) { if (event === "PASSWORD_RECOVERY") newPassword(); });
+    sb.auth.onAuthStateChange(function (event) { if (event === "PASSWORD_RECOVERY" && !recovering) newPassword(); });
+    var link = new URLSearchParams(location.search);
+    if (link.get("token_hash") && link.get("type") === "recovery") return recover(link.get("token_hash"));
     if (/type=recovery/.test(location.hash)) return; // the PASSWORD_RECOVERY event shows the new-password form
     // A confirmation or reset link that failed comes back with an error in the address.
     var q = new URLSearchParams(location.hash.slice(1) + "&" + location.search.slice(1));

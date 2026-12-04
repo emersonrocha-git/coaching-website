@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.14.0 — 2026-12-04
+
+- **Password reset works**: "Forgot password" now emails a link from noreply@ (sent with Resend) that opens this site's own "Choose a new password" screen, instead of the broken localhost link. Accounts with an authenticator app enter their 6-digit code first. New passwords are typed twice. The link works once and expires in 1 hour; asking for it never reveals whether an email has an account.
+
 ## 1.13.1 — 2026-12-04
 
 - Error messages no longer start with a "!" (login, portal, dashboard and the apply form).
