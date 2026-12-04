@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.16.3 — 2026-12-04
+
+- The Emerson Formula: shortened Emerson's quote to "What muscle looks like on one person won't look the same on another."
+
 ## 1.16.2 — 2026-12-04
 
 - **The Emerson Formula updated** to the six-principle version: Explore freely. Train intentionally. Progress sustainably. (The Sandbox Phase, Respect Your Individuality with Emerson's quote, Simplify the Fundamentals, Progress With Intention, Master the Psychology, Build for Longevity.)

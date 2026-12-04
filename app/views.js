@@ -275,7 +275,7 @@
         "Give yourself permission to experiment. Explore different exercises, training styles and routines without the pressure of finding the perfect approach immediately.",
         "The gym should be a space for discovery, not intimidation. Learn what you enjoy, how your body responds and what fits naturally into your lifestyle."])),
       step("02", "Respect Your Individuality", [
-        h("figure", { class: "formula-quote" }, h("blockquote", { text: "\u201cWhat muscle looks like on one person won't look the same on another because our proportions are so unique.\u201d" }), h("figcaption", { text: "— Emerson Rocha" }))].concat(ps([
+        h("figure", { class: "formula-quote" }, h("blockquote", { text: "\u201cWhat muscle looks like on one person won't look the same on another.\u201d" }), h("figcaption", { text: "— Emerson Rocha" }))].concat(ps([
         "Every body is different. Genetics, metabolism, skeletal structure, muscular proportions and lifestyle all influence physical development.",
         "Having a naturally lean frame myself, I've learned that what works for someone else may not necessarily work for me.",
         "Embrace your natural structure and work with your body rather than against it."]))),
