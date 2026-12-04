@@ -98,6 +98,10 @@ Applications from the homepage form save straight into Supabase (no form service
 
 Until `DEPOSIT_PAYMENT_LINK` is set, applications still save, and the confirmation says you'll email them the deposit link.
 
+## Confirmation emails
+
+Every applicant gets an automatic email from noreply@emersonrochaperformance.com (sent by `api/apply.js` through [Resend](https://resend.com)): their application is in, you'll reach out to confirm the consult time, plus the $50 deposit button. The sending key is `RESEND_API_KEY` in Vercel (a sending-only key for this domain). Sent emails and their delivery status are listed in Resend under **Emails**.
+
 ## Put it online (Vercel, about 5 minutes)
 
 1. Sign in at [vercel.com](https://vercel.com) with **Continue with GitHub**.
