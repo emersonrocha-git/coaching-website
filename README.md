@@ -122,3 +122,9 @@ The mark is an "M" drawn as a pair of broad shoulders on long, lean arms. A head
 - `mark-black.svg`, `mark-white.svg`: the mark for light and dark backgrounds (sharp at any size, for print and merch)
 - `profile-light.png`, `profile-dark.png`: 1024 × 1024 profile pictures for Instagram, TikTok and others
 - `lockup-light.png`, `lockup-dark.png`: the mark with "Emerson Rocha Performance", for banners and posts
+
+## Private mode ("Coming soon")
+
+While the Vercel env var `SITE_ACCESS_KEY` is set, `middleware.js` shows everyone `coming-soon.html` and blocks the API.
+Open `https://emersonrochaperformance.com/?access=<SITE_ACCESS_KEY>` once on each device/browser to see the real site (lasts a year; `?access=off` signs that browser out).
+To launch publicly: Vercel → mr-shoulders → Settings → Environment Variables → delete `SITE_ACCESS_KEY` → Deployments → Redeploy.
