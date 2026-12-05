@@ -34,7 +34,11 @@ let rendered = false;
 function show(...cards) {
   clear(flow).append(...cards);
   const head = flow.querySelector("h2");
-  if (rendered && head) { head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true }); flow.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  if (rendered && head) {
+    head.setAttribute("tabindex", "-1"); head.focus({ preventScroll: true });
+    const top = flow.getBoundingClientRect().top; // bring the new step into view only when it starts off screen
+    if (top < 60 || top > innerHeight * 0.6) flow.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
   rendered = true;
 }
 
@@ -149,7 +153,9 @@ function setupStep(email, token) {
       }, { duration: secs || undefined, cfg: r.cfg });
     } catch (x) {
       setBusy(false);
-      return say(runMsg, "Form.AI couldn't analyze this video. " + (x && x.message ? x.message + " " : "") + "Your free analysis hasn't been used, so you can try another video.", true);
+      // the engine's own messages are written for people ("Film with your whole body in frame"); anything else isn't
+      const why = x && typeof x.message === "string" && /video|form\.ai|frame/i.test(x.message) ? x.message.replace(/^form\.ai/, "Form.AI") : "Form.AI couldn't analyze this video.";
+      return say(runMsg, why + " Your free analysis hasn't been used, so you can try another video.", true);
     }
     // Success: the free analysis now counts. Sent once; the results show without waiting for it.
     store.set({ token, email, used: true });
