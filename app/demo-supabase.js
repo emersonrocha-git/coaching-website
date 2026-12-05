@@ -35,23 +35,12 @@
     return db;
   }
 
-  // Client details and single-arm sample sets (added in 1.22; older demo data in this browser gets them once).
+  // Client details (added in 1.22; older demo data in this browser gets them once).
   function addProfileSamples(db) {
     var c1 = "demo-client-jamie";
     db.client_profiles = db.client_profiles || [];
     db.client_profiles.push({ client_id: c1, height_cm: 177.8, birth_date: "1994-06-18", sex: null, dominant_side: "right", experience: "intermediate",
       injuries: "Left shoulder: old AC joint sprain (2022). No pain now; warm up well before overhead pressing.", units: "imperial", updated_at: iso(3) });
-    if (!window.MSP_DEMO_TRACKING) return db;
-    // 15 lb dumbbell, one arm at a time: the left vs right history shows an estimated strength per side
-    [["left", 10, 118, 2], ["right", 13, 126, 2], ["left", 9, 112, 9], ["right", 11, 121, 9]].forEach(function (x) {
-      var side = x[0], t = JSON.parse(JSON.stringify(window.MSP_DEMO_TRACKING)), work = { reps: x[1], rom: x[2], min: 160 - x[2], max: 160, end: 160, ecc_s: 1.4, con_s: 1, visibility: 88 }, rest = { reps: 0, rom: 4, visibility: 80 };
-      t.exercise = "Single-arm dumbbell curl"; t.side = side;
-      t.metrics = Object.assign({}, t.metrics, { reps: x[1], rom: x[2] });
-      t.imbalance = { joint: "elbow", status: "unilateral", moving: side, left: side === "left" ? work : rest, right: side === "right" ? work : rest, flags: [],
-        summary: "Only the " + side + " arm worked in this set, so it's measured on its own. Film the other arm too: each single-arm set is kept in the left vs right history." };
-      t.findings = [t.imbalance.summary, x[1] + " reps counted on the " + side + " arm, range of motion " + x[2] + "°. (Sample set: the video is the demo curl.)"];
-      db.form_videos.push({ id: uuid(), client_id: c1, storage_path: c1 + "/demo-single-" + side + "-" + x[3] + ".mp4", exercise: "Single-arm dumbbell curl", recorded_on: day(x[3]), tracking: t, load_kg: 6.804, status: "tracked", coach_notes: null, created_at: iso(x[3], side === "left" ? 17 : 18) });
-    });
     return db;
   }
 
@@ -70,6 +59,8 @@
   function load() {
     try { var x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.clients) {
       var older = !x.client_profiles || !x.rig_demos;
+      // the single-arm left/right sample sets were removed in 1.23
+      if (x.form_videos) { var n = x.form_videos.length; x.form_videos = x.form_videos.filter(function (v) { return !/demo-single-(left|right)-/.test(v.storage_path || ""); }); if (x.form_videos.length !== n) older = true; }
       if (!x.client_profiles) addProfileSamples(x);
       if (!x.rig_demos) addLeadSamples(x);
       if (older) save(x);

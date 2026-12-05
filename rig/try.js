@@ -92,8 +92,6 @@ function setupStep(email, token) {
   const groups = T.EXERCISE_GROUPS || {};
   const ex = h("input", { id: "try-exercise", list: "try-exercise-list", autocomplete: "off", placeholder: "Type or pick an exercise, e.g. Back squat" });
   const dl = h("datalist", { id: "try-exercise-list" }, Object.keys(groups).flatMap((g) => groups[g].map((n) => h("option", { value: n }))));
-  const lib = h("select", { id: "try-library", "aria-label": "Browse the exercise library" }, h("option", { value: "", text: "Or browse the library" }),
-    Object.keys(groups).map((g) => h("optgroup", { label: g }, groups[g].map((n) => h("option", { value: n, text: n })))));
   const info = h("p", { class: "muted", "aria-live": "polite" });
   const resolved = () => T.resolveExercise(ex.value);
   function update() {
@@ -101,12 +99,11 @@ function setupStep(email, token) {
     const what = r && r.cfg && typeof T.describe === "function" ? T.describe(r.cfg) + "." : "";
     info.textContent = !name ? "Pick the exercise so PerfectForm.Ai knows which joint to measure." :
       r.how === "unsupported" ? "PerfectForm.Ai can't measure this movement yet. It reads elbows, shoulders, hips and knees, so pick another exercise." :
-      !r.cfg ? "PerfectForm.Ai doesn't know this one yet. Pick the closest exercise from the library." :
+      !r.cfg ? "PerfectForm.Ai doesn't know this one yet. Pick the closest exercise from the list." :
       (r.how === "guessed" ? "Recognised from the name. " : "") + what;
     ready();
   }
   ex.addEventListener("input", update);
-  lib.addEventListener("change", () => { if (!lib.value) return; ex.value = lib.value; lib.value = ""; update(); });
 
   // The video: one set, up to 60 seconds. It is read on this device only.
   let file = null, secs = null;
@@ -138,7 +135,7 @@ function setupStep(email, token) {
   const other = h("button", { class: "btn ghost small", type: "button", onclick: () => { if (busy) return; store.set(null); emailStep(); } }, "Use a different email");
   const hint = h("p", { class: "fine", text: "It takes a minute or two and runs on this device. Your free analysis only counts once it finishes." });
   let busy = false;
-  const fields = [ex, lib, pick, other];
+  const fields = [ex, pick, other];
   function setBusy(on) {
     busy = on; fields.forEach((x) => { x.disabled = on; }); prog.hidden = !on; go.hidden = on; hint.hidden = on; ready();
     if (on) { bar.style.width = "0%"; progPct.textContent = "0%"; progLabel.textContent = "Loading PerfectForm.Ai"; }
@@ -169,9 +166,9 @@ function setupStep(email, token) {
   show(h("section", { class: "card narrow" },
       h("div", { class: "who-line" }, h("span", null, "Free analysis for ", h("b", { text: email })), other),
       h("div", { class: "step-head" }, h("span", { class: "n", text: "1" }), h("h2", { text: "Pick the exercise" })),
-      h("label", { class: "f" }, "Exercise", ex), dl, lib, info,
+      h("label", { class: "f" }, "Exercise", ex), dl, info,
       h("div", { class: "step-head" }, h("span", { class: "n", text: "2" }), h("h2", { text: "Choose a video" })),
-      h("p", { class: "muted", text: "One set, up to 60 seconds. Film facing the camera with your whole body in frame and good light." }),
+      h("p", { class: "muted", text: "One set, up to 60 seconds. Face the camera and step back until your head and feet are in view." }),
       h("div", { class: "file-row" }, h("label", { class: "btn ghost file-btn" }, pickLabel, pick), fileName, fileMsg),
       go, prog, runMsg, hint));
   update();
@@ -192,16 +189,14 @@ function resultsStep(email, name, file, tracking) {
   const aiBox = h("div", { style: "display:grid;gap:12px" });
   function renderFindings() {
     clear(aiBox);
-    const f = tracking.findings || [], m = tracking.metrics;
-    aiBox.append(f.length ? h("ul", { class: "findings" }, f.map((x) => h("li", null, h("span", { text: x })))) : h("p", { class: "muted", text: "PerfectForm.Ai tracked the video but has no notes on this set." }));
-    if (m) {
-      const both = tracking.sides && tracking.sides.left && tracking.sides.right && tracking.imbalance && tracking.imbalance.status === "ok";
-      aiBox.append(h("p", { class: "muted mono", style: "font-size:.8125rem", text: "Tracked " + tracking.duration + " s " + (both ? "on both sides" : "on the " + tracking.side + " side") + " · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" }));
-    }
+    const f = tracking.findings || [], m = tracking.metrics, det = [];
+    det.push(f.length ? h("ul", { class: "findings" }, f.map((x) => h("li", null, h("span", { text: x })))) : h("p", { class: "muted", text: "PerfectForm.Ai tracked the video but has no notes on this set." }));
+    if (typeof T.FULL_RANGE_NOTE === "string" && T.FULL_RANGE_NOTE && !(tracking.cfg && tracking.cfg.hold)) det.push(h("p", { class: "range-note", text: T.FULL_RANGE_NOTE }));
+    if (m) det.push(h("p", { class: "muted mono", style: "font-size:.8125rem", text: "Tracked " + tracking.duration + " s · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" }));
+    aiBox.append(typeof T.simpleView === "function" ? T.simpleView(tracking, det) : h("div", null, ...det));
   }
   renderFindings();
-  right.append(h("p", { class: "eyebrow" }, "PerfectForm.Ai observations", h("span", { class: "ai-tag", text: "Automated" })), aiBox);
-  if (typeof T.FULL_RANGE_NOTE === "string" && T.FULL_RANGE_NOTE && !(tracking.cfg && tracking.cfg.hold)) right.append(h("p", { class: "range-note", text: T.FULL_RANGE_NOTE }));
+  right.append(h("p", { class: "eyebrow" }, "PerfectForm.Ai result", h("span", { class: "ai-tag", text: "Automated" })), aiBox);
   right.append(h("p", { class: "fine", text: "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement." }));
 
   show(h("div", { class: "card-head" }, h("div", { style: "display:grid;gap:6px" }, h("p", { class: "eyebrow", text: "Your free analysis" }), h("h2", { text: name }))),
