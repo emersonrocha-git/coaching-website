@@ -54,4 +54,4 @@ Emerson Rocha is more than a fitness coaching service. It is a reflection of the
 
 ## Naming
 
-The website and public copy refer to the previous employer only as "a luxury fitness brand". Don't name it.
+The About section names Equinox, in the founder's own updated About text (December 4, 2026). Don't name it anywhere else on the site; elsewhere it's "a luxury fitness brand".

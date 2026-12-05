@@ -56,7 +56,7 @@
     opts = opts || {};
     var mod = null;
     // Smart exercise entry: type any exercise. Library names match exactly; anything else is read for
-    // keywords to decide which joint Form.AI measures. "What to measure" and "Target angle" override it.
+    // keywords to decide which joint PerfectForm.Ai measures. "What to measure" and "Target angle" override it.
     try { var lastEx = localStorage.getItem("msp-last-exercise"); } catch (e) {}
     var exSel = h("input", { id: "fv-exercise", list: "fv-exercise-list", autocomplete: "off", placeholder: "Type or pick an exercise, e.g. Dip", value: lastEx || "" });
     var exList = h("datalist", { id: "fv-exercise-list" });
@@ -71,8 +71,8 @@
     function showInfo() {
       var r = resolved(); if (!r) return;
       if (!targetTouched) { var base = mod.resolveExercise(exSel.value, { joint: jointSel.value }); targetIn.value = base.cfg && base.cfg.target != null ? base.cfg.target : ""; r = resolved(); }
-      exInfo.textContent = !exSel.value.trim() ? "Pick an exercise so Form.AI knows which joint to read." :
-        r.how === "unsupported" ? "Form.AI can't measure this movement yet (it reads elbows, shoulders, hips and knees). Choose what to measure below, or it will be reviewed by eye." :
+      exInfo.textContent = !exSel.value.trim() ? "Pick an exercise so PerfectForm.Ai knows which joint to read." :
+        r.how === "unsupported" ? "PerfectForm.Ai can't measure this movement yet (it reads elbows, shoulders, hips and knees). Choose what to measure below, or it will be reviewed by eye." :
         !r.cfg ? "New exercise: choose what to measure below." :
         (r.how === "library" ? "" : r.how === "guessed" ? "Recognised from the name. " : "") + mod.describe(r.cfg) + ".";
     }
@@ -88,7 +88,7 @@
     function ensureConsent() {
       if (consent.checked || asked) return consent.checked;
       asked = true;
-      if (confirm("Use Form.AI on this video?\n\nThe skeletal rig and angle tracking run on this device. Only the video and the measurements are saved to your profile, and videos are never used to train AI models.")) {
+      if (confirm("Use PerfectForm.Ai on this video?\n\nThe skeletal rig and angle tracking run on this device. Only the video and the measurements are saved to your profile, and videos are never used to train AI models.")) {
         consent.checked = true; try { localStorage.setItem("msp-ai-consent", "1"); } catch (e) {}
       }
       return consent.checked;
@@ -128,10 +128,10 @@
         M.status("Saved to " + who + " profile. Tracking form…", 0.3);
         onSaved && onSaved(row);
       } catch (ex) { M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
-      if (!useAi) { M.status(null); M.toast(res.cfg ? "Video saved. Form.AI analysis is off, so it will be reviewed by eye." : "Video saved. Form.AI can't measure this exercise, so it will be reviewed by eye."); return onSaved && onSaved(row); }
+      if (!useAi) { M.status(null); M.toast(res.cfg ? "Video saved. PerfectForm.Ai analysis is off, so it will be reviewed by eye." : "Video saved. PerfectForm.Ai can't measure this exercise, so it will be reviewed by eye."); return onSaved && onSaved(row); }
       try {
         if (!mod) mod = await import("/app/tracker.js");
-        var tracking = await mod.analyze(file, exercise, function (p, label) { M.status("Saved. Form.AI: " + (label || "reading your body") + "…", 0.3 + p * 0.65); }, { duration: durationHint, cfg: res.cfg });
+        var tracking = await mod.analyze(file, exercise, function (p, label) { M.status("Saved. PerfectForm.Ai: " + (label || "reading your body") + "…", 0.3 + p * 0.65); }, { duration: durationHint, cfg: res.cfg });
         M.check(await sb.from("form_videos").update({ tracking: tracking, status: "tracked" }).eq("id", row.id));
         M.status(null); M.toast("Form tracked: " + tracking.metrics.reps + " rep" + (tracking.metrics.reps === 1 ? "" : "s"));
       } catch (ex) {
@@ -162,16 +162,16 @@
         preview.srcObject = stream;
         if (rigOn && !stopRig) startRig();
       }
-      // live Form.AI rig on the preview, so you can line yourself up and see the angle while you record
+      // live PerfectForm.Ai rig on the preview, so you can line yourself up and see the angle while you record
       async function startRig() {
-        rigStatus.hidden = false; rigStatus.textContent = "Loading Form.AI rig…";
+        rigStatus.hidden = false; rigStatus.textContent = "Loading PerfectForm.Ai rig…";
         try {
           if (!mod) mod = await import("/app/tracker.js");
           var res = mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value });
-          if (!res.cfg) { rigStatus.textContent = "Form.AI can't measure this exercise live"; return; }
+          if (!res.cfg) { rigStatus.textContent = "PerfectForm.Ai can't measure this exercise live"; return; }
           var stop = await mod.liveRig(preview, rigCanvas, res.cfg);
           if (!document.body.contains(panel)) return stop();
-          stopRig = stop; rigStatus.textContent = "Form.AI rig live · face the camera";
+          stopRig = stop; rigStatus.textContent = "PerfectForm.Ai rig live · face the camera";
           setTimeout(function () { rigStatus.hidden = true; }, 4000);
         } catch (e) { rigStatus.textContent = "Live rig unavailable on this device. The video is still analyzed after you stop."; }
       }
@@ -201,13 +201,13 @@
     }
 
     return h("section", { class: "card" },
-      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "Form.AI + coach review" })),
-      h("p", { class: "muted", text: "For the best rig, film facing the camera (front-on) with your whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; Form.AI tracking follows a few seconds later." }),
+      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "PerfectForm.Ai + coach review" })),
+      h("p", { class: "muted", text: "For the best rig, film facing the camera (front-on) with your whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; PerfectForm.Ai tracking follows a few seconds later." }),
       h("label", { class: "f" }, "Exercise", exSel), exList, exInfo,
       h("div", { class: "grid2" }, h("label", { class: "f" }, "What to measure", jointSel), h("label", { class: "f" }, "Target angle (°)", targetIn)),
       h("div", { class: "grid2" }, h("div", { class: "load-field" }, h("label", { for: "fv-load", text: "Weight used" }), h("div", { class: "load-row" }, loadIn, loadUnit)),
         h("p", { class: "muted load-hint", text: "Optional. Per hand for dumbbells and single-arm sets, total for a barbell; blank for bodyweight. Single-arm sets on both sides with a weight give an estimated strength per side." })),
-      h("label", { class: "consent", for: "fv-consent" }, consent, h("span", { text: "Analyze my videos with Form.AI. It runs on this device; only the video and measurements are saved to my profile, and videos are never used to train AI models." })),
+      h("label", { class: "consent", for: "fv-consent" }, consent, h("span", { text: "Analyze my videos with PerfectForm.Ai. It runs on this device; only the video and measurements are saved to my profile, and videos are never used to train AI models." })),
       h("div", { class: "capture-actions" }, recBtn, h("label", { class: "btn ghost file-btn" }, "Upload a video", pick)));
   }
 
@@ -245,16 +245,19 @@
       right.appendChild(h("div", { class: "card-head" }, h("h2", { text: v.exercise }), h("span", { class: "mono muted", text: M.fmtDate(v.recorded_on) })));
       var ll = loadLine(v, function () { dateEls[v.id] && (dateEls[v.id].textContent = dateText(v)); renderFindings(); drawHist(); });
       if (ll) right.appendChild(ll);
-      right.appendChild(h("p", { class: "eyebrow" }, "Form.AI observations", h("span", { class: "ai-tag", text: "Automated" })));
+      right.appendChild(h("p", { class: "eyebrow" }, "PerfectForm.Ai observations", h("span", { class: "ai-tag", text: "Automated" })));
       var aiBox = h("div"); right.appendChild(aiBox);
       function renderFindings() {
         clear(aiBox); tr = v.tracking && !v.tracking.failed ? v.tracking : null; m = tr && tr.metrics;
-        aiBox.appendChild(tr && tr.findings ? h("ul", { class: "findings" }, tr.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "Form.AI couldn't follow this video (it works best with the whole body in frame). Emerson reviews it by eye." : v.tracking ? "Tracking is still running. Refresh in a moment." : "This video wasn't analyzed by Form.AI. Emerson reviews it by eye." }));
+        aiBox.appendChild(tr && tr.findings ? h("ul", { class: "findings" }, tr.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "PerfectForm.Ai couldn't follow this video (it works best with the whole body in frame). Emerson reviews it by eye." : v.tracking ? "Tracking is still running. Refresh in a moment." : "This video wasn't analyzed by PerfectForm.Ai. Emerson reviews it by eye." }));
+        // why the end of every rep is checked: shown next to the rep verdicts (sets with reps only, not holds)
+        var nReps = tr ? (Array.isArray(tr.reps) ? tr.reps.length : Number(tr.reps) || 0) : 0;
+        if (nReps > 0 && mod && typeof mod.FULL_RANGE_NOTE === "string" && mod.FULL_RANGE_NOTE) aiBox.appendChild(h("p", { class: "range-note", text: mod.FULL_RANGE_NOTE }));
         if (tr && tr.imbalance) aiBox.appendChild(sidesTable(tr, Object.assign({ load_kg: v.load_kg }, ctx)));
         if (m) aiBox.appendChild(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s " + (tr.sides && tr.sides.left && tr.sides.right && tr.imbalance && tr.imbalance.status === "ok" ? "on both sides" : "on the " + tr.side + " side") + " · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" + (tr.corrected_at ? " · rig corrected by " + (tr.corrected_by || "hand") : "") }));
       }
       renderFindings();
-      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "Form.AI measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement; use Configure Rig to correct the skeleton. Emerson checks every video." }));
+      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement; use Configure Rig to correct the skeleton. Emerson checks every video." }));
       right.appendChild(h("p", { class: "eyebrow" }, "Coach review", v.status === "reviewed" ? h("span", { class: "ai-tag verified", text: "Coach-verified" }) : null));
       if (opts.coach) {
         var notes = h("textarea", { id: "review-" + v.id, placeholder: "Cues for next session" }); notes.value = v.coach_notes || "";
@@ -322,7 +325,7 @@
       return wrap;
     }
     var row = function (label, l, r, gap, flag) {
-      return h("tr", { class: flag ? "flag" : "" }, h("th", { scope: "row", text: label }), h("td", { text: l == null ? "—" : String(l) }), h("td", { text: r == null ? "—" : String(r) }), h("td", { text: gap == null ? "—" : String(gap) }));
+      return h("tr", { class: flag ? "flag" : "" }, h("th", { scope: "row", text: label }), h("td", { text: l == null ? "—" : String(l) }), h("td", { text: r == null ? "—" : String(r) }), h("td", { class: "gap", text: gap == null ? "—" : String(gap) }));
     };
     var deg = function (x) { return x == null ? null : x + "°"; }, sec = function (x) { return x == null ? null : x + " s"; }, pct = function (x) { return x == null ? null : x + "%"; };
     var f = b.flagged || {};
@@ -360,7 +363,7 @@
     if (!rows.length) return null;
     var by = {};
     rows.forEach(function (v) { (by[v.exercise] = by[v.exercise] || []).push(v); });
-    var card = h("div", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Left vs right history" }), h("span", { class: "pill", text: "Form.AI" })),
+    var card = h("div", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Left vs right history" }), h("span", { class: "pill", text: "PerfectForm.Ai" })),
       h("p", { class: "muted", text: "Range of motion on each side, from every analyzed video filmed with both sides in view, plus single-arm and single-leg sets (one side per video). A row is highlighted only when the difference was consistent across at least 3 rep pairs. These compare how your two sides moved on video; they don't measure muscle strength and aren't a medical assessment." }));
     Object.keys(by).forEach(function (ex) {
       var list = by[ex].slice().sort(function (a, b) { return String(b.recorded_on).localeCompare(String(a.recorded_on)); });
@@ -371,7 +374,7 @@
         var showL = !uni || b.moving === "left", showR = !uni || b.moving === "right";
         tb.appendChild(h("tr", { class: b.flagged && b.flagged.rom ? "flag" : "" }, h("td", { class: "mono", text: M.fmtDate(v.recorded_on) }),
           h("td", { text: !showL || L.rom == null ? "—" : L.rom + "°" }), h("td", { text: !showR || R.rom == null ? "—" : R.rom + "°" }),
-          h("td", { text: uni ? (b.moving === "right" ? "Right" : "Left") + " side only" : si == null ? "—" : ((b.si && b.si.rom_text) || si + "%") + (b.flagged && b.flagged.rom && b.lower ? " · " + b.lower + " less" : "") }),
+          h("td", { class: "gap", text: uni ? (b.moving === "right" ? "Right" : "Left") + " side only" : si == null ? "—" : ((b.si && b.si.rom_text) || si + "%") + (b.flagged && b.flagged.rom && b.lower ? " · " + b.lower + " less" : "") }),
           withLoad ? h("td", { text: v.load_kg == null ? "—" : loadText(v.load_kg, ctx.units) + (setReps(v) ? " × " + setReps(v) : "") }) : null));
       });
       card.appendChild(h("div", { class: "sides-scroll" }, h("table", { class: "sides-table" },

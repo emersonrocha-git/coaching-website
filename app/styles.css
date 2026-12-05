@@ -327,7 +327,8 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .sides-table th, .sides-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .sides-table thead th { font: 600 .6875rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .sides-table tbody th { font-weight: 500; }
-.sides-table tr.flag td:last-child { color: #B45309; font-weight: 700; }
+.sides-table tr.flag td.gap { color: #B45309; font-weight: 700; }
+.range-note { margin: 10px 0 0; padding: 10px 12px; border-left: 2px solid var(--ink); background: var(--sunk); border-radius: 0 8px 8px 0; font-size: .8125rem; color: var(--muted); }
 .sides-sum { font-size: .9375rem; margin: 0; }
 .sides-sum.warn { border-left: 3px solid #F5A524; padding-left: 10px; }
 .sides-ex { margin: 14px 0 4px; font-size: 1rem; }

@@ -350,7 +350,7 @@ create table if not exists public.client_profiles (
 );
 
 create or replace function public.client_profiles_touch() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
   new.updated_at := now();
   return new;
@@ -387,7 +387,7 @@ end $$;
 grant select, insert, update, delete on public.client_profiles to authenticated;
 
 -- ---------------------------------------------------------------- RIG free analysis (same as rig-demo.sql)
--- One Form.AI exercise analysis per email before subscribing (/rig/try). api/rig-demo.js writes here
+-- One PerfectForm.Ai exercise analysis per email before subscribing (/rig/try). api/rig-demo.js writes here
 -- with the service key; emails are lower-cased and trimmed. The analysis runs on the visitor's own
 -- device, so no video is stored. Only the coach can read these rows (Table Editor -> rig_demos).
 create table if not exists public.rig_demos (

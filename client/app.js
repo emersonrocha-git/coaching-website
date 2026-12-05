@@ -57,12 +57,16 @@
   }
 
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the portal" }), h("p", { text: msg })))); }
+  // Signed in, but this email has no membership: join RIG with it (checkout uses the same email,
+  // so the membership links to this login) or try PerfectForm.Ai once for free first.
   function notSetUp(email) {
+    var join = h("button", { class: "btn", type: "button", onclick: function () { checkout(join, email); } }, "Join RIG");
     clear(root).append(M.topbar("Client portal", signOut, email), h("main", { class: "wrap" }, h("div", { class: "card" },
       h("h1", { text: "No membership on this email yet" }),
       h("p", null, "You're signed in as ", h("b", { text: email }), "."),
-      h("p", { class: "muted", text: "Started a RIG trial? Log in with the same email you used at checkout. Coaching client? Ask Emerson to add this email to your profile, then sign in again." }),
-      h("div", { class: "actions" }, h("a", { class: "btn", href: (M.base || "") + "/#rig" }, "Start a RIG free trial"), h("button", { class: "btn ghost", type: "button", onclick: signOut }, "Use a different email")))));
+      h("p", { class: "muted", text: "Joined RIG? Log in with the same email you used at checkout. Coaching client? Ask Emerson to add this email to your profile, then sign in again." }),
+      h("p", { text: "RIG is $19.99/month, billed from the day you join until you cancel. Want to see PerfectForm.Ai first? Run one free analysis on a video of your own." }),
+      h("div", { class: "actions" }, join, h("a", { class: "btn ghost", href: "/rig/try" }, "Try one free analysis"), h("button", { class: "btn ghost", type: "button", onclick: signOut }, "Use a different email")))));
   }
   var unread = 0, openThread = null;
   async function loadUnread() { var r = await sb.from("messages").select("id").eq("client_id", me.id).eq("sender", "coach").is("read_at", null); unread = (r.data || []).length; }
@@ -87,7 +91,7 @@
     ({ formula: function (p) { p.appendChild(V.formula()); }, dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
     var label = isRig() ? "RIG" : "Client portal";
     clear(root).append(M.topbar(label, signOut, me.email),
-      h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: isRig() ? "RIG · Self-guided" : "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), trialNote(), tabBar, panel));
+      h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: isRig() ? "RIG · Self-guided" : "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), memberNote(), tabBar, panel));
     updateBadge();
   }
 
@@ -164,12 +168,17 @@
   function dayISO(d) { var x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
   function fmtLong(iso) { return iso ? new Date(iso).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" }) : ""; }
 
-  // Trial / renewal reminder under the greeting for RIG members.
-  function trialNote() {
+  // RIG has no free trial: members are billed from the day they join. Stripe can still report
+  // "trialing" on old test memberships; those read as active, with the first payment date.
+  function legacyTrial(c) { return c.sub_status === "trialing" && c.trial_ends_at ? c.trial_ends_at : null; }
+
+  // Payment or ending reminder under the greeting for RIG members.
+  function memberNote() {
     if (!isRig()) return null;
-    var msg = me.sub_status === "trialing" && me.trial_ends_at ? "Free trial until " + fmtLong(me.trial_ends_at) + (me.cancel_at_period_end ? ". Your membership is set to end then." : ", then $19.99/month.")
-      : me.sub_status === "past_due" ? "We couldn't take your last payment. Update your card in Account to keep RIG."
-      : me.cancel_at_period_end && me.period_ends_at ? "Your membership ends on " + fmtLong(me.period_ends_at) + "." : "";
+    var first = legacyTrial(me), ends = first || me.period_ends_at;
+    var msg = me.sub_status === "past_due" ? "We couldn't take your last payment. Update your card in Account to keep RIG."
+      : me.cancel_at_period_end && ends ? "Your membership ends on " + fmtLong(ends) + "."
+      : first ? "Your first $19.99 payment is on " + fmtLong(first) + "." : "";
     return msg ? h("p", { class: "trial-note" + (me.sub_status === "past_due" ? " warn" : ""), role: "status" }, msg, " ", h("button", { class: "linkish", type: "button", onclick: function () { tab = "account"; render(); } }, "Manage")) : null;
   }
 
@@ -294,18 +303,20 @@
       location.assign(j.url);
     } catch (ex) { btn.disabled = false; M.toast(ex.message); }
   }
-  async function restart(btn) {
+  // Stripe Checkout for RIG ($19.99 today, then monthly). Joining and restarting both come here.
+  async function checkout(btn, email) {
     if (M.base) return M.toast("Checkout opens Stripe on the real site.");
     btn.disabled = true;
     try {
-      var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: me.email }) });
+      var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email }) });
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok || !j.url) throw new Error(j.error || "Error " + r.status);
       location.assign(j.url);
     } catch (ex) { btn.disabled = false; M.toast(ex.message); }
   }
   function accountTab(p) {
-    var status = { trialing: "Free trial", active: "Active", past_due: "Payment due", canceled: "Ended", unpaid: "Unpaid", incomplete: "Incomplete", incomplete_expired: "Expired", paused: "Paused" }[me.sub_status] || "—";
+    var status = { trialing: "Active", active: "Active", past_due: "Payment due", canceled: "Ended", unpaid: "Unpaid", incomplete: "Incomplete", incomplete_expired: "Expired", paused: "Paused" }[me.sub_status] || "—";
+    var first = legacyTrial(me);
     function row(k, v) { return v ? h("div", { class: "kv" }, h("span", { class: "muted", text: k }), h("b", { text: v })) : null; }
     p.appendChild(MSPProfile.card(sb, me.id, { profile: data.profile, logs: data.logs, missing: data.profileMissing,
       note: isRig() ? "Private to you. Emerson can see it for support." : "Only you and Emerson can see this.", onSaved: async function () { await load(); render(); } }));
@@ -313,10 +324,9 @@
     if (isRig()) {
       p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "RIG · $19.99/month" }),
         row("Status", status),
-        row(me.sub_status === "trialing" ? "Trial ends" : null, fmtLong(me.trial_ends_at)),
-        row(me.cancel_at_period_end ? "Ends on" : "Renews on", me.sub_status === "trialing" ? null : fmtLong(me.period_ends_at)),
+        row(me.cancel_at_period_end ? "Ends on" : first ? "First payment" : "Renews on", fmtLong(first || me.period_ends_at)),
         row("Email", me.email),
-        h("p", { class: "muted", text: "Change your card, see receipts or cancel in Stripe's secure billing page. If you cancel, you keep RIG until the end of the month you've paid for." }),
+        h("p", { class: "muted", text: "Billed monthly until you cancel. Change your card, see receipts or cancel in Stripe's secure billing page. If you cancel, you keep RIG until the end of the month you've paid for." }),
         h("div", { class: "actions" }, billBtn)));
       p.appendChild(h("section", { class: "card upgrade" }, h("p", { class: "eyebrow", text: "Want a coach?" }), h("h2", { text: "Upgrade to personalized coaching" }),
         h("p", { text: "Emerson builds your program, reviews your form, checks in every week and answers your messages. RIG stays included, and everything you've logged comes with you." }),
@@ -332,7 +342,7 @@
 
   // RIG membership ended or unpaid: data is kept, access pauses until they restart.
   function lapsed() {
-    var go = h("button", { class: "btn", type: "button", onclick: function () { restart(go); } }, "Restart membership");
+    var go = h("button", { class: "btn", type: "button", onclick: function () { checkout(go, me.email); } }, "Restart membership");
     var bill = h("button", { class: "btn ghost", type: "button", onclick: function () { openBilling(bill); } }, "Billing and receipts");
     clear(root).append(M.topbar("RIG", signOut, me.email), h("main", { class: "wrap" }, h("div", { class: "card" },
       h("p", { class: "eyebrow", text: "RIG membership" }), h("h1", { text: me.sub_status === "unpaid" || me.sub_status === "past_due" ? "Your payment didn't go through" : "Your membership has ended" }),

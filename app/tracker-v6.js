@@ -1,4 +1,4 @@
-// Form.AI: the AI form tracker. Runs Google's MediaPipe pose model in the browser, so videos are
+// PerfectForm.Ai: the AI form tracker. Runs Google's MediaPipe pose model in the browser, so videos are
 // analyzed on the client's own device; no video goes to a third party and nothing is used for training.
 // analyze() returns keypoints + measurements; compute() recalculates them (after rig corrections);
 // mountPlayer() draws the rig on playback and hosts Configure Rig.
@@ -311,10 +311,12 @@ function fixFlips(samples, aspect) {
   const d = (f) => ((f.p[11].x - f.p[12].x) + (f.p[23].x - f.p[24].x)) / 2 * aspect / S(f);
   let vote = 0; idx.forEach((i) => { const v = d(samples[i]); if (Math.abs(v) > 0.25) vote += Math.sign(v) * Math.min(1, Math.abs(v)); });
   const o = Math.sign(vote) || 1, sideView = idx.filter((i) => Math.abs(d(samples[i])) > 0.25).length < idx.length * 0.5;
-  // which way each frame faces, from the nose's depth against the ears (this doesn't depend on the left/right
-  // labels): someone can really turn around, so each stretch is checked against the way it actually faces.
+  // which way each frame faces, from the nose's depth against the middle of the shoulders (this doesn't depend on
+  // the left/right labels): someone can really turn around, so each stretch is checked against the way it actually
+  // faces. The shoulders, not the ears, because with the head pitched down (a push-up filmed head-on, a bent-over
+  // row) the nose sits behind the ears while still in front of the shoulders.
   // Without 3D data, or while it's unclear, the clip's majority is used.
-  const nz = idx.map((i) => { const w = samples[i].w; return w ? w[0][2] - (w[7][2] + w[8][2]) / 2 : null; });
+  const nz = idx.map((i) => { const w = samples[i].w; return w ? w[0][2] - (w[11][2] + w[12][2]) / 2 : null; });
   const face = nz.map((_, q) => { const win = []; for (let r = Math.max(0, q - 15); r <= Math.min(nz.length - 1, q + 15); r++) if (nz[r] != null) win.push(nz[r]); if (!win.length) return o; const m = median(win); return m < -0.03 ? 1 : m > 0.03 ? -1 : o; });
   const P = (f, s, k, sd) => f.p[PAIRS[k][sd ^ s]];
   const trans = (fa, sa, fb, sb) => { const sc = S(fb); let c = 0; for (let k = 0; k < PAIRS.length; k++) for (const sd of [0, 1]) { const a = P(fa, sa, k, sd), b = P(fb, sb, k, sd); c += (((a.x - b.x) * aspect) ** 2 + (a.y - b.y) ** 2) / (sc * sc); } return c / (2 * PAIRS.length); };
@@ -415,7 +417,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     const duration = Math.min(await fixDuration(video, opts.duration), MAX_SECONDS);
     if (!duration) throw new Error("The video has no length.");
     const aspect = video.videoWidth / video.videoHeight, fps = SAMPLE_FPS;
-    onProgress && onProgress(0, "Loading Form.AI");
+    onProgress && onProgress(0, "Loading PerfectForm.Ai");
     // the detailed (heavy) model is steadier and reads a straight arm more accurately; on a device where it
     // takes over 150 ms a frame, the full model is used instead so analysis doesn't take minutes
     let model = opts.model || MODEL, lm;
@@ -434,7 +436,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
       try { lm.close(); } catch (e) {}
       if (again.hits > read.hits) { read = again; read.padded = true; }
     }
-    if (read.hits < read.tried * 0.5) throw new Error("Form.AI couldn't find you in most of the video. Film with your whole body in frame.");
+    if (read.hits < read.tried * 0.5) throw new Error("PerfectForm.Ai couldn't find you in most of the video. Film with your whole body in frame.");
     onProgress && onProgress(1, "Cleaning up the tracking");
     const res = buildTracking(read.samples, read.times, { aspect, duration, fps, cfg, exercise, width: video.videoWidth, height: video.videoHeight, smooth: opts.smooth, padded: !!read.padded, model, dups: read.dups, dup: read.dup });
     if (opts.debug) { res._samples = read.samples; res._times = read.times; }
@@ -580,12 +582,12 @@ export async function liveRig(video, canvas, cfg) {
   // Live rep counter, per side. The angle has to reverse by a set amount (25°, or a third of the recent range)
   // at each end, so wobble isn't counted. A rep is a lift from the bottom back to the top. At each end the
   // position is checked: full extension or depth at the bottom, lockout at the top of presses and squats.
-  const lk = lockOf(cfg), RC = [0, 1].map(() => ({ dir: 0, ext: 0, hi: -1e9, lo: 1e9, hist: [], reps: 0, bottom: false })), FL = [null, null];
+  const lk = lockOf(cfg), RC = [0, 1].map(() => ({ dir: 0, ext: 0, hi: -1e9, lo: 1e9, hist: [], reps: 0, bottom: false, bv: null })), FL = [null, null];
   const say = (sd, text, grade, now) => { FL[sd] = { text, grade, until: now + 1.6 }; };
   function turn(sd, type, v, now) {
     const c = RC[sd], a = Math.round(v), bottom = open ? type === "max" : type === "min";
     if (bottom) {
-      c.bottom = true; if (lim == null) return;
+      c.bottom = true; c.bv = a; if (lim == null) return;
       const short = Math.max(0, open ? lim - a : a - lim), word = open ? "extension" : "depth";
       say(sd, short === 0 ? `✓ Full ${word} · ${a}°` : short <= NEAR ? `≈ Near-full ${word} · ${a}°` : open ? `✕ Straighten fully · ${a}°` : `✕ Go deeper · ${a}°`, short === 0 ? "ok" : short <= NEAR ? "near" : "bad", now);
     } else if (c.bottom) {
@@ -604,6 +606,15 @@ export async function liveRig(video, canvas, cfg) {
     }
     if (c.dir > 0 ? a > c.ext : a < c.ext) c.ext = a;
     else if (Math.abs(a - c.ext) >= H) { turn(sd, c.dir > 0 ? "max" : "min", c.ext, now); c.dir = -c.dir; c.ext = a; }
+    // The last rep of a set never turns back down, so it would never reach the turn above. After a bottom, a rep
+    // also counts once the angle has come most of the way back (at least the reversal amount and 60% of the
+    // recent range) and stayed still there for 0.35 s. c.bottom is cleared, so the turn at the start of the
+    // next rep doesn't count it again.
+    if (c.bottom && c.bv != null && (open ? c.bv - a : a - c.bv) >= Math.max(H, 0.6 * (mx - mn))) {
+      let lo = 1e9, hi = -1e9, long = false;
+      for (let j = c.hist.length - 1; j >= 0; j--) { const [t, v] = c.hist[j]; if (now - t > 0.35) { long = true; break; } if (v < lo) lo = v; if (v > hi) hi = v; }
+      if (long && hi - lo <= Math.max(4, 0.06 * (mx - mn))) turn(sd, open ? "min" : "max", open ? Math.min(c.ext, a) : Math.max(c.ext, a), now);
+    }
   }
   function detect() {
     if (stopped) return;
@@ -783,37 +794,61 @@ function measureSide(t, cfg, sd) {
   const tOf = (i) => t.ts && t.ts.length === pts.length ? t.ts[i] / 1000 : i / fps;
   const ecc = [], con = [], eI = [], cI = [];
   const vel = (j) => (ang[Math.min(ang.length - 1, j + 2)] - ang[Math.max(0, j - 2)]) / (Math.min(ang.length - 1, j + 2) - Math.max(0, j - 2) || 1); // °/frame
+  // How far the limb has travelled, for finding where a phase really starts and ends. Most lifts move the body
+  // along the limb (hip toward the ankle in a squat, shoulder toward the hands in a push-up or pull-up), so travel
+  // is the distance between the two outer joints, sin(angle / 2): the last degrees of straightening a leg barely
+  // move the body. Curls and triceps work swing the hand on an arc around the joint, so there it is the angle.
+  const travel = cfg.drift ? (x) => x / 180 : (x) => Math.sin(x * Math.PI / 360), creep = cfg.drift ? 0.015 : 0.02;
   for (let k = 0; k + 1 < ext.length; k++) {
     const a = ext[k], b = ext[k + 1], d = ang[b.i] - ang[a.i];
     // a half-rep needs real range and takes real time; anything shorter is tracking wobble
     if (Math.abs(d) < HYS || tOf(b.i) - tOf(a.i) < 0.15) continue;
-    // departure and arrival: walking out from the fastest moment of the phase to where the joint's speed
-    // drops under 8% of that peak (and under 10°/s), so a pause at either end isn't counted as movement
+    // departure and arrival. Walking out from the fastest moment of the phase, only a near-stop (speed under 8% of
+    // the peak and under 10°/s) within 10% of the phase's range from an end stops the walk, so a wobble, a sticking
+    // point or a tracking gap partway through doesn't cut the phase short.
     let pk = a.i, vp = 0; for (let j = a.i; j <= b.i; j++) { const v = Math.abs(vel(j)); if (v > vp) { vp = v; pk = j; } }
-    const thr = Math.max(10 / fps, 0.08 * vp);
-    let s0 = pk; while (s0 > a.i && Math.abs(vel(s0)) > thr) s0--;
-    let s1 = pk; while (s1 < b.i && Math.abs(vel(s1)) > thr) s1++;
+    const thr = Math.max(10 / fps, 0.08 * vp), nearEnd = 0.1 * Math.abs(d);
+    let s0 = pk; while (s0 > a.i && !(Math.abs(vel(s0)) <= thr && Math.abs(ang[s0] - ang[a.i]) <= nearEnd)) s0--;
+    let s1 = pk; while (s1 < b.i && !(Math.abs(vel(s1)) <= thr && Math.abs(ang[s1] - ang[b.i]) <= nearEnd)) s1++;
+    // Then the slow creep at each end where the joint rests is left out: the phase starts once the limb has
+    // travelled 2% of the way (1.5% on curls) from where it rested, and ends once it is that close to where it
+    // stops, so a hold, or a slow settle into the bottom or the top, isn't counted as lowering or lifting.
+    const tol = creep * Math.abs(travel(ang[b.i]) - travel(ang[a.i]));
+    if (Math.abs(vel(s0)) <= thr) { const c0 = travel(ang[s0]); while (s0 < s1 - 1 && Math.abs(travel(ang[s0 + 1]) - c0) <= tol) s0++; }
+    if (Math.abs(vel(s1)) <= thr) { const c1 = travel(ang[s1]); while (s1 > s0 + 1 && Math.abs(travel(ang[s1 - 1]) - c1) <= tol) s1--; }
     const opening = a.type === "min", isEcc = (opening && cfg.ecc === "open") || (!opening && cfg.ecc === "close");
     (isEcc ? ecc : con).push([r1(tOf(s0)), r1(tOf(s1))]); (isEcc ? eI : cI).push([a.i, b.i, s0, s1]);
   }
   // one record per rep (each lifting phase with the lowering phase next to it), kept for left/right comparison
   const open = cfg.ecc === "open";
+  // The angle at a turning point: the mean of the 5 frames around it, so a single noisy frame at the extreme
+  // doesn't decide a rep's depth or lockout. Per-rep values and the set's averages both use it, so they agree.
+  const at = (i) => { let s = 0, c = 0; for (let j = Math.max(0, i - 2); j <= Math.min(ang.length - 1, i + 2); j++) if (!inGap(j)) { s += ang[j]; c++; } return c ? s / c : ang[i]; };
+  // A turning point on the first or last tracked frame while the joint is still moving is only where the clip
+  // starts or ends mid-movement, not a real top or bottom, so it isn't averaged into the set's end positions.
+  let first = 0, last = ang.length - 1; while (first < last && inGap(first)) first++; while (last > first && inGap(last)) last--;
+  const edge = (e) => (e.i <= first + 1 || e.i >= last - 1) && Math.abs(vel(e.i)) > 30 / fps;
   // per rep: range and end positions from the chosen angle, plus the same from the flat 2D angle when the
   // chosen one is the 3D estimate (left/right differences are only called when both agree)
   const near = (A, i, f) => { let v = A[i]; for (let j = Math.max(0, i - 3); j <= Math.min(A.length - 1, i + 3); j++) v = f(v, A[j]); return v; };
   const cycles = cI.map(([a, b, s0, s1]) => {
-    const e = eI.find((x) => x[1] === a || x[0] === b), lo = Math.min(ang[a], ang[b]), hi = Math.max(ang[a], ang[b]);
+    const e = eI.find((x) => x[1] === a || x[0] === b), lo = Math.min(at(a), at(b)), hi = Math.max(at(a), at(b));
     const c = { t0: r1(tOf(s0)), t1: r1(tOf(s1)), rom: Math.round(hi - lo), end: Math.round(open ? hi : lo), peak: Math.round(open ? lo : hi), con_s: r1(tOf(s1) - tOf(s0)), ecc_s: e ? r1(tOf(e[3]) - tOf(e[2])) : null };
     // lifting speed (°/s over the lift) and exact arrival time at the top, for the strength estimate
     c.vc = Math.round((hi - lo) / Math.max(0.1, tOf(s1) - tOf(s0))); c.ta = Math.round(tOf(s1) * 100) / 100; c.cs = Math.round((tOf(s1) - tOf(s0)) * 100) / 100;
     if (use3d) {
-      const [ia, ib] = ang[a] > ang[b] ? [a, b] : [b, a], h2 = near(ang2d, ia, Math.max), l2 = near(ang2d, ib, Math.min);
+      const [ia, ib] = at(a) > at(b) ? [a, b] : [b, a], h2 = near(ang2d, ia, Math.max), l2 = near(ang2d, ib, Math.min);
       c.rom2 = Math.round(h2 - l2); c.end2 = Math.round(open ? h2 : l2);
     }
     return c;
   });
-  const maxes = ext.filter((e) => e.type === "max").map((e) => ang[e.i]);
-  const mins = ext.filter((e) => e.type === "min").map((e) => ang[e.i]);
+  const real = ext.filter((e) => !edge(e)), ends = real.length ? real : ext;
+  const maxes = ends.filter((e) => e.type === "max").map((e) => at(e.i));
+  const mins = ends.filter((e) => e.type === "min").map((e) => at(e.i));
+  // With full reps, the set's two end positions are the averages of each lift's two ends (the numbers the
+  // per-rep lines and the left/right table use), so every range shown for a side agrees. Without full reps
+  // the turning points are averaged.
+  const lifts = cI.map(([a, b]) => [Math.min(at(a), at(b)), Math.max(at(a), at(b))]);
   const dur = (segs) => avg(segs.map((s) => s[1] - s[0]));
   const range = (a) => { const s = a.slice().sort((x, y) => x - y), q = (f) => s[Math.min(s.length - 1, Math.max(0, Math.round(f * (s.length - 1))))]; return [q(0.1), q(0.9)]; };
 
@@ -834,8 +869,8 @@ function measureSide(t, cfg, sd) {
     eccentric_s: dur(ecc) != null ? r1(dur(ecc)) : null,
     concentric_s: dur(con) != null ? r1(dur(con)) : null,
     tut_s: ecc.length + con.length ? r1([...ecc, ...con].reduce((s, x) => s + x[1] - x[0], 0)) : null,
-    angle_min: Math.round(mins.length ? avg(mins) : Math.min(...ang)),
-    angle_max: Math.round(maxes.length ? avg(maxes) : Math.max(...ang)),
+    angle_min: Math.round(lifts.length ? avg(lifts.map((x) => x[0])) : mins.length ? avg(mins) : Math.min(...ang)),
+    angle_max: Math.round(lifts.length ? avg(lifts.map((x) => x[1])) : maxes.length ? avg(maxes) : Math.max(...ang)),
     lean: range(lean).map(Math.round),
     drift: cfg.drift ? Math.round(range(upper)[1] - range(upper)[0]) : null,
     visibility, confidence, fit: fitness, hidden: hiddenJoints, jumps, jumpy, source: use3d ? "3d" : "2d",
@@ -849,7 +884,7 @@ function measureSide(t, cfg, sd) {
   // an angle that wobbles well away from a smooth curve (clean tracking is about 0.05-0.3°) lowers confidence
   if (metrics.noise > 1) metrics.confidence = metrics.confidence === "high" ? "medium" : "low";
   if (cfg.target != null) metrics.target = cfg.target;
-  const reps = cfg.hold ? [] : repVerdicts(cfg, ang, con, ecc, cI);
+  const reps = cfg.hold ? [] : repVerdicts(cfg, at, con, ecc, cI);
   const judged = reps.filter((r) => r.label);
   if (judged.length) metrics.full_reps = { full: judged.filter((r) => r.full).length, near: judged.filter((r) => r.near).length, total: judged.length };
   const locks = reps.filter((r) => r.lock != null);
@@ -881,6 +916,8 @@ export function compute(t) {
       if (imb.bad) main = imb.bad === "left" ? "right" : "left";
       const o = main === "left" ? "right" : "left";
       if (stillS(S[main], S[o]) && movedS(S[o])) main = o;
+      // single-leg sets: the front (working) leg, not the rear leg, unless the front leg was the badly seen one
+      if (imb.lead && S[imb.lead] && imb.bad !== imb.lead) main = imb.lead;
     }
   }
   if (t.side_locked && S[t.side]) main = t.side;
@@ -938,9 +975,12 @@ export function compute(t) {
   if (t.view_label) F.push(`Camera angle: ${t.view_label}${t.turning && !/^Turns/.test(t.view_label) ? " (you turn during the clip)" : ""}.`);
   if (missing.length) F.push(`Out of view for much of the video: ${metrics.missing.join(", ").toLowerCase()}. Keep ${missing.length > 1 ? "them" : "it"} in frame for this exercise.`);
   if (pointing) F.push("Your body points toward the camera, so joint angles are rough estimates and per-rep verdicts aren't given. For push-ups, planks and other floor exercises, film side-on.");
-  if (metrics.confidence === "high" && metrics.lean[1] - metrics.lean[0] > 10) F.push(`Torso angle changes ${metrics.lean[1] - metrics.lean[0]}° during the set, which usually means momentum is helping.`);
+  // torso swing only means momentum where the torso should stay still: curls and triceps work, and raises. In
+  // squats, hinges, lunges, rows, push-ups and presses the torso angle changes as part of the movement.
+  const swing = !!cfg.drift || (cfg.joint === "shoulder" && cfg.ecc === "close");
+  if (swing && metrics.confidence === "high" && metrics.lean[1] - metrics.lean[0] > 10) F.push(`Torso angle changes ${metrics.lean[1] - metrics.lean[0]}° during the set, which usually means momentum is helping.`);
   if (metrics.confidence === "high" && metrics.drift != null && metrics.drift > 15) F.push(`Upper arm drifts about ${metrics.drift}° during the set. Keep the elbows pinned.`);
-  if (M.jumpy) F.push(`The ${jl} point jumped between frames ${M.metrics.jumps} times, so Form.AI probably lost the joint at moments. Check the rig with Configure Rig or film again with the joint in clear view.`);
+  if (M.jumpy) F.push(`The ${jl} point jumped between frames ${M.metrics.jumps} times, so PerfectForm.Ai probably lost the joint at moments. Check the rig with Configure Rig or film again with the joint in clear view.`);
   if (M.hidden.length) F.push(`Hard to see: ${M.hidden.join(", ")}. Measurements involving ${M.hidden.length > 1 ? "these joints" : "this joint"} are less reliable.`);
   if (imb.status === "not-comparable" && imb.reason) F.push(imb.reason);
   if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure ${PLANES[plane].toLowerCase()}-plane movement reliably. ${ADVICE[plane]}`);
@@ -994,7 +1034,7 @@ function foreshortened(t) {
 // bigger than the normal rep-to-rep variation, and the same side is lower on at least 3 of 4 rep pairs.
 // Thresholds are widened 1.5x when the camera is off front-on. These are movement measurements from video;
 // they say nothing about muscle strength.
-const BALANCE_NOTE = "Form.AI compares how your two sides moved on video. Which side looks stronger is estimated from lifting speed, assuming both sides moved the same weight; it isn't a force or strength test and isn't a medical assessment. If something hurts, talk to a qualified professional.";
+const BALANCE_NOTE = "PerfectForm.Ai compares how your two sides moved on video. Which side looks stronger is estimated from lifting speed, assuming both sides moved the same weight; it isn't a force or strength test and isn't a medical assessment. If something hurts, talk to a qualified professional.";
 function imbalance(t, cfg, L, R) {
   const J = JOINT_NAME[cfg.joint].toLowerCase(), persp = t.perspective || "front", open = cfg.ecc === "open";
   const out = { joint: J, status: "ok", left: pick(L), right: pick(R), note: BALANCE_NOTE, flags: [] };
@@ -1005,6 +1045,19 @@ function imbalance(t, cfg, L, R) {
   const off = auto ? (t.yaw == null ? 0 : Math.min(Math.abs(t.yaw), 180 - Math.abs(t.yaw))) : persp === "oblique" ? 30 : 0;
   const no = (reason, bad) => { out.status = "not-comparable"; out.reason = reason; if (bad) out.bad = bad; return out; };
   const other = (x) => (x === "left" ? "right" : "left");
+  // Single-leg sets (lunges, split squats, step-ups): out.lead is the leg that leads, i.e. the front, working
+  // leg ("left" or "right"; null when it can't be told, or the legs take turns). The front hip bends through
+  // each rep while the rear hip stays open, so the leg whose hip moved clearly more (20° more, and 1.5 times as
+  // much) leads. When the hips can't tell (front-on, the bend is toward the camera), the leg whose knee moved
+  // through clearly more range (15% more) leads. Set before any early return, so side-on clips have it too.
+  const uniLeg = (cfg.uni || ((resolveExercise(t.exercise || "").cfg || {}).uni)) === "leg";
+  out.lead = null;
+  if (uniLeg) {
+    const hp = (t.motion && t.motion.hip) || [], h = [0, 1].map((i) => (hp[i] ? hp[i][0] : null));
+    const kn = cfg.joint === "knee" ? [L.metrics.rom, R.metrics.rom] : [0, 1].map((i) => (t.motion && t.motion.knee && t.motion.knee[i] ? t.motion.knee[i][0] : null));
+    const more = (a, b, d, f) => a != null && b != null && a - b >= d && a >= f * b;
+    out.lead = more(h[0], h[1], 20, 1.5) ? "left" : more(h[1], h[0], 20, 1.5) ? "right" : more(kn[0], kn[1], 1, 1.15) ? "left" : more(kn[1], kn[0], 1, 1.15) ? "right" : null;
+  }
   if (persp === "left" || persp === "right") return no("From this side-on view the far side of the body is mostly hidden, so left and right aren't compared. Film front-on to see both sides.");
   if (t.turning && auto) return no("You turn during the clip, so each side is nearer the camera for part of it and left and right aren't compared. Film facing the camera the whole set to compare sides.");
   if (off > 40) return no(`The camera is ${Math.round(off)}° off front-on, which makes one side look shorter than the other, so left and right aren't compared. Film facing the camera (or directly from behind) to compare sides.`);
@@ -1032,9 +1085,12 @@ function imbalance(t, cfg, L, R) {
   const uni = cfg.uni || ((resolveExercise(t.exercise || "").cfg || {}).uni);
   const limb = cfg.joint === "knee" || cfg.joint === "hip" ? "leg" : "arm";
   const one = movedS(L) && stillS(R, L) ? "left" : movedS(R) && stillS(L, R) ? "right" : null;
-  const unilateral = (m) => { out.status = "unilateral"; out.moving = m; out.summary = `Only the ${m} ${limb} worked in this set, so it's measured on its own. Film the other ${limb} too: each single-${limb} set is kept in the left vs right history.`; return out; };
+  const unilateral = (m) => { out.status = "unilateral"; out.moving = m; if (uniLeg) out.lead = m; out.summary = `Only the ${m} ${limb} worked in this set, so it's measured on its own. Film the other ${limb} too: each single-${limb} set is kept in the left vs right history.`; return out; };
   if (one) return unilateral(one);
-  if (uni === "arm" && movedS(L.metrics.rom >= R.metrics.rom ? L : R)) return unilateral(L.metrics.rom >= R.metrics.rom ? "left" : "right");
+  // a single-arm exercise: one arm worked while the other did clearly less (less than 60% of the range, fewer
+  // reps). When both arms did full reps (each arm filmed in turn in one clip), both are measured and compared.
+  const big = L.metrics.rom >= R.metrics.rom ? L : R, small = big === L ? R : L;
+  if (uni === "arm" && movedS(big) && small.metrics.rom < 0.6 * big.metrics.rom && small.metrics.reps < big.metrics.reps) return unilateral(big === L ? "left" : "right");
   if (uni === "leg") return no("In lunges, split squats and other single-leg work the two legs do different jobs, so left and right aren't compared within one set. Film a set leading with each leg to compare them.");
   if (shaky) return unsteady();
   if (!movedS(L) && !movedS(R)) return no("Not enough movement on either side to compare left and right.");
@@ -1074,7 +1130,7 @@ function imbalance(t, cfg, L, R) {
   out.flagged = { rom: false, end: false, ecc: false, con: false, reps: false };
   out.lag_ms = !out.alternating && bestC >= 0.8 ? Math.round(best / t.fps * 1000) : null;
   if (pairs.length < 3) {
-    out.summary = `Both sides measured. Form.AI needs at least 3 matched reps on each side before it calls a left/right difference${pairs.length ? ` (this set has ${pairs.length})` : ""}.`;
+    out.summary = `Both sides measured. PerfectForm.Ai needs at least 3 matched reps on each side before it calls a left/right difference${pairs.length ? ` (this set has ${pairs.length})` : ""}.`;
     return out;
   }
   // per metric: mean gap, the side that is lower, how consistent that is, and the rep-to-rep noise
@@ -1128,9 +1184,21 @@ function imbalance(t, cfg, L, R) {
   out.flags = F;
   out.strength = strength(out, pairs, L, R, stat, steady, k, romPass ? rom.low : null);
   const lr = `left ${out.left.rom}° vs right ${out.right.rom}°`;
+  // a steady gap that isn't called: under the threshold on the chosen angle. When the flat 2D angle shows the
+  // threshold or more, the sentence says so instead of calling the whole range "under" it. A value just under
+  // the threshold is shown with one decimal, so it never reads as the threshold itself.
+  const gapTxt = () => {
+    const lim = 10 * k, f = (v) => (v < lim && Math.round(v) >= lim ? v.toFixed(1) : String(Math.round(v)));
+    const v = [rom.pct, rom2 && rom2.low === rom.low ? rom2.pct : null].filter((x) => x != null).sort((x, y) => x - y);
+    const txt = f(v[0]) === f(v[v.length - 1]) ? f(v[0]) : f(v[0]) + "–" + f(v[v.length - 1]);
+    return v[v.length - 1] < lim ? `a ${txt}% gap, under the ${lim}% PerfectForm.Ai needs before calling one`
+      : `a ${txt}% gap, but PerfectForm.Ai only calls one when both angle estimates show at least ${lim}%, and only the flat camera view does`;
+  };
   out.summary = F.length ? `Left vs right: ${F.length} consistent difference${F.length > 1 ? "s" : ""} across ${pairs.length} rep pairs (estimates from video).`
-    : romOk(rom) && !romPass ? `No left/right difference called across ${pairs.length} rep pairs. The 3D estimate shows less range on the ${rom.low} (${lr}), but the flat camera view doesn't confirm it.`
-    : rom && rom.pct >= 4 && rom.pct >= 2 * rom.cv ? `No left/right difference called across ${pairs.length} rep pairs. Range of motion ${lr}: ${steady(rom) ? `a ${romR.txt}% gap, under the ${10 * k}% Form.AI needs before calling one` : `a ${romR.txt}% average gap, but the lower side changed from rep to rep`}.`
+    : romOk(rom) && !romPass ? `No left/right difference called across ${pairs.length} rep pairs.`
+    : rom && rom.pct >= 4 && rom.pct >= 2 * rom.cv ? `No left/right difference called across ${pairs.length} rep pairs. Range of motion ${lr}: ${steady(rom) ? gapTxt() : `a ${romR.txt}% average gap, but the lower side changed from rep to rep`}.`
+    // a gap of 4% or more is never called even: it is reported, with why it isn't called a difference
+    : rom && rom.pct >= 4 ? `No left/right difference called across ${pairs.length} rep pairs. Range of motion ${lr}: the ${rom.low} side moved less on ${ofN(rom)}, but the reps varied too much from one to the next to call a difference.`
     : `Left and right moved evenly across ${pairs.length} rep pairs: range of motion ${lr}, within normal rep-to-rep variation.`;
   return out;
 }
@@ -1187,7 +1255,7 @@ function holdResult(t, cfg, S, M, metrics, fitness, plane, persp) {
   if (t.imbalance && t.imbalance.hold && t.imbalance.status === "ok") F.push(t.imbalance.summary);
   F.push(spread <= 8 ? "Very steady position." : spread <= 15 ? "Mostly steady, with some movement." : "The position shifts noticeably during the hold.");
   if (metrics.confidence !== "low" && leanSpread > 8) F.push(`Torso angle changes ${leanSpread}° during the hold.`);
-  if (M.jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames, so Form.AI probably lost the joint at moments.`);
+  if (M.jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames, so PerfectForm.Ai probably lost the joint at moments.`);
   if (M.hidden.length) F.push(`Hard to see: ${M.hidden.join(", ")}.`);
   if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure ${PLANES[plane].toLowerCase()}-plane position reliably. ${ADVICE[plane]}`);
   return Object.assign(t, { plane, angles: ang.map(Math.round), eccentric: [], concentric: [], reps: [], metrics, findings: F });
@@ -1204,15 +1272,16 @@ function lockOf(cfg) {
   if ("lock" in cfg) return cfg.lock;
   return "full" in cfg && cfg.full === null ? null : LOCK[cfg.joint] ?? null;
 }
-function repVerdicts(cfg, ang, con, ecc, cI) {
+// at(i): the angle at turning point i (see measureSide)
+function repVerdicts(cfg, at, con, ecc, cI) {
   const open = cfg.ecc === "open", lk = lockOf(cfg);
   return (con || []).map(([a, b], k) => {
     // the end position is the turning point the lift starts from (the bottom of a curl, the depth of a squat)
-    const angle = Math.round(ang[cI[k][0]]);
+    const angle = Math.round(at(cI[k][0]));
     const before = (ecc || []).filter((e) => e[1] <= a + 0.05 && e[1] >= a - 2).pop(), start = before ? Math.max(before[0], before[1] - 0.4) : a;
     const r = { start, end: b, angle };
     // closing lifts finish at the top: was the arm or leg straight there?
-    if (lk != null) { const top = Math.round(ang[cI[k][1]]); Object.assign(r, { lock: top, lock_at: lk, locked: top >= lk }); }
+    if (lk != null) { const top = Math.round(at(cI[k][1])); Object.assign(r, { lock: top, lock_at: lk, locked: top >= lk }); }
     const label = open ? "Extension" : "Depth";
     if (cfg.target != null) return Object.assign(r, { target: cfg.target, full: open ? angle >= cfg.target - 5 : angle <= cfg.target + 5, short: Math.max(0, open ? cfg.target - angle : angle - cfg.target), label });
     const lim = "full" in cfg ? cfg.full : FULL[cfg.ecc][cfg.joint];
@@ -1228,8 +1297,9 @@ function repText(r, i) {
   if (!r.label) return r.lock != null ? `Rep ${i + 1}:${lockText(r)}` : "";
   return `Rep ${i + 1}: ${grade(r)} ${r.label.toLowerCase()} (${r.angle}°${r.full ? "" : `, ${r.short}° short of ${r.lim}°`}).` + lockText(r);
 }
-export function verdictText(r) {
-  const lk = r.lock == null ? "" : r.locked ? " · lockout ✓" : ` · no lockout (${r.lock}°)`;
+// top: false while the lift hasn't reached the top yet, so the lockout part isn't shown before it happens
+export function verdictText(r, top = true) {
+  const lk = r.lock == null || !top ? "" : r.locked ? " · lockout ✓" : ` · no lockout (${r.lock}°)`;
   if (r.target != null) return (r.full ? `✓ ${r.target}° reached · ${r.angle}°` : `✕ ${r.angle}° · target ${r.target}°`) + lk;
   if (!r.label) return r.lock == null ? "" : (r.locked ? "✓ Locked out · " : "✕ No lockout · ") + r.lock + "°";
   return (r.full ? "✓ Full " : r.near ? "≈ Near-full " : "✕ Partial ") + r.label.toLowerCase() + " · " + r.angle + "°" + (r.full ? "" : ` (${r.short}° short)`) + lk;
@@ -1327,11 +1397,18 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     hud2.hidden = editing || !!tracking.metrics.hold || !counted.length;
     if (!hud2.hidden) count.textContent = counted.length === 2 ? `Reps L ${done("left").join("/")} · R ${done("right").join("/")}` : `Reps ${done(counted[0].name).join("/")}`;
     const reliable = tracking.metrics.fit !== "poor" && !tracking.metrics.jumpy && !tracking.metrics.pointing;
-    const repNow = (name) => editing ? null : (sideReps(name) || []).find((r) => t >= r.start && t <= r.end);
+    // a rep with a lockout check stays on screen 0.8 s past the top, and its lockout part only shows once the
+    // lift has got there (not while the person is still at the bottom)
+    const repNow = (name) => editing ? null : (sideReps(name) || []).find((r) => t >= r.start && t <= r.end + (r.lock != null ? 0.8 : 0));
     const verdicts = labeled.map((x) => ({ x, r: repNow(x.name) })).filter((v) => v.r && v.r.label);
     if (verdicts.length && show && reliable) {
-      banner.hidden = false; banner.classList.toggle("ok", verdicts.every((v) => v.r.full && v.r.locked !== false));
-      banner.textContent = verdicts.map((v) => (labeled.length === 2 ? (v.x.name === "left" ? "L " : "R ") : "") + verdictText(v.r)).join("   ");
+      const top = (r) => t >= r.end - 0.1, all = (f) => verdicts.every((v) => f(v.r) && (!top(v.r) || v.r.locked !== false));
+      const ok = all((r) => r.full), near = !ok && all((r) => r.full || r.near);
+      banner.hidden = false; banner.classList.toggle("ok", ok);
+      // near-full in amber with dark text (full stays green, partial red); below the REPS badge, not over it
+      banner.style.background = near ? "#F5A524" : ""; banner.style.color = near ? "#1A1A1A" : "";
+      banner.style.top = hud2.hidden ? "" : "66px";
+      banner.textContent = verdicts.map((v) => (labeled.length === 2 ? (v.x.name === "left" ? "L " : "R ") : "") + verdictText(v.r, top(v.r))).join("   ");
     } else banner.hidden = true;
     if (!show && !editing) return;
     ctx.lineCap = "round";
@@ -1495,7 +1572,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     try {
       const c = document.createElement("canvas"), k = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
       c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k); c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
-      const p = await detectImage(c); if (!p) { note.textContent = "Form.AI couldn't find a body on this frame. Drag the joints by hand."; return; }
+      const p = await detectImage(c); if (!p) { note.textContent = "PerfectForm.Ai couldn't find a body on this frame. Drag the joints by hand."; return; }
       const f = tracking.frames[cur].map((q) => q.slice()), one = tracking.side === "right" ? 1 : 0, target = f.map((_, j) => { const q = p[IDX[KEYS[j % NK]][f.length > NK ? Math.floor(j / NK) : one]]; return [q.x, q.y]; });
       push(); const saveScope = scope.value; scope.value = "near";
       applyDelta((pt, j, i) => { const dx = target[j][0] - f[j][0], dy = target[j][1] - f[j][1]; return [pt[0] + dx, pt[1] + dy]; }, ALL());

@@ -11,14 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
-<title>Emerson Rocha Performance + Form.AI</title>
-<meta name="msp-version" content="1.21.0">
-<meta name="description" content="Emerson Rocha Performance + Form.AI: 1:1 fitness and mindset coaching with Emerson Rocha, backed by Form.AI, an AI rig that measures the joint angles on every rep of your videos.">
+<title>Emerson Rocha Performance + PerfectForm.Ai</title>
+<meta name="msp-version" content="1.22.0">
+<meta name="description" content="Emerson Rocha Performance + PerfectForm.Ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by PerfectForm.Ai, an AI rig that measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://emersonrochaperformance.com/">
-<meta property="og:title" content="Emerson Rocha Performance + Form.AI: coaching with AI form analysis">
-<meta property="og:description" content="1:1 fitness and mindset coaching with Emerson Rocha, backed by Form.AI: an AI rig that measures every rep of your videos, then gets a coach review.">
+<meta property="og:title" content="Emerson Rocha Performance + PerfectForm.Ai: coaching with AI form analysis">
+<meta property="og:description" content="1:1 fitness and mindset coaching with Emerson Rocha, backed by PerfectForm.Ai: an AI rig that measures every rep of your videos, then gets a coach review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
@@ -113,6 +113,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .bar-actions { display: flex; gap: 8px; flex: none; }
 .logo-name { white-space: nowrap; }
 @media (max-width: 420px) { .bar .btn { padding: 9px 11px; font-size: .8125rem; } .bar .wrap { gap: 8px; } .logo { gap: 7px; } .logo-mark { width: 28px; height: 28px; } .logo-name { font-size: .9375rem; } .logo-sub { font-size: .5rem; letter-spacing: .26em; } }
+/* the longer brand name: "+ PerfectForm.Ai" moves to its own line on phones */
+@media (max-width: 520px) { .logo-sub .logo-ai { display: block; margin-top: 4px; letter-spacing: .2em; } }
 @media (max-width: 380px) { .bar-actions { gap: 5px; } .logo-mark { width: 24px !important; height: 24px !important; } .logo { gap: 6px !important; } .logo-name { font-size: .8125rem !important; } .logo-sub { letter-spacing: .2em !important; } .bar .btn { padding: 8px 9px !important; } }
 @media (max-width: 1060px) { .nav { display: none; } }
 
@@ -250,6 +252,9 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .rig-try .btn { width: 100%; }
 .rig-try p { font-size: .875rem; color: var(--muted); text-align: center; text-wrap: balance; }
 .rig-alt { font-size: .875rem; color: var(--muted); }
+.rig-more { margin-top: 18px; font-size: .9375rem; }
+.rig-more a { color: var(--ink); text-underline-offset: 3px; }
+.form-more { justify-self: start; }
 .rig-alt a { color: var(--ink); }
 .rig .rig-form { display: grid; gap: 10px; padding: 0; background: none; border-radius: 0; }
 .rig-form label { font-size: .875rem; font-weight: 600; }
@@ -585,14 +590,14 @@ footer { border-top-color: var(--line); }
 
 <header class="bar">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Emerson Rocha Performance + Form.AI, back to top">
+    <a class="logo" href="#top" aria-label="Emerson Rocha Performance + PerfectForm.Ai, back to top">
       <svg class="logo-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5" fill="none" stroke="currentColor" stroke-width="7.6"/><path d="M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z"/><path d="M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z"/><circle cx="32" cy="8.6" r="5.4"/></svg>
-      <span class="logo-text"><span class="logo-name">Emerson Rocha</span><span class="logo-sub">Performance <span class="logo-ai">+ Form.AI</span></span></span>
+      <span class="logo-text"><span class="logo-name">Emerson Rocha</span><span class="logo-sub">Performance <span class="logo-ai">+ PerfectForm.Ai</span></span></span>
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#about">About</a>
       <a href="#app">The App</a>
-      <a href="#form">Form.AI</a>
+      <a href="/perfectform">PerfectForm.Ai</a>
       <a href="#programs">Programs</a>
       <a href="#rig">RIG</a>
       <a href="#coach">Coach</a>
@@ -609,17 +614,17 @@ footer { border-top-color: var(--line); }
       <div class="hero-copy">
         <p class="eyebrow slogan">The intersection between fitness, science, the future of AI &amp; entrepreneurism</p>
         <h1><span class="t-body">Stronger body.</span><br><span class="t-mind">Steadier mind.</span></h1>
-        <p class="brandline">Emerson Rocha Performance <span>+ Form.AI</span></p>
-        <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, backed by Form.AI: an AI rig that measures the joint angles on every rep you film, then gets reviewed by your coach.</p>
+        <p class="brandline">Emerson Rocha Performance <span>+ PerfectForm.Ai</span></p>
+        <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, backed by PerfectForm.Ai: an AI rig that measures the joint angles on every rep you film, then gets reviewed by your coach.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#apply"><svg aria-hidden="true"><use href="#i-video"/></svg>Book a video consult</a>
-          <a class="btn btn-ghost" href="#form">See Form.AI</a>
+          <a class="btn btn-ghost" href="/perfectform">See PerfectForm.Ai</a>
         </div>
         <div class="hero-facts">
           <span>20-minute video call</span>
           <span>Fully remote, any time zone</span>
           <span>Coached 1:1 by Emerson · limited spots</span>
-          <span>Form.AI on every rep</span>
+          <span>PerfectForm.Ai on every rep</span>
         </div>
       </div>
 
@@ -710,10 +715,10 @@ footer { border-top-color: var(--line); }
         <figcaption>Tracking rig on every rep, slowed to 0.3× on the way down.</figcaption>
       </figure>
       <div class="form-notes">
-        <p class="eyebrow">Form.AI · AI form analysis</p>
+        <p class="eyebrow">PerfectForm.Ai · AI form analysis</p>
         <h2>Every rep, reviewed twice</h2>
         <p class="lede">The AI rig tracks your joints through every rep, mapping the path you move through and how fully you extend and contract. That shows whether your form is giving the muscle the full stimulus it should, or leaving results on the table.</p>
-        <p><b>Every degree, on every rep, on both sides.</b> Film facing the camera for the best rig. Form.AI reads the camera angle, tracks your left and right side separately with only the joints your exercise uses, and shows the exact joint angles live. Set a target, like a 90° elbow at the bottom of a dip, and each rep gets a clear verdict: <span class="num">✓ 90° reached</span> or how many degrees short it stopped. Curls and rows are checked for full extension the same way.</p>
+        <p><b>Every degree, on every rep, on both sides.</b> Film facing the camera for the best rig. PerfectForm.Ai reads the camera angle, tracks your left and right side separately with only the joints your exercise uses, and shows the exact joint angles live. Set a target, like a 90° elbow at the bottom of a dip, and each rep gets a clear verdict: <span class="num">✓ 90° reached</span> or how many degrees short it stopped. Curls and rows are checked for full extension the same way.</p>
         <p><b>Why full extension matters.</b> Finishing each rep with the arm or leg straight, and reaching full depth on squats and presses, trains the muscle through its whole working range. Strength is built mostly in the range you train, so cutting reps short leaves the end range weaker. Training at long muscle lengths is linked to as much or more muscle growth than shorter partial reps, and it keeps your joints used to their full range. Full extension means straight and controlled, not snapping into the joint.</p>
         <p>Then I review every video myself, combining the AI data with my coaching experience and the exercise science behind my ISSA certification. Here's one of my own curls: the rig follows my arm all the way up and down, and the clip slows each time the bar comes down. At the bottom of each rep the rig turns red to flag a near-full extension.</p>
         <div class="notes-card" id="notes-card">
@@ -734,6 +739,7 @@ footer { border-top-color: var(--line); }
             </ul>
           </div>
         </div>
+        <a class="btn btn-ghost form-more" href="/perfectform">See everything PerfectForm.Ai does</a>
       </div>
     </div>
   </section>
@@ -741,19 +747,19 @@ footer { border-top-color: var(--line); }
   <section class="formai-how" id="formai">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">How Form.AI works</p>
+        <p class="eyebrow">How PerfectForm.Ai works</p>
         <h2>From your phone to measured, coach-verified reps</h2>
-        <p class="lede">Form.AI is the AI rig built into Emerson Rocha Performance. It runs on your own device, measures your movement, and Emerson checks the results.</p>
+        <p class="lede">PerfectForm.Ai is the AI rig built into Emerson Rocha Performance. It runs on your own device, measures your movement, and Emerson checks the results.</p>
       </div>
       <div class="steps">
         <div class="step"><span class="n">1</span><h3>Film front-on</h3><p>Record a set in the app or upload any video, phone or laptop, portrait or landscape. Facing the camera with your whole body in frame works best, and side or back views work too.</p><span class="time">Up to 60 s</span></div>
-        <div class="step"><span class="n">2</span><h3>Form.AI reads your body</h3><p>It works out where the camera is (front, side, back or a diagonal), checks the video matches the exercise you picked, then tracks the joints it uses on both sides, frame by frame.</p><span class="time">120+ exercises</span></div>
+        <div class="step"><span class="n">2</span><h3>PerfectForm.Ai reads your body</h3><p>It works out where the camera is (front, side, back or a diagonal), checks the video matches the exercise you picked, then tracks the joints it uses on both sides, frame by frame.</p><span class="time">120+ exercises</span></div>
         <div class="step"><span class="n">3</span><h3>Degrees, reps and sides</h3><p>Reps counted, joint angles, range of motion and tempo, plus a verdict on every rep: full, near-full or partial extension, and lockout at the top. Left and right are tracked separately and compared rep by rep.</p><span class="time">Every rep</span></div>
         <div class="step"><span class="n">4</span><h3>Coach-verified</h3><p>Emerson reviews the video and the data, corrects the rig if needed and sends cues for next session.</p><span class="time">Coaching plans</span></div>
       </div>
       <ul class="formai-points">
         <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Left vs right history.</b> Every analyzed video records the range of motion on each side, so you can see how your side-to-side balance changes over time.</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Which side is stronger, estimated.</b> On alternating sets Form.AI compares how quickly each side lifts and how much it slows down as the set goes on. On lifts both sides do together, it checks whether one side trails. It's always labelled an estimate: video shows speed, not force.</span></li>
+        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Which side is stronger, estimated.</b> On alternating sets PerfectForm.Ai compares how quickly each side lifts and how much it slows down as the set goes on. On lifts both sides do together, it checks whether one side trails. It's always labelled an estimate: video shows speed, not force.</span></li>
         <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Live rep counter.</b> While you film in the app, the rig counts reps on each side and flags any rep that stops short of full extension, depth or lockout.</span></li>
         <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Configure Rig.</b> Drag any joint, re-align a frame or re-track the video, and the measurements update instantly.</span></li>
         <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Private by design.</b> Tracking runs on your device. Videos are only stored in your profile, never used to train AI, and you can delete them any time.</span></li>
@@ -790,7 +796,7 @@ footer { border-top-color: var(--line); }
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="1"><b>Logged live</b><span>Emerson logs your sets during the session. They land in your profile instantly.</span></button>
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="2"><b>Nutrition</b><span>Your daily targets and quick check-ins.</span></button>
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="3"><b>Goals</b><span>See how close you are to each goal you set together.</span></button>
-          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="4"><b>Form.AI</b><span>Record a set and the rig checks your range rep by rep, left and right.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="4"><b>PerfectForm.Ai</b><span>Record a set and the rig checks your range rep by rep, left and right.</span></button>
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="5"><b>Messages</b><span>Message Emerson directly, any time.</span></button>
           <a class="btn btn-primary tour-cta" href="/demo/">Try the live demo</a>
         </div>
@@ -800,7 +806,7 @@ footer { border-top-color: var(--line); }
             <img src="img/tour/log.jpg" alt="Logged live screen in the client app" width="780" height="1688" loading="lazy" class="">
             <img src="img/tour/nutrition.jpg" alt="Nutrition screen in the client app" width="780" height="1688" loading="lazy" class="">
             <img src="img/tour/goals.jpg" alt="Goals screen in the client app" width="780" height="1688" loading="lazy" class="">
-            <img src="img/tour/form.jpg" alt="Form.AI screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/form.jpg" alt="PerfectForm.Ai screen in the client app" width="780" height="1688" loading="lazy" class="">
             <img src="img/tour/messages.jpg" alt="Messages screen in the client app" width="780" height="1688" loading="lazy" class="">
           </div>
         </div>
@@ -837,7 +843,7 @@ footer { border-top-color: var(--line); }
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Monthly program adjustments</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client profile</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>General nutritional guidance</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Form.AI movement analysis</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>PerfectForm.Ai movement analysis</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>RIG membership included</span></li>
           </ul>
           <a class="btn btn-ghost" href="#apply" data-plan="Essential">Apply for Essential</a>
@@ -851,7 +857,7 @@ footer { border-top-color: var(--line); }
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly personal check-ins</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Habit and lifestyle coaching</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Coach-verified Form.AI assessments and professional feedback</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Coach-verified PerfectForm.Ai assessments and professional feedback</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Direct messaging support</span></li>
           </ul>
           <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply for Transformation</a>
@@ -882,7 +888,7 @@ footer { border-top-color: var(--line); }
               <tr><th scope="row">RIG membership</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Progress dashboard</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Nutritional guidance</th><td>Basic</td><td class="hl">Advanced</td><td>Advanced</td></tr>
-              <tr><th scope="row">Form.AI movement analysis</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">PerfectForm.Ai movement analysis</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Habit development</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Check-ins</th><td>Monthly</td><td class="hl">Weekly</td><td>Weekly</td></tr>
               <tr><th scope="row">Direct messaging</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl">Standard</td><td>Priority</td></tr>
@@ -902,13 +908,14 @@ footer { border-top-color: var(--line); }
         <h2>Your Performance. Your Control.</h2>
         <p class="lede">A centralized fitness tracking system designed to help you train intentionally, monitor progress and build sustainable habits — all on your own terms.</p>
         <ul class="rig-features">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Form.AI skeletal tracking: joint angles, range of motion, reps and tempo from your videos</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>PerfectForm.Ai skeletal tracking: joint angles, range of motion, reps and tempo from your videos</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Workout and performance logging</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress analytics and historical comparisons</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your personal fitness dashboard</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Goal setting and habit tracking</span></li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Phone and desktop, installable as an app</span></li>
         </ul>
+        <p class="rig-more"><a href="/perfectform">See everything PerfectForm.Ai measures</a></p>
         <div class="rig-vs">
           <div><h3>RIG</h3><p>Self-guided. You set the plan, log the work and track the progress. No coaching, personalized programming or consultations.</p></div>
           <div><h3>Personalized coaching</h3><p>Emerson builds your program, reviews your form and checks in with you. RIG is included at no extra cost.</p></div>
@@ -925,9 +932,9 @@ footer { border-top-color: var(--line); }
         </form>
         <div class="rig-try">
           <a class="btn btn-ghost" href="/rig/try">Try one free analysis</a>
-          <p>See Form.AI on one of your own videos. No card needed.</p>
+          <p>See PerfectForm.Ai on one of your own videos. No card needed.</p>
         </div>
-        <p class="rig-terms">$19.99/month, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you've paid for, and partial months aren't refunded. Payments are processed securely by Stripe.</p>
+        <p class="rig-terms">$19.99/month, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you've paid for, and partial months aren't refunded. Payments are processed securely by Stripe. See the <a href="/terms">Terms</a>.</p>
         <p class="rig-alt">Want a coach to build your plan? <a href="#programs">Explore personalized coaching</a></p>
       </div>
     </div>
@@ -1045,11 +1052,11 @@ footer { border-top-color: var(--line); }
         <details><summary>Do I have to fit a set schedule?</summary><p>No. Your training regimen and training days are recommended around your schedule, not the other way around. Tell me which days and times work for you, and your program is built to fit them. If your week changes, we adjust.</p></details>
         <details><summary>How much time does it take each week?</summary><p>Most clients train 3 to 4 times a week for 45 to 60 minutes, plus about 2 minutes a day for check-ins and 15 minutes for the weekly review.</p></details>
         <details><summary>Why is there a $50 deposit?</summary><p>It holds your consult time. If you join, the $50 comes off your first month. If you attend and decide not to join, it's refunded in full. If you miss the call without 24 hours' notice, the deposit isn't refunded. Need to move it? Just reply to your booking email at least 24 hours ahead.</p></details>
-        <details><summary>What's the difference between RIG and coaching?</summary><p>RIG ($19.99/month) is the self-guided tracking platform: you log your workouts, set your goals and habits, and use Form.AI, the AI form tracker, on your own. Personalized coaching adds Emerson: a program built for you, form reviews, check-ins and messaging. Every coaching plan includes RIG, and you can move from RIG to coaching any time without losing your history.</p></details>
-        <details><summary>Can I try Form.AI before I join RIG?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run Form.AI on one video of your own, up to 60 seconds. It runs on your device, so the video isn't uploaded. It's one free analysis per email, with no card needed. There's no free trial: RIG is $19.99/month, billed from the day you join until you cancel. Cancel any time from your account and you keep access until the end of the month you've paid for.</p></details>
-        <details><summary>What is Form.AI?</summary><p>Form.AI is the AI form analysis built into Emerson Rocha Performance. It tracks your joints in your training videos and measures joint angles, range of motion, tempo and reps on each side of your body. Coaching clients also get every video reviewed by Emerson.</p></details>
-        <details><summary>How should I film for Form.AI?</summary><p>Face the camera (front-on) at chest-to-hip height with your whole body in frame and good light. Front-on lets Form.AI compare your left and right side. Side-on also works for one side. Any phone or laptop video works, portrait or landscape.</p></details>
-        <details><summary>Can Form.AI compare my left and right side?</summary><p>Yes, when you film front-on (or from directly behind) with both sides in view. It measures range of motion, end position and tempo on each side, rep by rep, and only points out a difference when it shows up consistently across at least 3 reps and is bigger than normal rep-to-rep variation. Every result goes into a left vs right history. It compares how your two sides moved on video; it doesn't measure muscle strength and isn't a medical assessment.</p></details>
+        <details><summary>What's the difference between RIG and coaching?</summary><p>RIG ($19.99/month) is the self-guided tracking platform: you log your workouts, set your goals and habits, and use PerfectForm.Ai, the AI form tracker, on your own. Personalized coaching adds Emerson: a program built for you, form reviews, check-ins and messaging. Every coaching plan includes RIG, and you can move from RIG to coaching any time without losing your history.</p></details>
+        <details><summary>Can I try PerfectForm.Ai before I join RIG?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run PerfectForm.Ai on one video of your own, up to 60 seconds. It runs on your device, so the video isn't uploaded. It's one free analysis per email, with no card needed. There's no free trial: RIG is $19.99/month, billed from the day you join until you cancel. Cancel any time from your account and you keep access until the end of the month you've paid for.</p></details>
+        <details><summary>What is PerfectForm.Ai?</summary><p>PerfectForm.Ai is the AI form analysis built into Emerson Rocha Performance. It tracks your joints in your training videos and measures joint angles, range of motion, tempo and reps on each side of your body. Coaching clients also get every video reviewed by Emerson.</p></details>
+        <details><summary>How should I film for PerfectForm.Ai?</summary><p>Face the camera (front-on) at chest-to-hip height with your whole body in frame and good light. Front-on lets PerfectForm.Ai compare your left and right side. Side-on also works for one side. Any phone or laptop video works, portrait or landscape.</p></details>
+        <details><summary>Can PerfectForm.Ai compare my left and right side?</summary><p>Yes, when you film front-on (or from directly behind) with both sides in view. It measures range of motion, end position and tempo on each side, rep by rep, and only points out a difference when it shows up consistently across at least 3 reps and is bigger than normal rep-to-rep variation. Every result goes into a left vs right history. It compares how your two sides moved on video; it doesn't measure muscle strength and isn't a medical assessment.</p></details>
         <details><summary>Is my video private?</summary><p>Tracking runs on your own device. Videos and measurements are stored only in your private profile, are never used to train AI models, and you can delete them at any time. See the <a href="/privacy.html">privacy page</a>.</p></details>
         <details><summary>Can I cancel?</summary><p>Yes. Plans are monthly and cancel any time before your next billing date.</p></details>
       </div>
@@ -1170,14 +1177,16 @@ footer { border-top-color: var(--line); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Emerson Rocha Performance + Form.AI · v1.21.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Emerson Rocha Performance + PerfectForm.Ai · v1.22.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
       <a href="#programs">Programs</a>
       <a href="#rig">RIG</a>
+      <a href="/perfectform">PerfectForm.Ai</a>
       <a href="#faq">FAQ</a>
       <a href="#apply">Apply</a>
       <a href="/login/">Log in</a>
       <a href="/privacy.html">Privacy</a>
+      <a href="/terms">Terms</a>
     </nav>
   </div>
 </footer>

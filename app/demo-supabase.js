@@ -9,7 +9,7 @@
   function day(daysAgo) { return iso(daysAgo).slice(0, 10); }
 
   function seed() {
-    var c1 = "demo-client-jamie", c2 = "demo-client-alex", db = { clients: [], workouts: [], workout_sets: [], routines: [], nutrition_targets: [], nutrition_logs: [], goals: [], form_videos: [], applications: [], messages: [], client_profiles: [] };
+    var c1 = "demo-client-jamie", c2 = "demo-client-alex", db = { clients: [], workouts: [], workout_sets: [], routines: [], nutrition_targets: [], nutrition_logs: [], goals: [], form_videos: [], applications: [], messages: [], client_profiles: [], rig_demos: [] };
     db.clients.push({ id: c1, email: "client@demo.com", full_name: "Jamie Cruz (sample)", active: true, user_id: "client@demo.com", created_at: iso(40) });
     db.clients.push({ id: c2, email: "alex@demo.com", full_name: "Alex Morgan (sample)", active: true, user_id: null, created_at: iso(10) });
     [[28, 115, 155], [21, 125, 165], [14, 130, 175], [7, 135, 180], [2, 140, 185]].forEach(function (r, i) {
@@ -28,6 +28,7 @@
     db.goals.push({ id: uuid(), client_id: c1, title: "Bodyweight to 175", start_value: 165, current_value: 169.4, target_value: 175, unit: "lb", due_on: day(-90), status: "active", updated_at: iso(1) });
     if (window.MSP_DEMO_TRACKING) db.form_videos.push({ id: uuid(), client_id: c1, storage_path: c1 + "/demo-curl.mp4", exercise: "Biceps curl", recorded_on: day(1), tracking: window.MSP_DEMO_TRACKING, load_kg: 9.072, status: "reviewed", coach_notes: "Neither rep reached full extension (139° and 152°). Let the arm go fully straight at the bottom before you curl, and drop the weight if you need to.", created_at: iso(1) });
     addProfileSamples(db);
+    addLeadSamples(db);
     db.messages.push({ id: uuid(), client_id: c1, sender: "coach", body: "Great session today. Remember: 3 seconds on the way down.", created_at: iso(2, 18), read_at: iso(2, 19) });
     db.messages.push({ id: uuid(), client_id: c1, sender: "client", body: "Thanks! Can we move Thursday to Friday morning?", created_at: iso(0, 9), read_at: null });
     db.applications.push({ id: uuid(), created_at: iso(1), full_name: "Taylor Reed (sample)", email: "taylor@demo.com", focus: ["Build muscle & size", "Wider shoulders & V-taper"], goal: "Naturally thin, want to add 15 lb of muscle.", experience: "Some experience, on and off", plan: "Transformation", timezone: "America/New_York", call_times: ["Evenings"], status: "new", coach_notes: null });
@@ -54,8 +55,26 @@
     return db;
   }
 
+  // Free analysis leads from /rig/try, for the coach's leads list (added in 1.22, same as above).
+  // Alex asked for one before becoming a client, so the list shows a lead who joined.
+  function addLeadSamples(db) {
+    db.rig_demos = (db.rig_demos || []).concat([
+      { id: uuid(), email: "sam.lee@demo.com", created_at: iso(0, 9), used_at: iso(0, 10), exercise: "Biceps curl" },
+      { id: uuid(), email: "priya@demo.com", created_at: iso(1, 19), used_at: null, exercise: null },
+      { id: uuid(), email: "chris.b@demo.com", created_at: iso(3, 13), used_at: iso(3, 14), exercise: "Back squat" },
+      { id: uuid(), email: "alex@demo.com", created_at: iso(12, 18), used_at: iso(12, 19), exercise: "Romanian deadlift" },
+    ]);
+    return db;
+  }
+
   function load() {
-    try { var x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.clients) { if (!x.client_profiles) { addProfileSamples(x); save(x); } return x; } } catch (e) {}
+    try { var x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.clients) {
+      var older = !x.client_profiles || !x.rig_demos;
+      if (!x.client_profiles) addProfileSamples(x);
+      if (!x.rig_demos) addLeadSamples(x);
+      if (older) save(x);
+      return x;
+    } } catch (e) {}
     var d = seed(); save(d);
     try { localStorage.setItem("msp-coach-client", JSON.stringify("demo-client-jamie")); localStorage.setItem("msp-coach-tab", JSON.stringify("history")); } catch (e) {}
     return d;
@@ -91,7 +110,7 @@
       if (self.t === "clients") return r.id === me.id;
       if (self.t === "workout_sets") return db.workouts.some(function (w) { return w.id === r.workout_id && w.client_id === me.id; });
       if (self.t === "habit_checks") return (db.habits || []).some(function (x) { return x.id === r.habit_id && x.client_id === me.id; });
-      if (self.t === "applications") return false;
+      if (self.t === "applications" || self.t === "rig_demos") return false;
       return r.client_id === me.id;
     };
     var now = new Date().toISOString();

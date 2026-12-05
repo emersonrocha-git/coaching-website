@@ -1,5 +1,5 @@
 // Starts a RIG membership: $19.99/month, billed from the day they join until they cancel.
-// No free trial (the free taste is one Form.AI analysis at /rig/try, see api/rig-demo.js).
+// No free trial (the free taste is one PerfectForm.Ai analysis at /rig/try, see api/rig-demo.js).
 // POST {email} -> {url} of a Stripe Checkout page. The membership turns on automatically
 // when Stripe tells api/stripe-webhook.js the checkout finished.
 const R = require("./_rig");

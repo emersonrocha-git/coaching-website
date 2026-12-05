@@ -32,7 +32,7 @@ function welcome(first) {
   const lines = [
     "Hi " + R.esc(first) + ",",
     "Welcome to <b>RIG</b>. Your membership is active.",
-    "Create your login with this email address, then set up your authenticator app. That's it: you can log workouts, track goals and habits, and use Form.AI, the AI form tracker, straight away.",
+    "Create your login with this email address, then set up your authenticator app. That's it: you can log workouts, track goals and habits, and use PerfectForm.Ai, the AI form tracker, straight away.",
     "RIG is $19.99/month. Your first month was charged today, and it renews on the same date each month until you cancel.",
     ["Manage or cancel any time from your account (Account → Manage membership). If you cancel, you keep access until the end of the month you've paid for.", "color:#A6A6A6;font-size:14px"],
     ["RIG is self-guided: it doesn't include coaching, personalized programming or consultations. Want Emerson in your corner? Apply for personalized coaching on the website; RIG comes included.", "color:#A6A6A6;font-size:14px"],

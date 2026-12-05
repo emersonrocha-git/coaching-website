@@ -131,13 +131,13 @@ To launch publicly: Vercel → mr-shoulders → Settings → Environment Variabl
 
 ## RIG membership ($19.99/month)
 
-RIG is the self-guided membership: logging, goals, habits and Form.AI. It's $19.99/month for everyone, billed from the day they join and every month until they cancel. There's no free trial. Members cancel from Account → Manage membership and keep access until the end of the month they've paid for. Personalized coaching is a separate product with its own prices.
+RIG is the self-guided membership: logging, goals, habits and PerfectForm.Ai. It's $19.99/month for everyone, billed from the day they join and every month until they cancel. There's no free trial. Members cancel from Account → Manage membership and keep access until the end of the month they've paid for. Personalized coaching is a separate product with its own prices.
 
 Flow: email in the homepage `#rig` section → `api/rig-checkout` → Stripe Checkout (charges $19.99 that day) → Stripe calls `api/stripe-webhook` → a `clients` row with `plan = 'rig'` is created and a welcome email is sent → the member creates their login with the same email. Access lasts while the Stripe subscription is active or past_due (enforced in the database by `my_client_id()`; `trialing` still counts, but only old test data has it).
 
 ### Free analysis (instead of a trial)
 
-Anyone can try one Form.AI exercise analysis before joining, at emersonrochaperformance.com/rig/try (`rig/try.html`):
+Anyone can try one PerfectForm.Ai exercise analysis before joining, at emersonrochaperformance.com/rig/try (`rig/try.html`):
 
 - They enter their email first. `api/rig-demo` checks it: members are sent to log in, everyone else gets one free analysis per email.
 - The analysis runs on their own device. The video is never uploaded.
