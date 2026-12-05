@@ -49,8 +49,11 @@
       sb.from("goals").select("*").eq("client_id", id).order("updated_at", { ascending: false }),
       sb.from("form_videos").select("*").eq("client_id", id).order("created_at", { ascending: false }),
       sb.from("habits").select("*, habit_checks(done_on)").eq("client_id", id).eq("active", true).order("created_at"),
+      sb.from("client_profiles").select("*").eq("client_id", id).maybeSingle(),
     ]);
-    data = { workouts: M.check(res[0]), routines: M.check(res[1]), targets: M.check(res[2]), logs: M.check(res[3]), goals: M.check(res[4]), videos: M.check(res[5]), habits: res[6].error ? [] : res[6].data };
+    data = { workouts: M.check(res[0]), routines: M.check(res[1]), targets: M.check(res[2]), logs: M.check(res[3]), goals: M.check(res[4]), videos: M.check(res[5]), habits: res[6].error ? [] : res[6].data,
+      // client details need supabase/profile.sql; until it's run the portal works as before
+      profile: res[7].error ? null : res[7].data, profileMissing: !!res[7].error };
   }
 
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the portal" }), h("p", { text: msg })))); }
@@ -124,8 +127,10 @@
       h("div", { class: "row" }, h("label", { class: "f" }, "Bodyweight", f.bw), h("label", { class: "f" }, "Unit", f.unit), h("label", { class: "f" }, "Notes", f.notes)),
       h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Save check-in"))));
 
-    var bwPts = data.logs.filter(function (l) { return l.bodyweight != null; }).map(function (l) { return { date: l.logged_on, value: Number(l.bodyweight), unit: l.bw_unit }; }).reverse();
-    if (bwPts.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Bodyweight" }), M.lineChart(bwPts, { unit: bwPts[bwPts.length - 1].unit, label: "Bodyweight over time" })));
+    // weigh-ins can be in lb or kg (check-ins and your details): chart them all in the latest one's unit
+    var bwLogs = data.logs.filter(function (l) { return l.bodyweight != null; }), bwU = bwLogs.length ? bwLogs[0].bw_unit || "lb" : "lb";
+    var bwPts = bwLogs.map(function (l) { var v = Number(l.bodyweight), u = l.bw_unit || "lb"; return { date: l.logged_on, value: u === bwU ? v : bwU === "kg" ? v * 0.45359237 : v / 0.45359237, unit: bwU }; }).reverse();
+    if (bwPts.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Bodyweight" }), M.lineChart(bwPts, { unit: bwU, label: "Bodyweight over time" })));
     p.appendChild(h("section", { class: "card" }, h("h2", { text: "Recent check-ins" }), data.logs.length ? h("div", { class: "table-scroll" }, h("table", { class: "sets" },
       h("thead", null, h("tr", null, ["Date", "Calories", "Protein", "Bodyweight", "Notes", ""].map(function (x) { return h("th", { text: x }); }))),
       h("tbody", null, data.logs.map(function (l) {
@@ -302,6 +307,8 @@
   function accountTab(p) {
     var status = { trialing: "Free trial", active: "Active", past_due: "Payment due", canceled: "Ended", unpaid: "Unpaid", incomplete: "Incomplete", incomplete_expired: "Expired", paused: "Paused" }[me.sub_status] || "—";
     function row(k, v) { return v ? h("div", { class: "kv" }, h("span", { class: "muted", text: k }), h("b", { text: v })) : null; }
+    p.appendChild(MSPProfile.card(sb, me.id, { profile: data.profile, logs: data.logs, missing: data.profileMissing,
+      note: isRig() ? "Private to you. Emerson can see it for support." : "Only you and Emerson can see this.", onSaved: async function () { await load(); render(); } }));
     var billBtn = h("button", { class: "btn", type: "button", onclick: function () { openBilling(billBtn); } }, "Manage membership");
     if (isRig()) {
       p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "RIG · $19.99/month" }),
@@ -334,8 +341,9 @@
   }
 
   function formTab(p) {
-    p.appendChild(V.videoUploader(sb, me.id, async function () { await load(); render(); }));
-    p.appendChild(V.videoSection(sb, data.videos, { title: "Your form videos", emptyText: "Track your first set above." + (isRig() ? " RIG measures your range of motion and tempo on every rep. (Coach reviews are part of personalized coaching.)" : ""), onChange: async function () { await load(); render(); } }));
+    var u = MSPProfile.units(data.profile, data.logs);
+    p.appendChild(V.videoUploader(sb, me.id, async function () { await load(); render(); }, { units: u }));
+    p.appendChild(V.videoSection(sb, data.videos, { units: u, profile: data.profile, title: "Your form videos", emptyText: "Track your first set above." + (isRig() ? " RIG measures your range of motion and tempo on every rep. (Coach reviews are part of personalized coaching.)" : ""), onChange: async function () { await load(); render(); } }));
   }
 
   start();

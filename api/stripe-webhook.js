@@ -20,21 +20,21 @@ function fields(sub) {
     stripe_subscription_id: sub.id,
     stripe_customer_id: typeof sub.customer === "string" ? sub.customer : sub.customer && sub.customer.id,
     sub_status: sub.status,
-    trial_ends_at: iso(sub.trial_end),
+    trial_ends_at: iso(sub.trial_end), // legacy: new memberships have no trial, so this stays empty
     period_ends_at: iso(sub.current_period_end || (item && item.current_period_end)),
     cancel_at_period_end: !!(sub.cancel_at_period_end || sub.cancel_at),
   };
 }
 
-function welcome(first, trialEnd) {
+// Members are billed from the day they join: no trial wording here.
+function welcome(first) {
   const login = R.SITE + "/login/";
-  const trial = trialEnd ? "Your free trial runs until " + new Date(trialEnd).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" }) + ". After that it's $19.99/month until you cancel." : "Your membership is $19.99/month until you cancel.";
   const lines = [
     "Hi " + R.esc(first) + ",",
     "Welcome to <b>RIG</b>. Your membership is active.",
-    "Create your login with this email address, then set up your authenticator app. That's it: you can log workouts, track goals and habits, and use the AI form tracker straight away.",
-    trial,
-    ["Manage or cancel any time from your account (Account → Manage membership). Cancel before the trial ends and you won't be charged.", "color:#A6A6A6;font-size:14px"],
+    "Create your login with this email address, then set up your authenticator app. That's it: you can log workouts, track goals and habits, and use Form.AI, the AI form tracker, straight away.",
+    "RIG is $19.99/month. Your first month was charged today, and it renews on the same date each month until you cancel.",
+    ["Manage or cancel any time from your account (Account → Manage membership). If you cancel, you keep access until the end of the month you've paid for.", "color:#A6A6A6;font-size:14px"],
     ["RIG is self-guided: it doesn't include coaching, personalized programming or consultations. Want Emerson in your corner? Apply for personalized coaching on the website; RIG comes included.", "color:#A6A6A6;font-size:14px"],
   ];
   return {
@@ -61,7 +61,7 @@ async function activate(session) {
   }
   if (existing) await R.db("PATCH", "clients?id=eq." + existing.id, Object.assign({ active: true, plan: "rig" }, f));
   else await R.db("POST", "clients", Object.assign({ email, full_name: name.slice(0, 120), plan: "rig", active: true }, f));
-  const mail = welcome((existing && existing.full_name || name).split(/\s+/)[0], f.trial_ends_at);
+  const mail = welcome((existing && existing.full_name || name).split(/\s+/)[0]);
   await R.email(email, mail.subject, mail.html, mail.text);
 }
 

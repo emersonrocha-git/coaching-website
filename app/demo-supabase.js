@@ -9,7 +9,7 @@
   function day(daysAgo) { return iso(daysAgo).slice(0, 10); }
 
   function seed() {
-    var c1 = "demo-client-jamie", c2 = "demo-client-alex", db = { clients: [], workouts: [], workout_sets: [], routines: [], nutrition_targets: [], nutrition_logs: [], goals: [], form_videos: [], applications: [], messages: [] };
+    var c1 = "demo-client-jamie", c2 = "demo-client-alex", db = { clients: [], workouts: [], workout_sets: [], routines: [], nutrition_targets: [], nutrition_logs: [], goals: [], form_videos: [], applications: [], messages: [], client_profiles: [] };
     db.clients.push({ id: c1, email: "client@demo.com", full_name: "Jamie Cruz (sample)", active: true, user_id: "client@demo.com", created_at: iso(40) });
     db.clients.push({ id: c2, email: "alex@demo.com", full_name: "Alex Morgan (sample)", active: true, user_id: null, created_at: iso(10) });
     [[28, 115, 155], [21, 125, 165], [14, 130, 175], [7, 135, 180], [2, 140, 185]].forEach(function (r, i) {
@@ -26,15 +26,36 @@
     });
     db.goals.push({ id: uuid(), client_id: c1, title: "Squat 225 for 5", start_value: 155, current_value: 185, target_value: 225, unit: "lb", due_on: day(-60), status: "active", updated_at: iso(2) });
     db.goals.push({ id: uuid(), client_id: c1, title: "Bodyweight to 175", start_value: 165, current_value: 169.4, target_value: 175, unit: "lb", due_on: day(-90), status: "active", updated_at: iso(1) });
-    if (window.MSP_DEMO_TRACKING) db.form_videos.push({ id: uuid(), client_id: c1, storage_path: c1 + "/demo-curl.mp4", exercise: "Biceps curl", recorded_on: day(1), tracking: window.MSP_DEMO_TRACKING, status: "reviewed", coach_notes: "Neither rep reached full extension (139° and 152°). Let the arm go fully straight at the bottom before you curl, and drop the weight if you need to.", created_at: iso(1) });
+    if (window.MSP_DEMO_TRACKING) db.form_videos.push({ id: uuid(), client_id: c1, storage_path: c1 + "/demo-curl.mp4", exercise: "Biceps curl", recorded_on: day(1), tracking: window.MSP_DEMO_TRACKING, load_kg: 9.072, status: "reviewed", coach_notes: "Neither rep reached full extension (139° and 152°). Let the arm go fully straight at the bottom before you curl, and drop the weight if you need to.", created_at: iso(1) });
+    addProfileSamples(db);
     db.messages.push({ id: uuid(), client_id: c1, sender: "coach", body: "Great session today. Remember: 3 seconds on the way down.", created_at: iso(2, 18), read_at: iso(2, 19) });
     db.messages.push({ id: uuid(), client_id: c1, sender: "client", body: "Thanks! Can we move Thursday to Friday morning?", created_at: iso(0, 9), read_at: null });
     db.applications.push({ id: uuid(), created_at: iso(1), full_name: "Taylor Reed (sample)", email: "taylor@demo.com", focus: ["Build muscle & size", "Wider shoulders & V-taper"], goal: "Naturally thin, want to add 15 lb of muscle.", experience: "Some experience, on and off", plan: "Transformation", timezone: "America/New_York", call_times: ["Evenings"], status: "new", coach_notes: null });
     return db;
   }
 
+  // Client details and single-arm sample sets (added in 1.22; older demo data in this browser gets them once).
+  function addProfileSamples(db) {
+    var c1 = "demo-client-jamie";
+    db.client_profiles = db.client_profiles || [];
+    db.client_profiles.push({ client_id: c1, height_cm: 177.8, birth_date: "1994-06-18", sex: null, dominant_side: "right", experience: "intermediate",
+      injuries: "Left shoulder: old AC joint sprain (2022). No pain now; warm up well before overhead pressing.", units: "imperial", updated_at: iso(3) });
+    if (!window.MSP_DEMO_TRACKING) return db;
+    // 15 lb dumbbell, one arm at a time: the left vs right history shows an estimated strength per side
+    [["left", 10, 118, 2], ["right", 13, 126, 2], ["left", 9, 112, 9], ["right", 11, 121, 9]].forEach(function (x) {
+      var side = x[0], t = JSON.parse(JSON.stringify(window.MSP_DEMO_TRACKING)), work = { reps: x[1], rom: x[2], min: 160 - x[2], max: 160, end: 160, ecc_s: 1.4, con_s: 1, visibility: 88 }, rest = { reps: 0, rom: 4, visibility: 80 };
+      t.exercise = "Single-arm dumbbell curl"; t.side = side;
+      t.metrics = Object.assign({}, t.metrics, { reps: x[1], rom: x[2] });
+      t.imbalance = { joint: "elbow", status: "unilateral", moving: side, left: side === "left" ? work : rest, right: side === "right" ? work : rest, flags: [],
+        summary: "Only the " + side + " arm worked in this set, so it's measured on its own. Film the other arm too: each single-arm set is kept in the left vs right history." };
+      t.findings = [t.imbalance.summary, x[1] + " reps counted on the " + side + " arm, range of motion " + x[2] + "°. (Sample set: the video is the demo curl.)"];
+      db.form_videos.push({ id: uuid(), client_id: c1, storage_path: c1 + "/demo-single-" + side + "-" + x[3] + ".mp4", exercise: "Single-arm dumbbell curl", recorded_on: day(x[3]), tracking: t, load_kg: 6.804, status: "tracked", coach_notes: null, created_at: iso(x[3], side === "left" ? 17 : 18) });
+    });
+    return db;
+  }
+
   function load() {
-    try { var x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.clients) return x; } catch (e) {}
+    try { var x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.clients) { if (!x.client_profiles) { addProfileSamples(x); save(x); } return x; } } catch (e) {}
     var d = seed(); save(d);
     try { localStorage.setItem("msp-coach-client", JSON.stringify("demo-client-jamie")); localStorage.setItem("msp-coach-tab", JSON.stringify("history")); } catch (e) {}
     return d;
@@ -79,7 +100,7 @@
         return Object.assign({ id: uuid(), created_at: now, updated_at: now }, self.t === "goals" ? { status: "active" } : {}, self.t === "clients" ? { active: true } : {}, p);
       });
       if (this.t === "clients" && list.some(function (n) { return rows.some(function (r) { return r.email === n.email; }); })) throw new Error("duplicate key value violates unique constraint");
-      var pk = this.t === "nutrition_targets" ? "client_id" : "id";
+      var pk = this.t === "nutrition_targets" || this.t === "client_profiles" ? "client_id" : "id";
       list.forEach(function (n) { var i = rows.findIndex(function (r) { return r[pk] === n[pk]; }); if (i >= 0) rows[i] = Object.assign(rows[i], n); else rows.push(n); });
       save(db); return { data: this.one ? list[0] : list, error: null };
     }

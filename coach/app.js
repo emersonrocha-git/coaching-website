@@ -4,7 +4,7 @@
   var M = window.MSP, V = window.MSPViews, h = M.h, clear = M.clear;
   var root = document.getElementById("app");
   var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], view = "client", unread = {}, openThread = null;
-  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"]];
+  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"], ["details", "Details"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   async function start() {
@@ -54,8 +54,11 @@
       sb.from("nutrition_logs").select("*").eq("client_id", id).order("logged_on", { ascending: false }).limit(60),
       sb.from("goals").select("*").eq("client_id", id).order("updated_at", { ascending: false }),
       sb.from("form_videos").select("*").eq("client_id", id).order("created_at", { ascending: false }),
+      sb.from("client_profiles").select("*").eq("client_id", id).maybeSingle(),
     ]);
-    data = { workouts: M.check(r[0]), routines: M.check(r[1]), targets: M.check(r[2]), logs: M.check(r[3]), goals: M.check(r[4]), videos: M.check(r[5]) };
+    data = { workouts: M.check(r[0]), routines: M.check(r[1]), targets: M.check(r[2]), logs: M.check(r[3]), goals: M.check(r[4]), videos: M.check(r[5]),
+      // client details need supabase/profile.sql; until it's run the rest of the dashboard works as before
+      profile: r[6].error ? null : r[6].data, profileMissing: !!r[6].error };
   }
   async function refresh() { await loadClient(); render(); }
 
@@ -63,7 +66,7 @@
     var picker = h("select", { id: "client-picker", "aria-label": "Client" }, clients.map(function (c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.plan === "rig" ? " · RIG" + (["trialing", "active", "past_due"].indexOf(c.sub_status) < 0 ? " (ended)" : c.sub_status === "trialing" ? " (trial)" : "") : "") + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }));
     picker.addEventListener("change", async function () { window.MSPLoader && MSPLoader.show(); cur = clients.find(function (c) { return c.id === picker.value; }); store("msp-coach-client", cur.id); await loadClient(); render(); window.MSPLoader && MSPLoader.hide(420); });
     var head = h("div", { class: "card" },
-      h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" })),
+      h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" }), detailsLine()),
         h("span", { class: "muted mono", text: clients.length + " client" + (clients.length === 1 ? "" : "s") })),
       clients.length ? h("label", { class: "f" }, "Client", picker) : null, cur && cur.plan === "rig" ? rigCard() : null, addClientForm());
     var newCount = apps.filter(function (x) { return x.status === "new"; }).length;
@@ -86,7 +89,7 @@
         return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
       })));
       var panel = h("div", { class: "list" }); main.appendChild(panel);
-      ({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
+      (({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab, details: detailsTab })[tab] || logTab)(panel);
     }
     clear(root).append(M.topbar("Coach", signOut, email), main);
     updateBadges();
@@ -238,8 +241,10 @@
       catch (ex) { M.toast(ex.message); }
     } }, h("h2", { text: "Daily targets" }), h("div", { class: "row" }, h("label", { class: "f" }, "Calories", f.cal), h("label", { class: "f" }, "Protein (g)", f.pro), h("label", { class: "f" }, "Carbs (g)", f.carb), h("label", { class: "f" }, "Fat (g)", f.fat)),
       h("label", { class: "f" }, "Notes for the client", f.notes), h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Save targets"))));
-    var bw = data.logs.filter(function (l) { return l.bodyweight != null; }).map(function (l) { return { date: l.logged_on, value: Number(l.bodyweight), unit: l.bw_unit }; }).reverse();
-    if (bw.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Bodyweight" }), M.lineChart(bw, { unit: bw[bw.length - 1].unit, label: "Bodyweight over time" })));
+    // weigh-ins can be in lb or kg (check-ins and client details): chart them all in the latest one's unit
+    var bwLogs = data.logs.filter(function (l) { return l.bodyweight != null; }), bwU = bwLogs.length ? bwLogs[0].bw_unit || "lb" : "lb";
+    var bw = bwLogs.map(function (l) { var v = Number(l.bodyweight), u = l.bw_unit || "lb"; return { date: l.logged_on, value: u === bwU ? v : bwU === "kg" ? v * 0.45359237 : v / 0.45359237, unit: bwU }; }).reverse();
+    if (bw.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Bodyweight" }), M.lineChart(bw, { unit: bwU, label: "Bodyweight over time" })));
     p.appendChild(h("section", { class: "card" }, h("h2", { text: "Client check-ins" }), data.logs.length ? h("div", { class: "table-scroll" }, h("table", { class: "sets" },
       h("thead", null, h("tr", null, ["Date", "Calories", "Protein", "Bodyweight", "Notes"].map(function (x) { return h("th", { text: x }); }))),
       h("tbody", null, data.logs.map(function (l) { return h("tr", null, h("td", { text: M.fmtDate(l.logged_on) }), h("td", { class: "mono", text: M.fmtNum(l.calories) }), h("td", { class: "mono", text: l.protein_g == null ? "–" : l.protein_g + "g" }), h("td", { class: "mono", text: l.bodyweight == null ? "–" : M.fmtNum(l.bodyweight) + " " + l.bw_unit }), h("td", { text: l.notes || "" })); })))) : h("p", { class: "muted", text: "No check-ins from this client yet." })));
@@ -294,8 +299,22 @@
 
   function formTab(p) {
     var first = cur.full_name.split(" ")[0];
-    p.appendChild(V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Record " + first + "'s set" }));
-    p.appendChild(V.videoSection(sb, data.videos, { coach: true, title: first + "'s form videos", emptyText: "No videos yet. Record a set above, or " + first + " can upload from their portal.", onChange: refresh }));
+    var u = MSPProfile.units(data.profile, data.logs);
+    p.appendChild(V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Record " + first + "'s set", units: u }));
+    p.appendChild(V.videoSection(sb, data.videos, { coach: true, title: first + "'s form videos", emptyText: "No videos yet. Record a set above, or " + first + " can upload from their portal.", onChange: refresh, units: u, profile: data.profile }));
+  }
+
+  // ---------- Client details: height, weight, BMI (with its caveat), dominant side, experience, injuries
+  function detailsTab(p) {
+    var first = cur.full_name.split(" ")[0];
+    p.appendChild(MSPProfile.card(sb, cur.id, { profile: data.profile, logs: data.logs, coach: true, name: first, missing: data.profileMissing,
+      note: cur.plan === "rig" ? "Entered by you or " + first : "Visible to you and " + first, onSaved: refresh }));
+  }
+  // one line under the client's name: height, weight, age, dominant side, experience, injuries noted
+  function detailsLine() {
+    if (!cur || !data.logs) return null;
+    var line = MSPProfile.summary(data.profile, data.logs);
+    return h("p", { class: "muted pf-summary" }, line ? line + " · " : "No client details yet. ", h("button", { class: "linkish", type: "button", onclick: function () { tab = "details"; store("msp-coach-tab", tab); view = "client"; render(); } }, line ? "Details" : "Add them"));
   }
 
   start();

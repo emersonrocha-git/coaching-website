@@ -140,4 +140,10 @@ Setup, once:
 4. Stripe → Settings → Billing → Customer portal: turn on cancel and payment-method updates (used by Account → Manage membership).
 
 The webhook path is exempt from private mode; it only accepts requests signed with `STRIPE_WEBHOOK_SECRET`.
+
+## Client details and BMI
+
+Coach dashboard → **Details** tab, and the member's **Account** tab: height (cm or ft + in), weight, birth date (age), sex, dominant side, training experience, injuries and limitations, and preferred units. BMI is shown from height and the latest weigh-in with the WHO adult category (no adult category under 20, where growth charts apply) and always with the note that it's a light suggestion, not a verdict. Weigh-ins are the bodyweight entries in nutrition check-ins, so the card, the check-ins and the bodyweight chart agree. The form-video uploader has an optional **Weight used**; single-arm sets filmed on both sides with a weight give an estimated 1-rep max per side in the left vs right history (Epley; an estimate, not a strength test).
+
+Setup, once: run `supabase/profile.sql` in the Supabase SQL editor (after `schema.sql` and `rig.sql`; it's also in `setup-all-in-one.sql`). Until it's run, the Details card can't save but everything else keeps working, and videos save without the weight.
 Moving a RIG member to coaching: Coach dashboard → pick them → Move to coaching (cancels their RIG subscription; data stays).

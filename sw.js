@@ -3,7 +3,7 @@
 const VERSION = "erp-1.21.0";
 const SHELL = [
   "/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
-  "/app/styles.css", "/app/core.js", "/app/views.js", "/app/messages.js", "/app/loader.js", "/app/vendor/supabase.js",
+  "/app/styles.css", "/app/core.js", "/app/views.js", "/app/profile.js", "/app/messages.js", "/app/loader.js", "/app/vendor/supabase.js",
   "/logo/mark-black.svg", "/logo/mark-white.svg",
 ];
 
@@ -27,6 +27,15 @@ self.addEventListener("fetch", (e) => {
       const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {});
       return res;
     }).catch(() => caches.match(req).then((hit) => hit || caches.match("/offline"))));
+    return;
+  }
+
+  // Pose model and runtime (tens of MB): cache-first with no background refresh. A new release clears the cache.
+  if (url.pathname.startsWith("/app/vendor/mediapipe/")) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok && res.type === "basic") { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {}); }
+      return res;
+    })));
     return;
   }
 
