@@ -2,6 +2,16 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.23.0 — 2026-12-05
+
+**A simpler PerfectForm.Ai.**
+- **Three steps:** pick the exercise, then record or upload. What to measure and a target angle are under **Configure**, closed by default; it opens by itself when the exercise isn't recognised. The weight used is added on the video afterwards, and a one-line notice replaces the consent checkbox and pop-up.
+- **Results first:** the rep count, a Good / Almost / Partial verdict for each rep, and the one thing to fix next. Everything else (angles, tempo, camera angle, confidence) is under **See details**. Configure Rig still works on every video. The free analysis shows the same result.
+- **Left vs right removed:** the side-by-side table, the left vs right history and the strength-per-side estimate are gone from the portal, the free analysis, the homepage and the PerfectForm.Ai page. Results describe the better-seen side.
+- **Live camera on a laptop:** the camera is mirrored like a selfie, Flip is hidden when there's only one camera, and close-ups are read again with a margin around the picture. Poses read upside down are ignored. When your head or the joints the exercise needs aren't in view, the rig says "Step back until your head and feet are in view" (head and hips for upper-body exercises).
+- The live rig and the playback verdicts use the same words as the results: Good, Almost and Partial.
+- The private preview bar at the bottom of the page is removed.
+
 ## 1.22.0 — 2026-12-05
 
 **Emerson Rocha Performance + PerfectForm.Ai.** The AI form analysis is now called PerfectForm.Ai, and the site carries both names. The homepage explains how PerfectForm.Ai works (film, read, measure, coach-verified), what it measures, and what it doesn't.

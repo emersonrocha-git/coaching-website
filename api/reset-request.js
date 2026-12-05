@@ -18,9 +18,9 @@ function limited(key, max, ms) {
 function resetEmail(link) {
   const text = [
     "Hi,",
-    "Someone asked to reset the password for your Emerson Rocha Performance account. If it was you, open this link to choose a new password:",
+    "Open this link to set a new password:",
     link,
-    "The link works once and expires in 1 hour. If you didn't ask for this, ignore this email; your password stays the same.",
+    "It works once, for 1 hour. Didn't ask for this? Ignore this email.",
     "Emerson Rocha Performance · emersonrochaperformance.com",
   ].join("\n\n");
   const p = (t, extra) => `<p style="margin:0 0 16px;${extra || ""}">${t}</p>`;
@@ -28,9 +28,9 @@ function resetEmail(link) {
 <div style="max-width:520px;margin:0 auto;background:#171717;border:1px solid #2a2a2a;border-radius:14px;padding:28px 24px;font-size:16px;line-height:1.55">
 <p style="margin:0 0 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#A6A6A6">Emerson Rocha Performance</p>
 ${p("Hi,")}
-${p("Someone asked to reset the password for your account. If it was you, choose a new password here:")}
+${p("Tap the button to set a new password.")}
 <p style="margin:0 0 16px"><a href="${link}" style="display:inline-block;background:#ECECEC;color:#0A0A0A;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px">Choose a new password</a></p>
-${p("The link works once and expires in 1 hour. If you didn't ask for this, ignore this email; your password stays the same.", "color:#A6A6A6;font-size:14px")}
+${p("It works once, for 1 hour. Didn't ask for this? Ignore this email.", "color:#A6A6A6;font-size:14px")}
 <p style="margin:20px 0 0;font-size:12px;color:#7a7a7a">Emerson Rocha Performance · emersonrochaperformance.com<br>This is an automatic message from a no-reply address, so replies aren't read.</p>
 </div></body></html>`;
   return { subject: "Reset your password", html, text };

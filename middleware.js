@@ -7,6 +7,7 @@ export const config = {
 };
 
 const COOKIE = "erp_access";
+const OPEN = /^\/(login|client|coach)(\/|$)|^\/app\/|^\/(manifest\.webmanifest|sw\.js)$|^\/api\/(config|reset-request|changelog|billing-portal|member-upgrade|rig-checkout)$/;
 
 async function sha(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("erp:" + s));
@@ -30,6 +31,10 @@ export default async function middleware(request) {
     h.append("Set-Cookie", `erp_preview=${ok ? "1" : ""}; Path=/; Max-Age=${age}; Secure; SameSite=Lax`);
     return new Response(null, { status: 302, headers: h });
   }
+
+  // Accounts work in private mode too: log in, password reset links (opened from any email app or browser)
+  // and the member and coach portals, which need a login of their own. Everything else stays "Coming soon".
+  if (OPEN.test(url.pathname)) return new Response(null, { headers: { "x-middleware-next": "1" } });
 
   const cookies = (request.headers.get("cookie") || "").split(/;\s*/);
   if (cookies.includes(`${COOKIE}=${token}`)) {

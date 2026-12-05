@@ -10,7 +10,7 @@
   var stepN = 0;
   function screen(title, intro, body) {
     var card = h("div", { class: "card" },
-      h("p", { class: "eyebrow", text: "Emerson Rocha Performance" }), h("h1", { text: title }), intro ? h("p", { class: "muted", text: intro }) : null, body);
+      h("p", { class: "eyebrow", text: "Emerson Rocha Performance" }), h("h1", { text: title }), intro ? h("p", { class: "muted", style: "white-space:pre-line", text: intro }) : null, body);
     var dots = h("div", { class: "step-dots", "aria-hidden": "true" }, [0, 1, 2].map(function (i) { return h("i", { class: i === stepN ? "on" : "" }); }));
     var next = h("div", { class: "wrap signin enter" }, card, dots, M.installButton("install-login"));
     var prev = root.querySelector(".signin");
@@ -68,13 +68,13 @@
     var gbtn = h("button", { class: "btn ghost google-btn", type: "button", hidden: true, onclick: function () { google(gbtn); } }, h("span", { html: GOOGLE }), "Continue with Google");
     var orLine = h("p", { class: "or", text: "or", hidden: true });
     checkGoogle().then(function (on) { gbtn.hidden = !on; orLine.hidden = !on; });
-    screen("Log in", note || "Log in, then enter the code from your authenticator app.",
+    screen("Log in", note || "Enter your email and password.",
       h("div", { class: "list" }, gbtn, orLine,
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true; btn.disabled = true;
         var r = await sb.auth.signInWithPassword({ email: email.value.trim().toLowerCase(), password: pw.value });
         btn.disabled = false;
-        if (r.error) return fail(e, /confirm/i.test(r.error.message) ? "Confirm your email first: open the link we sent you, then log in." : "That email and password don't match.");
+        if (r.error) return fail(e, /confirm/i.test(r.error.message) ? "Open the link we emailed you first, then log in." : "Wrong email or password.");
         route();
       } }, h("label", { class: "f" }, "Email", email), h("label", { class: "f" }, "Password", pw), e,
         h("div", { class: "actions" }, btn,
@@ -87,7 +87,7 @@
     var email = h("input", { id: "su-email", type: "email", autocomplete: "email", value: prefill || "" });
     var pw = h("input", { id: "su-pw", type: "password", autocomplete: "new-password", minlength: "10" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Create account");
-    screen("Create your account", "Use the email you gave Emerson. Choose a password of at least 10 characters.",
+    screen("Create your account", "Use the email you gave Emerson. Password: 10 characters or more.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true;
         if (pw.value.length < 10) return fail(e, "Use at least 10 characters.");
@@ -96,7 +96,7 @@
         btn.disabled = false;
         if (r.error) return fail(e, /rate limit|too many/i.test(r.error.message) ? "Too many emails were sent in the last hour. Try again later." : r.error.message);
         if (r.data.session) return route();
-        if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) return fail(e, "That email already has an account. Go back and log in, or use Forgot password.");
+        if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) return fail(e, "You already have an account. Log in, or tap Forgot password.");
         screen("Check your email", "We sent a confirmation link to " + email.value.trim() + ". Open it on this device, then you'll set up your authenticator app. It can take a minute; check spam too.", h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "Back to log in")));
       } }, h("label", { class: "f" }, "Email", email), h("label", { class: "f" }, "Password", pw), e,
         h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "I have an account"))));
@@ -105,11 +105,11 @@
   function forgot(prefill) {
     var email = h("input", { id: "fp-email", type: "email", autocomplete: "email", value: prefill || "" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Send link");
-    screen("Reset your password", "We'll email you a link to choose a new password.",
+    screen("Reset your password", "We'll email you a link to set a new password.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true;
         var addr = email.value.trim().toLowerCase();
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) return fail(e, "Enter the email you log in with.");
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr)) return fail(e, "Enter your email.");
         btn.disabled = true;
         try {
           if (M.base) { // demo: no real emails
@@ -132,12 +132,12 @@
     recovering = true; M.loading(root);
     history.replaceState(null, "", "/login/");
     var v = await sb.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
-    if (v.error) { recovering = false; return signIn("That reset link has expired or was already used. Tap Forgot password to get a new one."); }
+    if (v.error) { recovering = false; return signIn("This link has expired. Tap Forgot password to get a new one."); }
     var aal = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data || {};
     if (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
       var f = (await sb.auth.mfa.listFactors()).data || {};
       var totp = (f.totp || []).filter(function (x) { return x.status === "verified"; })[0];
-      if (totp) return verify(totp.id, newPassword, "Enter the 6-digit code from your authenticator app, then choose your new password.");
+      if (totp) return verify(totp.id, newPassword, "1. Enter the 6-digit code from your authenticator app.\n2. Choose a new password.");
     }
     newPassword();
   }
@@ -147,7 +147,7 @@
     var pw = h("input", { id: "np-pw", type: "password", autocomplete: "new-password", minlength: "10" });
     var pw2 = h("input", { id: "np-pw2", type: "password", autocomplete: "new-password", minlength: "10" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Save password");
-    screen("Choose a new password", "At least 10 characters. You'll stay logged in on this device.",
+    screen("Choose a new password", "10 characters or more.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true;
         if (pw.value.length < 10) return fail(e, "Use at least 10 characters.");
@@ -157,9 +157,9 @@
         btn.disabled = false;
         if (r.error) {
           var m = r.error.message || "";
-          if (/aal2|assurance/i.test(m)) return fail(e, "Enter your authenticator code first, then change the password. Open the reset link again.");
+          if (/aal2|assurance/i.test(m)) return fail(e, "Open the reset link again and enter your authenticator code first.");
           if (/same|different from the old/i.test(m)) return fail(e, "Choose a password you haven't used here before.");
-          if (/session|jwt|expired/i.test(m)) return signIn("Your reset link timed out. Tap Forgot password to get a new one.");
+          if (/session|jwt|expired/i.test(m)) return signIn("This link has expired. Tap Forgot password to get a new one.");
           return fail(e, m);
         }
         recovering = false;
@@ -174,11 +174,11 @@
     if (r.error) return screen("Can't set up the authenticator", "Supabase said: \"" + r.error.message + "\". In Supabase, check that Authentication → Multi-Factor → TOTP is enabled.", null);
     var f = r.data, code = codeInput("mfa-new"), e = err();
     var secret = h("code", { class: "mono", style: "word-break:break-all", text: f.totp.secret });
-    screen("Set up your authenticator app", "Scan this QR code with Google Authenticator, Authy, 1Password or similar, then enter the 6-digit code it shows.",
+    screen("Set up your authenticator app", "1. Scan this code with an authenticator app (like Google Authenticator).\n2. Enter the 6-digit code it shows.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true;
         var v = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: code.value.trim() });
-        if (v.error) return fail(e, "That code didn't match. Wait for a new one and try again.");
+        if (v.error) return fail(e, "Wrong code. Wait for a new one and try again.");
         route();
       } }, h("img", { src: f.totp.qr_code, alt: "QR code for your authenticator app", width: "200", height: "200", style: "background:#fff;padding:10px;border-radius:8px;justify-self:start" }),
         h("p", { class: "muted", style: "font-size:.875rem" }, "Can't scan? Enter this key in the app: ", secret),
@@ -189,12 +189,12 @@
   function verify(factorId, then, intro) {
     stepN = 1;
     var code = codeInput("mfa-code"), e = err(), btn = h("button", { class: "btn", type: "submit" }, then ? "Continue" : "Log in");
-    screen("Enter your code", intro || "Open your authenticator app and enter the 6-digit code for Emerson Rocha Performance.",
+    screen("Enter your code", intro || "Enter the 6-digit code from your authenticator app.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true; btn.disabled = true;
         var v = await sb.auth.mfa.challengeAndVerify({ factorId: factorId, code: code.value.trim() });
         btn.disabled = false;
-        if (v.error) return fail(e, "That code didn't match. Wait for a new one and try again.");
+        if (v.error) return fail(e, "Wrong code. Wait for a new one and try again.");
         then ? then() : route();
       } }, h("label", { class: "f" }, "Authenticator code", code), e,
         h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: async function () { await sb.auth.signOut(); signIn(); } }, "Use a different account")),
@@ -213,7 +213,7 @@
     if (q.get("error_description") || q.get("error")) {
       history.replaceState(null, "", "/login/");
       var why = q.get("error_code") === "otp_expired" || /expired|invalid/i.test(q.get("error_description") || "")
-        ? "That email link has expired or was already used. Log in below; if your email isn't confirmed yet, tap Create account again to get a new link."
+        ? "This link has expired. Log in below, or tap Create account to get a new link."
         : "Sign-in didn't work. Google or Supabase said: \"" + (q.get("error_description") || q.get("error")).replace(/\+/g, " ") + "\"" + (q.get("error_code") ? " (" + q.get("error_code") + ")" : "") + ". Send this message to Emerson's web team, or use email and password for now.";
       return signIn(why);
     }

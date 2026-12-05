@@ -362,6 +362,8 @@ function fixLimbSwaps(samples, aspect, scale) {
 // pad > 1 draws the frame smaller inside a larger canvas: close-ups (body filling the frame, legs cut
 // off) are found far more reliably with some margin around the person.
 const box = (p) => { let a = 1, b = 1, c = 0, d = 0; p.forEach((q) => { if ((q.visibility || 0) < 0.3) return; a = Math.min(a, q.x); b = Math.min(b, q.y); c = Math.max(c, q.x); d = Math.max(d, q.y); }); return [a, b, Math.max(a, c), Math.max(b, d)]; };
+// A pose with the hips well above the shoulders is a misread (seen on close-ups with the head cut off), not a person.
+const sane = (p) => !!p && (p[23].y + p[24].y) / 2 > (p[11].y + p[12].y) / 2 - 0.15;
 const area = (A) => (A[2] - A[0]) * (A[3] - A[1]);
 const iou = (A, B) => { const w = Math.max(0, Math.min(A[2], B[2]) - Math.max(A[0], B[0])), h = Math.max(0, Math.min(A[3], B[3]) - Math.max(A[1], B[1])), I = w * h; return I / (area(A) + area(B) - I || 1); };
 async function readFrames(video, lm, duration, fps, pad, onProgress, probe) {
@@ -395,7 +397,7 @@ async function readFrames(video, lm, duration, fps, pad, onProgress, probe) {
     let k = 0; const poses = r.landmarks || [], boxes = poses.map(box);
     if (poses.length > 1) k = prevBox ? boxes.reduce((bi, B, j) => iou(B, prevBox) > iou(boxes[bi], prevBox) ? j : bi, 0) : boxes.reduce((bi, B, j) => area(B) > area(boxes[bi]) ? j : bi, 0);
     if (poses[k]) prevBox = boxes[k];
-    const p = poses[k];
+    const p = sane(poses[k]) ? poses[k] : null;
     if (p) {
       hits++;
       const map = (q) => ({ x: (q.x * canvas.width - ox) / fw, y: (q.y * canvas.height - oy) / fh, v: q.visibility || 0 });
@@ -436,7 +438,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
       try { lm.close(); } catch (e) {}
       if (again.hits > read.hits) { read = again; read.padded = true; }
     }
-    if (read.hits < read.tried * 0.5) throw new Error("PerfectForm.Ai couldn't find you in most of the video. Film with your whole body in frame.");
+    if (read.hits < read.tried * 0.5) throw new Error("PerfectForm.Ai couldn't find you in most of the video. Step back until your head and feet are in view, then film again.");
     onProgress && onProgress(1, "Cleaning up the tracking");
     const res = buildTracking(read.samples, read.times, { aspect, duration, fps, cfg, exercise, width: video.videoWidth, height: video.videoHeight, smooth: opts.smooth, padded: !!read.padded, model, dups: read.dups, dup: read.dup });
     if (opts.debug) { res._samples = read.samples; res._times = read.times; }
@@ -572,13 +574,19 @@ function euro(minCutoff = 0.5, beta = 10, dCutoff = 1) {
 // Live rig on the camera preview while recording. Both sides, only the joints the exercise uses,
 // live angles and arcs (green once the target / full range is reached). Detection runs on each new
 // camera frame; drawing runs at the display rate from the filtered points. Returns stop().
-export async function liveRig(video, canvas, cfg) {
+export async function liveRig(video, canvas, cfg, o = {}) {
   cfg = cfg || EXERCISES["Biceps curl"];
   const lm = await getLandmarker("VIDEO", MODEL_LIVE), ctx = canvas.getContext("2d"), parts = PARTS[cfg.joint] || KEYS, tri = TRIPLE[cfg.joint];
   const bones = BONES.filter(([p, q]) => parts.includes(p) && parts.includes(q));
   const lim = cfg.target != null ? cfg.target : ("full" in cfg ? cfg.full : FULL[cfg.ecc][cfg.joint]), open = cfg.ecc === "open";
   const F = {}, VS = {}; [0, 1].forEach((sd) => parts.forEach((k) => { F[sd + k + "x"] = euro(); F[sd + k + "y"] = euro(); }));
   let stopped = false, raf = 0, seen = 0, state = null, last = -1, torso = 0, rate = 30, lastT = 0;
+  // Close-ups (a laptop at a desk) are read with a black margin around the picture, as recorded videos are.
+  // The margin switches only after a run of misses, so tracking doesn't jump between the two.
+  const pc = document.createElement("canvas"), pg = pc.getContext("2d");
+  let pad = 1, miss = 0, guide = null;
+  const tell = (t) => { if (t !== guide) { guide = t; o.onGuide && o.onGuide(t); } };
+  const STEP_BACK = cfg.joint === "knee" || cfg.joint === "hip" ? "Step back until your head and feet are in view" : "Step back until your head and hips are in view";
   // Live rep counter, per side. The angle has to reverse by a set amount (25°, or a third of the recent range)
   // at each end, so wobble isn't counted. A rep is a lift from the bottom back to the top. At each end the
   // position is checked: full extension or depth at the bottom, lockout at the top of presses and squats.
@@ -589,7 +597,7 @@ export async function liveRig(video, canvas, cfg) {
     if (bottom) {
       c.bottom = true; c.bv = a; if (lim == null) return;
       const short = Math.max(0, open ? lim - a : a - lim), word = open ? "extension" : "depth";
-      say(sd, short === 0 ? `✓ Full ${word} · ${a}°` : short <= NEAR ? `≈ Near-full ${word} · ${a}°` : open ? `✕ Straighten fully · ${a}°` : `✕ Go deeper · ${a}°`, short === 0 ? "ok" : short <= NEAR ? "near" : "bad", now);
+      say(sd, short === 0 ? `✓ Good ${word} · ${a}°` : short <= NEAR ? `≈ Almost full ${word} · ${a}°` : open ? `✕ Straighten fully · ${a}°` : `✕ Go deeper · ${a}°`, short === 0 ? "ok" : short <= NEAR ? "near" : "bad", now);
     } else if (c.bottom) {
       c.bottom = false; c.reps++;
       if (lk != null) say(sd, a >= lk ? `✓ Locked out · ${a}°` : `✕ Lock out at the top · ${a}°`, a >= lk ? "ok" : "bad", now);
@@ -620,8 +628,19 @@ export async function liveRig(video, canvas, cfg) {
     if (stopped) return;
     if (video.readyState >= 2 && video.videoWidth && video.currentTime !== last) {
       last = video.currentTime;
-      let r = null; try { r = lm.detectForVideo(video, (clock = Math.max(clock + 1, Math.round(performance.now())))); } catch (e) {}
-      const p = r && r.landmarks && r.landmarks[0], now = performance.now() / 1000, aspect = video.videoWidth / video.videoHeight;
+      const W = video.videoWidth, H = video.videoHeight, k = Math.min(1, 960 / Math.max(W, H)), fw = W * k, fh = H * k;
+      if (pc.width !== Math.round(fw * pad) || pc.height !== Math.round(fh * pad)) { pc.width = Math.round(fw * pad); pc.height = Math.round(fh * pad); }
+      const ox = (pc.width - fw) / 2, oy = (pc.height - fh) / 2;
+      pg.fillStyle = "#000"; pg.fillRect(0, 0, pc.width, pc.height); pg.drawImage(video, ox, oy, fw, fh);
+      let r = null; try { r = lm.detectForVideo(pc, (clock = Math.max(clock + 1, Math.round(performance.now())))); } catch (e) {}
+      let p = r && r.landmarks && r.landmarks[0];
+      p = sane(p) ? p.map((q) => ({ x: (q.x * pc.width - ox) / fw, y: (q.y * pc.height - oy) / fh, visibility: q.visibility })) : null;
+      if (!p) { if (++miss >= 10) { pad = pad === 1 ? 1.5 : 1; miss = 0; } } else miss = 0;
+      // one line of guidance: nobody found, the head out of view, or neither side shows every joint this
+      // exercise needs (side-on, the far side is hidden, so one fully seen side is enough)
+      const inView = (q) => (q.visibility || 0) >= 0.5 && q.y > 0.01 && q.y < 0.99;
+      tell(!p || !inView(p[0]) || ![0, 1].some((sd) => parts.every((key) => inView(p[IDX[key][sd]]))) ? STEP_BACK : "");
+      const now = performance.now() / 1000, aspect = W / H;
       if (p) {
         if (lastT) rate += 0.1 * (1 / Math.max(1e-3, now - lastT) - rate); lastT = now;
         // body scale (torso length, slowly updated) so the filter works in body units, not pixels
@@ -656,7 +675,7 @@ export async function liveRig(video, canvas, cfg) {
     // keep the last rig on screen through a brief detection miss instead of flickering
     if (!state || performance.now() - seen > 600) return;
     const vw = video.videoWidth, vh = video.videoHeight, sc = Math.min(cw / vw, ch / vh), ox = (cw - vw * sc) / 2, oy = (ch - vh * sc) / 2;
-    const mirror = getComputedStyle(video).transform.includes("-1");
+    const mirror = /^matrix\(-1,/.test(getComputedStyle(video).transform);
     const X = (q) => [mirror ? cw - (ox + q[0] * vw * sc) : ox + q[0] * vw * sc, oy + q[1] * vh * sc];
     ctx.lineCap = "round";
     [0, 1].forEach((sd) => {
@@ -700,7 +719,17 @@ export async function liveRig(video, canvas, cfg) {
 // Single-image detection at full resolution, used by Configure Rig's "Auto-align this frame".
 export async function detectImage(source) {
   const lm = await getLandmarker("IMAGE", MODEL_LIVE, 1, 0.3);
-  try { const r = lm.detect(source); return r.landmarks && r.landmarks[0] ? r.landmarks[0] : null; } finally { try { lm.close(); } catch (e) {} }
+  try {
+    // a close-up is read again with a black margin around it, as recorded videos are
+    const W = source.width, H = source.height;
+    for (const pad of [1, 1.5]) {
+      const c = document.createElement("canvas"); c.width = Math.round(W * pad); c.height = Math.round(H * pad);
+      const g = c.getContext("2d"), ox = (c.width - W) / 2, oy = (c.height - H) / 2; g.fillStyle = "#000"; g.fillRect(0, 0, c.width, c.height); g.drawImage(source, ox, oy);
+      const r = lm.detect(c), p = r.landmarks && r.landmarks[0];
+      if (sane(p)) return p.map((q) => ({ ...q, x: (q.x * c.width - ox) / W, y: (q.y * c.height - oy) / H }));
+    }
+    return null;
+  } finally { try { lm.close(); } catch (e) {} }
 }
 
 // Camera angle from the 3D body model: the direction of the shoulder and hip lines in body space
@@ -936,7 +965,8 @@ export function compute(t) {
   const J = JOINT_NAME[cfg.joint], F = [], est = fitness === "poor" ? " (estimate)" : "", jl = J.toLowerCase();
   const sideLine = (s) => `${s.side === "left" ? "Left" : "Right"} ${jl}: ${s.metrics.reps} rep${s.metrics.reps === 1 ? "" : "s"}, ${s.metrics.angle_min}°–${s.metrics.angle_max}° (range ${s.metrics.rom}°)` +
     (s.metrics.eccentric_s != null ? `, lowering ${s.metrics.eccentric_s} s` : "") + (s.metrics.concentric_s != null ? `, lifting ${s.metrics.concentric_s} s` : "") + est + ".";
-  const shownSides = imb.status === "ok" ? ["left", "right"] : [main];
+  // left vs right is no longer reported: the findings describe the main side only
+  const shownSides = [main];
   if (shownSides.length === 2) { F.push(`Both sides tracked.`); shownSides.forEach((k) => F.push(sideLine(S[k]))); }
   else {
     F.push(`${metrics.reps} rep${metrics.reps === 1 ? "" : "s"} detected on the ${main} side.`);
@@ -949,11 +979,8 @@ export function compute(t) {
   if (quick.length) F.push(`The lowering phase is quick${quick.length < 2 ? " on the " + quick[0] + " side" : ""}; 2–3 seconds keeps tension on the muscle.`);
   if (fitness !== "poor" && cfg.joint === "elbow" && cfg.ecc === "open" && shownSides.some((k) => S[k].metrics.angle_max < 170 && S[k].metrics.reps)) F.push(`The arm doesn't fully straighten at the bottom${shownSides.length === 2 ? " (" + shownSides.filter((k) => S[k].metrics.angle_max < 170 && S[k].metrics.reps).join(" and ") + ")" : ""}.`);
   if (fitness !== "poor" && cfg.joint === "knee" && metrics.angle_min > 100) F.push("Depth stops above parallel.");
-  if (imb.summary && (imb.status === "ok" || imb.status === "unilateral")) F.push(imb.summary);
   // with the body pointing at the camera the joint speeds are too rough for a strength estimate
   if (pointing && imb.strength) imb.strength = null;
-  if (imb.status === "ok" && imb.strength) F.push(imb.strength.text);
-  // the individual differences are listed in the left vs right table under the findings
   const reliable = (s) => fitness !== "poor" && !s.jumpy && !pointing;
   // rep verdicts: one line per side when both are shown (sides may move together or take turns)
   if (shownSides.length === 2) {
@@ -982,7 +1009,6 @@ export function compute(t) {
   if (metrics.confidence === "high" && metrics.drift != null && metrics.drift > 15) F.push(`Upper arm drifts about ${metrics.drift}° during the set. Keep the elbows pinned.`);
   if (M.jumpy) F.push(`The ${jl} point jumped between frames ${M.metrics.jumps} times, so PerfectForm.Ai probably lost the joint at moments. Check the rig with Configure Rig or film again with the joint in clear view.`);
   if (M.hidden.length) F.push(`Hard to see: ${M.hidden.join(", ")}. Measurements involving ${M.hidden.length > 1 ? "these joints" : "this joint"} are less reliable.`);
-  if (imb.status === "not-comparable" && imb.reason) F.push(imb.reason);
   if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure ${PLANES[plane].toLowerCase()}-plane movement reliably. ${ADVICE[plane]}`);
   else if (persp === "front" && !pointing) F.push("Front-on view: the recommended camera angle for the rig.");
   else if (fitness === "fair") F.push(`Camera angle is usable but not ideal. ${ADVICE[plane]}`);
@@ -1253,7 +1279,6 @@ function holdResult(t, cfg, S, M, metrics, fitness, plane, persp) {
   const av = Math.round(ang.reduce((a, b) => a + b, 0) / ang.length), spread = q(0.9) - q(0.1), leanSpread = metrics.lean[1] - metrics.lean[0];
   Object.assign(metrics, { reps: 0, eccentric_s: null, concentric_s: null, tut_s: t.duration, hold: true, angle_avg: av, angle_spread: spread });
   const F = [`Held for about ${t.duration} s.`, `${J} angle averages ${av}° and stays within ${spread}° (10th–90th percentile)${fitness === "poor" ? " (estimate)" : ""}.`];
-  if (t.imbalance && t.imbalance.hold && t.imbalance.status === "ok") F.push(t.imbalance.summary);
   F.push(spread <= 8 ? "Very steady position." : spread <= 15 ? "Mostly steady, with some movement." : "The position shifts noticeably during the hold.");
   if (metrics.confidence !== "low" && leanSpread > 8) F.push(`Torso angle changes ${leanSpread}° during the hold.`);
   if (M.jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames, so PerfectForm.Ai probably lost the joint at moments.`);
@@ -1303,10 +1328,73 @@ export function verdictText(r, top = true) {
   const lk = r.lock == null || !top ? "" : r.locked ? " · lockout ✓" : ` · no lockout (${r.lock}°)`;
   if (r.target != null) return (r.full ? `✓ ${r.target}° reached · ${r.angle}°` : `✕ ${r.angle}° · target ${r.target}°`) + lk;
   if (!r.label) return r.lock == null ? "" : (r.locked ? "✓ Locked out · " : "✕ No lockout · ") + r.lock + "°";
-  return (r.full ? "✓ Full " : r.near ? "≈ Near-full " : "✕ Partial ") + r.label.toLowerCase() + " · " + r.angle + "°" + (r.full ? "" : ` (${r.short}° short)`) + lk;
+  return (r.full ? "✓ Good " : r.near ? "≈ Almost " : "✕ Partial ") + r.label.toLowerCase() + " · " + r.angle + "°" + (r.full ? "" : ` (${r.short}° short)`) + lk;
 }
 // Why the rig checks the end of every rep (shown next to the per-rep verdicts)
 export const FULL_RANGE_NOTE = "Why full extension matters: finishing each rep with the arm or leg straight, and reaching full depth on squats and presses, trains the muscle through its whole working range. Strength is built mostly in the range you train, so cutting reps short leaves the end range weaker. Training at long muscle lengths is linked to as much or more muscle growth than shorter partial reps, and it keeps the joint used to its full range. Full extension means straight and controlled, not snapping into the joint.";
+
+// The simple result a member sees first: exercise, rep count, a verdict per rep (Good / Almost / Partial) and
+// the ONE thing to fix. Reads only saved fields, so older analyses and Configure Rig corrections work too.
+// The tip follows a fixed order: filming problems first (nothing else can be trusted without them), then range
+// of motion, then control and tempo, then praise.
+export function simpleSummary(t) {
+  if (!t || t.failed) return null;
+  const cfg = t.cfg || EXERCISES[t.exercise] || {}, m = t.metrics || {}, open = cfg.ecc === "open";
+  const J = (JOINT_NAME[cfg.joint] || "joint").toLowerCase(), limb = cfg.joint === "knee" || cfg.joint === "hip" ? "leg" : "arm";
+  const reliable = m.fit !== "poor" && !m.jumpy && !m.pointing;
+  const gradeOf = (r) => {
+    if (r.target != null) return r.full ? "Good" : r.short <= NEAR ? "Almost" : "Partial";
+    if (r.label) return r.full ? (r.locked === false ? "Almost" : "Good") : r.near ? "Almost" : "Partial";
+    if (r.lock != null) return r.locked ? "Good" : "Almost";
+    return null;
+  };
+  const list = Array.isArray(t.reps) ? t.reps : [];
+  const reps = !reliable || cfg.hold ? [] : list.map((r, i) => ({ n: i + 1, grade: gradeOf(r) })).filter((x) => x.grade);
+  const count = list.length || Number(m.reps) || 0;
+  const out = { exercise: t.exercise || "", hold: !!cfg.hold, count, duration: t.duration, reps, tip: "" };
+  const tip = (x) => { out.tip = x; return out; };
+  if (t.match && t.match.text) return tip(t.match.text);
+  if (m.missing && m.missing.length) return tip(`Film with your ${m.missing.join(" and ").toLowerCase()} in frame for the whole set.`);
+  if (m.pointing) return tip("Film side-on for this exercise so the rig can measure it.");
+  if (m.fit === "poor") return tip(ADVICE[t.plane || cfg.plane] || "Film from a different angle with your whole body in frame.");
+  if (m.jumpy) return tip(`Film again with your ${J} in clear view so the rig can follow it.`);
+  const leanD = Array.isArray(m.lean) ? m.lean[1] - m.lean[0] : 0;
+  if (cfg.hold) {
+    if (m.angle_spread > 15) return tip("Hold the position stiller.");
+    if (m.confidence !== "low" && leanD > 8) return tip("Keep your torso still during the hold.");
+    return tip("Solid hold. Try holding it a little longer next time.");
+  }
+  if (!count) return tip("No reps were found. Film the whole set with your whole body in view.");
+  const part = reps.some((r) => r.grade === "Partial"), almost = reps.some((r) => r.grade === "Almost");
+  const range = cfg.target != null ? `Reach ${cfg.target}° on every rep.` : open ? `Straighten your ${limb} fully at the bottom of every rep.` : "Go deeper on every rep.";
+  if (part) return tip(range);
+  const swing = !!cfg.drift || (cfg.joint === "shoulder" && cfg.ecc === "close" && !/\brow\b/i.test(t.exercise || ""));
+  if (swing && m.confidence === "high" && leanD > 10) return tip("Keep your torso still. Don't swing the weight up.");
+  if (m.confidence === "high" && m.drift != null && m.drift > 15) return tip("Keep your elbows pinned to your sides.");
+  if (list.some((r) => r.locked === false)) return tip(`Finish each rep with your ${limb} straight at the top.`);
+  if (m.eccentric_s != null && m.eccentric_s < 1.5) return tip("Slow down on the way down: take 2–3 seconds.");
+  if (almost) return tip("Almost there. " + range);
+  return tip("Great set. Keep the same range and tempo next time.");
+}
+
+// The simple result card: headline, one chip per rep, the tip, and a closed "See details" holding the rest.
+export function simpleView(t, details, opts = {}) {
+  const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const s = simpleSummary(t), box = mk("div", "pf-simple");
+  if (s) {
+    box.append(mk("p", "pf-simple-head", (s.exercise ? s.exercise + " · " : "") + (s.hold ? `held ${s.duration} s` : `${s.count} rep${s.count === 1 ? "" : "s"}`)));
+    if (s.reps.length) {
+      const row = mk("ol", "pf-reps");
+      s.reps.forEach((r) => row.append(mk("li", "pf-rep " + r.grade.toLowerCase(), "Rep " + r.n + " " + (r.grade === "Good" ? "✓ " : r.grade === "Almost" ? "≈ " : "✕ ") + r.grade)));
+      box.append(row);
+    }
+    if (s.tip) { const p = mk("p", "pf-tip"); p.append(mk("b", null, "Fix this next: "), s.tip); box.append(p); }
+  }
+  const d = mk("details", "pf-details"); if (opts.open) d.open = true;
+  d.append(mk("summary", null, "See details"), ...(details || []).filter(Boolean));
+  box.append(d);
+  return box;
+}
 
 // Player with rig overlay, rig toggle and Configure Rig. opts.onSave(tracking) persists corrections.
 export function mountPlayer(container, src, tracking, opts = {}) {
@@ -1349,7 +1437,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     if (!has()) { conf.hidden = true; return; }
     const m = tracking.metrics; conf.hidden = false;
     conf.className = "rig-conf " + m.confidence;
-    conf.textContent = "Confidence " + m.confidence + (both(tracking) && tracking.imbalance && tracking.imbalance.status === "ok" ? " · both sides" : "") + " · " + (tracking.perspective === tracking.perspective_auto && tracking.view_label ? tracking.view_label.split(" · ")[0] : PERSPECTIVES[tracking.perspective || "left"]) + (m.target != null ? " · target " + m.target + "°" : "");
+    conf.textContent = "Confidence " + m.confidence + " · " + (tracking.perspective === tracking.perspective_auto && tracking.view_label ? tracking.view_label.split(" · ")[0] : PERSPECTIVES[tracking.perspective || "left"]) + (m.target != null ? " · target " + m.target + "°" : "");
   }
 
   function size() {
