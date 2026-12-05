@@ -129,21 +129,36 @@ While the Vercel env var `SITE_ACCESS_KEY` is set, `middleware.js` shows everyon
 Open `https://emersonrochaperformance.com/?access=<SITE_ACCESS_KEY>` once on each device/browser to see the real site (lasts a year; `?access=off` signs that browser out).
 To launch publicly: Vercel → mr-shoulders → Settings → Environment Variables → delete `SITE_ACCESS_KEY` → Deployments → Redeploy.
 
-## RIG membership ($19.99/month, 7-day free trial)
+## RIG membership ($19.99/month)
 
-Self-guided members sign up from the homepage `#rig` section. Flow: email → `api/rig-checkout` → Stripe Checkout → Stripe calls `api/stripe-webhook` → a `clients` row with `plan = 'rig'` is created and a welcome email is sent → the member creates their login with the same email. Access lasts while the Stripe subscription is trialing, active or past_due (enforced in the database by `my_client_id()`).
+RIG is the self-guided membership: logging, goals, habits and Form.AI. It's $19.99/month for everyone, billed from the day they join and every month until they cancel. There's no free trial. Members cancel from Account → Manage membership and keep access until the end of the month they've paid for. Personalized coaching is a separate product with its own prices.
+
+Flow: email in the homepage `#rig` section → `api/rig-checkout` → Stripe Checkout (charges $19.99 that day) → Stripe calls `api/stripe-webhook` → a `clients` row with `plan = 'rig'` is created and a welcome email is sent → the member creates their login with the same email. Access lasts while the Stripe subscription is active or past_due (enforced in the database by `my_client_id()`; `trialing` still counts, but only old test data has it).
+
+### Free analysis (instead of a trial)
+
+Anyone can try one Form.AI exercise analysis before joining, at emersonrochaperformance.com/rig/try (`rig/try.html`):
+
+- They enter their email first. `api/rig-demo` checks it: members are sent to log in, everyone else gets one free analysis per email.
+- The analysis runs on their own device. The video is never uploaded.
+- It counts as used only once an analysis succeeds, so a video that fails doesn't use it up.
+- One per email is a soft limit: someone with a second email address can try again. That's accepted, since nothing costly runs on the server.
+- Each email is saved in the `rig_demos` table (Supabase → Table Editor → `rig_demos`) with when they tried it and which exercise. Only you can read it. If you plan to email these people, say so in `privacy.html` first.
 
 Setup, once:
-1. Database: run `supabase/rig.sql` (after `schema.sql`).
-2. Vercel env vars: `STRIPE_SECRET_KEY` (sk_live_…) and `STRIPE_WEBHOOK_SECRET` (whsec_…). Optional `STRIPE_RIG_PRICE_ID`; without it checkout uses $19.99/month directly.
+1. Database: run `supabase/rig.sql` (after `schema.sql`), then `supabase/rig-demo.sql` for the free analysis (it's also in `setup-all-in-one.sql`). Until `rig-demo.sql` is run, /rig/try says the free analysis isn't available yet.
+2. Vercel env vars: `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API → service_role; server only, never in the browser), `STRIPE_SECRET_KEY` (sk_live_…) and `STRIPE_WEBHOOK_SECRET` (whsec_…). Optional `STRIPE_RIG_PRICE_ID` (a $19.99/month recurring price, no trial); without it checkout uses $19.99/month directly. Optional `RIG_DEMO_SECRET`: any long random string, used to sign free-analysis links. Without it, a key is derived from `SUPABASE_SERVICE_ROLE_KEY`. Changing either only restarts analyses that are in progress.
 3. Stripe → Developers → Webhooks → add endpoint `https://emersonrochaperformance.com/api/stripe-webhook` with events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`.
-4. Stripe → Settings → Billing → Customer portal: turn on cancel and payment-method updates (used by Account → Manage membership).
+4. Stripe → Settings → Billing → Customer portal: turn on cancel and payment-method updates (used by Account → Manage membership), and set cancellations to happen at the end of the billing period, so members keep access to the end of the paid month.
 
-The webhook path is exempt from private mode; it only accepts requests signed with `STRIPE_WEBHOOK_SECRET`.
+Until `STRIPE_SECRET_KEY` is set, joining answers "Memberships open soon". The free analysis doesn't need Stripe.
+
+The webhook path is exempt from private mode; it only accepts requests signed with `STRIPE_WEBHOOK_SECRET`. `api/rig-demo` is blocked in private mode like the rest of the API, so /rig/try only works in browsers that have unlocked the site.
+
+Moving a RIG member to coaching: Coach dashboard → pick them → Move to coaching (cancels their RIG subscription right away; data stays). The rest of the month they paid for isn't refunded automatically; refund it from Stripe if you want to.
 
 ## Client details and BMI
 
 Coach dashboard → **Details** tab, and the member's **Account** tab: height (cm or ft + in), weight, birth date (age), sex, dominant side, training experience, injuries and limitations, and preferred units. BMI is shown from height and the latest weigh-in with the WHO adult category (no adult category under 20, where growth charts apply) and always with the note that it's a light suggestion, not a verdict. Weigh-ins are the bodyweight entries in nutrition check-ins, so the card, the check-ins and the bodyweight chart agree. The form-video uploader has an optional **Weight used**; single-arm sets filmed on both sides with a weight give an estimated 1-rep max per side in the left vs right history (Epley; an estimate, not a strength test).
 
 Setup, once: run `supabase/profile.sql` in the Supabase SQL editor (after `schema.sql` and `rig.sql`; it's also in `setup-all-in-one.sql`). Until it's run, the Details card can't save but everything else keeps working, and videos save without the weight.
-Moving a RIG member to coaching: Coach dashboard → pick them → Move to coaching (cancels their RIG subscription; data stays).
