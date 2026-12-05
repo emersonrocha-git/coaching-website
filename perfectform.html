@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%230E0E0E' color='%230E0E0E'%3E%3Cpath d='M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5' fill='none' stroke='currentColor' stroke-width='7.6'/%3E%3Cpath d='M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z'/%3E%3Cpath d='M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z'/%3E%3Ccircle cx='32' cy='8.6' r='5.4'/%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<title>PerfectForm.Ai · Emerson Rocha Performance</title>
+<meta name="description" content="PerfectForm.Ai measures every rep of your training videos: joint angles, range of motion, reps, tempo and left vs right, right on your device. $19.99/month with RIG, or try one analysis free.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PerfectForm.Ai: see every rep clearly">
+<meta property="og:description" content="Film a set on your phone. PerfectForm.Ai tracks your joints, counts your reps and measures your range on each side. $19.99/month, or try one analysis free.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+/* PerfectForm.Ai showcase: the same matte greyscale look as the homepage. */
+:root {
+  --bg: #0A0A0A; --surface: #141414; --ink: #ECECEC; --muted: #A6A6A6; --line: rgb(255 255 255 / .09);
+  --body: #E6E6E6; --mind: #A8A8A8; --on-accent: #0A0A0A;
+  --silver: linear-gradient(180deg, #F7F7F7 0%, #D9D9D9 48%, #B9B9B9 100%);
+  --card: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%);
+  --shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 24px 48px -24px rgb(0 0 0 / .9);
+  color-scheme: dark;
+  --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-text: "Instrument Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --step--1: .8125rem; --step-0: 1rem; --step-1: 1.1875rem; --step-2: 1.5rem;
+  --step-3: clamp(1.75rem, 1.2rem + 2vw, 2.5rem); --step-4: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+  --radius: 6px;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px)); --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+  --msp-load-bg: #0A0A0A; --msp-load-ink: #E6E6E6; --msp-load-shine: #6A6A6A;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; color: var(--ink); font-family: var(--f-text); font-size: var(--step-0); line-height: 1.6; -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1200px 560px at 15% -10%, rgb(255 255 255 / .12), transparent 60%),
+    radial-gradient(800px 520px at 100% 22%, rgb(255 255 255 / .06), transparent 62%),
+    linear-gradient(180deg, #111111 0%, #0A0A0A 40%, #080808 100%);
+  background-color: var(--bg); background-attachment: fixed;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.02; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-size: var(--step-3); font-weight: 800; font-stretch: 112%; }
+h3 { font-size: var(--step-1); font-weight: 700; line-height: 1.2; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--body); outline-offset: 3px; border-radius: 3px; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.eyebrow { font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: var(--step-1); color: var(--muted); max-width: 58ch; }
+section { padding-block: clamp(56px, 8vw, 104px); }
+.section-head { display: grid; gap: 14px; margin-bottom: clamp(28px, 4vw, 48px); max-width: 720px; }
+.metal { background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 600 var(--step-0)/1 var(--f-text); text-decoration: none; cursor: pointer;
+  padding: 15px 22px; border-radius: var(--radius); border: 1.5px solid transparent; transition: transform .15s ease; }
+.btn-primary { background: var(--silver); color: #0A0A0A; box-shadow: inset 0 1px 0 #fff, 0 10px 24px -14px rgb(255 255 255 / .35); position: relative; overflow: hidden; }
+.btn-primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .65) 50%, transparent 70%); transform: translateX(-120%); transition: transform .6s ease; }
+.btn-primary:hover { transform: translateY(-1px); }
+.btn-primary:hover::after { transform: translateX(120%); }
+.btn-primary:disabled { opacity: .6; cursor: progress; }
+.btn-ghost { background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / .01)); border-color: rgb(255 255 255 / .16); color: var(--ink); }
+.btn-ghost:hover { border-color: rgb(255 255 255 / .38); }
+.btn svg { width: 18px; height: 18px; }
+
+/* header */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgb(10 10 10 / .78); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-stretch: 118%; font-size: 1.125rem; letter-spacing: .01em; }
+.logo-text { display: grid; line-height: 1; gap: 4px; }
+.logo-name { font-weight: 900; font-size: 1.125rem; white-space: nowrap; }
+.logo-sub { white-space: nowrap; font-weight: 500; font-stretch: 125%; font-size: .625rem; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
+.logo-ai { color: var(--body); font-weight: 800; letter-spacing: .14em; white-space: nowrap; }
+.logo-mark { width: 34px; height: 34px; flex: none; }
+.nav { display: flex; align-items: center; gap: 28px; }
+.nav a { white-space: nowrap; text-decoration: none; font-size: .9375rem; color: var(--muted); }
+.nav a:hover { color: var(--ink); }
+.bar .btn { padding: 11px 16px; font-size: .9375rem; }
+.bar-actions { display: flex; gap: 8px; flex: none; }
+@media (max-width: 900px) { .nav { display: none; } }
+@media (max-width: 420px) { .bar .btn { padding: 9px 11px; font-size: .8125rem; } .bar .wrap { gap: 8px; } .logo { gap: 7px; } .logo-mark { width: 28px; height: 28px; } .logo-name { font-size: .9375rem; } .logo-sub { font-size: .5rem; letter-spacing: .26em; } }
+/* the longer brand name: "+ PerfectForm.Ai" moves to its own line on phones */
+@media (max-width: 520px) { .logo-sub .logo-ai { display: block; margin-top: 4px; letter-spacing: .2em; } }
+@media (max-width: 380px) { .bar-actions { gap: 5px; } .logo-mark { width: 24px; height: 24px; } .logo { gap: 6px; } .logo-name { font-size: .8125rem; } .logo-sub { letter-spacing: .2em; } .bar .btn { padding: 8px 9px; } }
+
+/* hero */
+.hero { padding-block: clamp(36px, 6vw, 80px) clamp(56px, 8vw, 96px); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 6vw, 72px); align-items: center; }
+@media (max-width: 860px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+.hero-copy { display: grid; gap: 22px; min-width: 0; }
+.hero h1 { font-size: var(--step-4); font-weight: 900; font-stretch: 118%; letter-spacing: -.025em; line-height: .95; background: linear-gradient(180deg, #FFFFFF 0%, #DADADA 55%, #9E9E9E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brandmark { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; letter-spacing: .14em; text-transform: uppercase; font-size: .875rem; }
+.brandmark span { color: var(--muted); font-weight: 500; letter-spacing: .2em; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: var(--step--1); color: var(--muted); margin: 0; padding: 0; list-style: none; }
+.hero-facts li { display: inline-flex; align-items: center; gap: 8px; }
+.hero-facts li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mind); }
+.player-wrap { margin: 0; display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.player { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 842 / 1080; width: 100%; max-width: 420px; max-height: 78vh; border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 30px 60px -28px rgb(255 255 255 / .12); }
+.player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.player-wrap figcaption { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); text-align: center; }
+
+/* what it measures */
+.measures { background: linear-gradient(115deg, rgb(255 255 255 / .05) 0%, transparent 40%), linear-gradient(180deg, #202020 0%, #171717 100%); border-block: 1px solid var(--line); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.feat { display: grid; gap: 10px; align-content: start; padding: 22px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.feat .k { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .1em; color: var(--muted); }
+.feat p { color: var(--muted); font-size: .9375rem; }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid #8A8A8A; }
+@media (max-width: 760px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.step { padding: 20px 24px 8px 0; display: grid; gap: 10px; align-content: start; }
+.step .n { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 2.25rem; color: var(--body); line-height: 1; }
+.step p { color: var(--muted); font-size: .9375rem; }
+
+/* trust */
+.trust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: clamp(28px, 4vw, 44px); }
+@media (max-width: 700px) { .trust { grid-template-columns: minmax(0, 1fr); } }
+.trust div { padding: 20px 22px; border-radius: 12px; border: 1px solid var(--line); display: grid; gap: 8px; }
+.trust p { color: var(--muted); font-size: .9375rem; }
+
+/* join */
+.join { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+.join .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+@media (max-width: 900px) { .join .wrap { grid-template-columns: minmax(0, 1fr); } }
+.join-copy { display: grid; gap: 16px; min-width: 0; }
+.checks { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.checks li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
+.checks svg { width: 16px; height: 16px; margin-top: 4px; color: var(--mind); }
+.buy { display: grid; gap: 18px; padding: clamp(22px, 3vw, 32px); border: 1px solid rgb(255 255 255 / .22); border-radius: 12px; background: linear-gradient(150deg, #2E2E2E 0%, #1F1F1F 50%, #151515 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 30px 60px -28px rgb(255 255 255 / .12); min-width: 0; }
+.buy-tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.price { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.price b { font-family: var(--f-display); font-size: 3rem; font-weight: 800; line-height: 1; }
+.price span { color: var(--muted); font-size: .9375rem; }
+.billing { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+.join-form { display: grid; gap: 10px; }
+.join-form label { font-size: .875rem; font-weight: 600; }
+.join-form input { width: 100%; font: inherit; font-size: 1rem; padding: 13px 14px; border-radius: 8px; border: 1px solid rgb(255 255 255 / .12); background: #0C0C0C; color: var(--ink); }
+.join-form input:focus { border-color: rgb(255 255 255 / .5); box-shadow: 0 0 0 3px rgb(255 255 255 / .08); outline: none; }
+.join-form .btn, .try .btn { width: 100%; }
+.msg { font-size: .875rem; color: var(--muted); }
+.msg.err { color: var(--ink); font-weight: 600; }
+.try { display: grid; gap: 8px; }
+.try p { font-size: .875rem; color: var(--muted); text-align: center; text-wrap: balance; }
+.fine { font-size: .8125rem; color: var(--muted); }
+.fine a, .alt a { color: var(--ink); }
+.alt { font-size: .875rem; color: var(--muted); }
+
+/* faq */
+.faq .wrap { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 64px); }
+@media (max-width: 860px) { .faq .wrap { grid-template-columns: minmax(0, 1fr); } }
+.faq-list { border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 32px 18px 0; position: relative; font-weight: 600; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 4px; top: 14px; font-size: 1.4rem; color: var(--muted); }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { padding: 0 0 18px; color: var(--muted); max-width: 64ch; }
+.faq details p a { color: var(--ink); }
+
+/* closing */
+.close { text-align: center; padding-block: clamp(56px, 8vw, 96px); background: radial-gradient(900px 400px at 50% 0%, rgb(255 255 255 / .07), transparent 60%), linear-gradient(180deg, #0E0E0E, #060606); border-top: 1px solid var(--line); }
+.close .wrap { display: grid; gap: 18px; justify-items: center; }
+.close .lede { margin-inline: auto; }
+.close .hero-actions { justify-content: center; }
+
+footer { padding-block: 40px; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .btn-primary::after { display: none; } }
+</style>
+<script src="/app/loader.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Emerson Rocha Performance + PerfectForm.Ai, home">
+      <svg class="logo-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5" fill="none" stroke="currentColor" stroke-width="7.6"/><path d="M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z"/><path d="M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z"/><circle cx="32" cy="8.6" r="5.4"/></svg>
+      <span class="logo-text"><span class="logo-name">Emerson Rocha</span><span class="logo-sub">Performance <span class="logo-ai">+ PerfectForm.Ai</span></span></span>
+    </a>
+    <nav class="nav" aria-label="PerfectForm.Ai">
+      <a href="#measures">What it measures</a>
+      <a href="#how">How it works</a>
+      <a href="#join">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="bar-actions"><a class="btn btn-ghost" href="/login/">Log in</a><a class="btn btn-primary" href="#join">Join</a></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="brandmark">PerfectForm.Ai <span>· AI form analysis</span></p>
+        <h1>See every rep clearly.</h1>
+        <p class="lede">Film a set on your phone. PerfectForm.Ai tracks your joints, counts your reps and measures your range on each side, so you know exactly what to work on next.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#join">Join for $19.99/month</a>
+          <a class="btn btn-ghost" href="/rig/try">Try one free analysis</a>
+        </div>
+        <ul class="hero-facts">
+          <li>Runs on your device</li>
+          <li>120+ exercises</li>
+          <li>Cancel any time</li>
+        </ul>
+      </div>
+      <figure class="player-wrap">
+        <div class="player">
+          <video src="img/curl.mp4" poster="img/curl-poster.jpg" width="842" height="1080" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" aria-label="A barbell curl filmed from the side. A tracking rig follows the shoulder, elbow and wrist and shows the elbow angle on every rep."></video>
+        </div>
+        <figcaption>The rig on a real set, following every rep.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="measures" id="measures">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What it measures</p>
+        <h2 class="metal">Clear feedback on every rep</h2>
+        <p class="lede">No more guessing whether a rep went all the way. PerfectForm.Ai turns each video into simple, rep-by-rep numbers you can use on your next set.</p>
+      </div>
+      <div class="grid">
+        <div class="feat"><span class="k">01</span><h3>Joint angles</h3><p>The angle at your elbow, knee, hip or shoulder, frame by frame, drawn right on your video.</p></div>
+        <div class="feat"><span class="k">02</span><h3>Every rep graded</h3><p>Full, near-full or partial range on each rep, with how many degrees short it stopped. Depth and lockout are checked too.</p></div>
+        <div class="feat"><span class="k">03</span><h3>Reps and tempo</h3><p>Reps counted for you, plus how long you take to lower the weight and to lift it.</p></div>
+        <div class="feat"><span class="k">04</span><h3>Left vs right</h3><p>Film facing the camera and each side is tracked separately, so you can see if one side is doing less.</p></div>
+        <div class="feat"><span class="k">05</span><h3>Live while you film</h3><p>Record in the app and the rig counts your reps on each side as you go.</p></div>
+        <div class="feat"><span class="k">06</span><h3>Your progress</h3><p>Every analysis is saved to your history, so you can see your range and balance change over time.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 class="metal">Three simple steps</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>Film</h3><p>Prop your phone up facing you with your whole body in frame, and record a set of up to 60 seconds. Side and back views work too.</p></div>
+        <div class="step"><span class="n">2</span><h3>Analyze</h3><p>PerfectForm.Ai works out the camera angle, checks the video matches your exercise and tracks the joints it uses, right on your device.</p></div>
+        <div class="step"><span class="n">3</span><h3>Improve</h3><p>See each rep's verdict, your angles, tempo and side-to-side balance, and take it into your next set.</p></div>
+      </div>
+      <div class="trust">
+        <div><h3>Private by design</h3><p>Tracking runs on your own device. Your videos stay in your profile, are never used to train AI, and you can delete them any time. The free analysis doesn't upload your video at all.</p></div>
+        <div><h3>Honest about accuracy</h3><p>Each analysis shows how confident it is and flags joints it couldn't see. The numbers are estimates from video, not a medical assessment.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="join" id="join">
+    <div class="wrap">
+      <div class="join-copy">
+        <p class="eyebrow">RIG membership</p>
+        <h2 class="metal">Everything for $19.99 a month</h2>
+        <p class="lede">PerfectForm.Ai comes with RIG, the self-guided membership: your form, your workouts and your progress in one place, on your own terms.</p>
+        <ul class="checks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>PerfectForm.Ai on your training videos: joint angles, range of motion, reps and tempo</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Left vs right comparison and history</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Workout and performance logging</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress analytics and your personal dashboard</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Goal setting and habit tracking</span></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Phone and desktop, installable as an app</span></li>
+        </ul>
+      </div>
+      <div class="buy">
+        <p class="buy-tag">RIG · includes PerfectForm.Ai</p>
+        <div class="price"><b>$19.99</b><span>/ month</span></div>
+        <p class="billing">Billed monthly from the day you join</p>
+        <form class="join-form" id="join-form" novalidate>
+          <label for="join-email">Email</label>
+          <input id="join-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+          <button class="btn btn-primary" type="submit">Join RIG</button>
+          <p class="msg" id="join-msg" role="status" hidden></p>
+        </form>
+        <div class="try">
+          <a class="btn btn-ghost" href="/rig/try">Try one free analysis</a>
+          <p>Run PerfectForm.Ai on one video of your own. No card needed.</p>
+        </div>
+        <p class="fine">$19.99/month, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you've paid for, and partial months aren't refunded. Payments are processed securely by Stripe. See the <a href="/terms">Terms</a>.</p>
+        <p class="alt">Want Emerson to build your plan and review your form? <a href="/#programs">Explore personalized coaching</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Questions</p>
+        <h2 class="metal">Good to know</h2>
+      </div>
+      <div class="faq-list">
+        <details><summary>What do I need?</summary><p>A phone or laptop camera and enough room to fit your whole body in frame. Facing the camera gives the best results, and PerfectForm.Ai tells you which angle it saw.</p></details>
+        <details><summary>Which exercises does it work with?</summary><p>More than 120, from squats, lunges and hinges to curls, presses, rows and pull-ups. Pick your exercise and PerfectForm.Ai checks that the video matches it.</p></details>
+        <details><summary>Can I try it first?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run PerfectForm.Ai on one video of your own, up to 60 seconds. No card needed, and the video never leaves your device.</p></details>
+        <details><summary>Can I cancel any time?</summary><p>Yes, from your account. You keep access until the end of the month you've paid for. Partial months aren't refunded.</p></details>
+        <details><summary>Is this the same as coaching?</summary><p>No. RIG is self-guided: you plan, log and track on your own with PerfectForm.Ai. With <a href="/#programs">personalized coaching</a>, Emerson builds your program and reviews your videos himself, and RIG is included.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <div class="wrap">
+      <h2 class="metal">Start with one set.</h2>
+      <p class="lede">See what your reps really look like, then build from there.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#join">Join for $19.99/month</a>
+        <a class="btn btn-ghost" href="/rig/try">Try one free analysis</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> Emerson Rocha Performance + PerfectForm.Ai · emersonrochaperformance.com</span>
+    <nav aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/#programs">Coaching</a>
+      <a href="/rig/try">Free analysis</a>
+      <a href="/login/">Log in</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var y = document.getElementById("year"); if (y) y.textContent = String(new Date().getFullYear());
+  // RIG: email -> Stripe Checkout ($19.99/month, billed from the day you join). Same flow as the homepage.
+  var f = document.getElementById("join-form"); if (!f) return;
+  var email = document.getElementById("join-email"), msg = document.getElementById("join-msg"), btn = f.querySelector("button");
+  function say(text, err, link) { msg.hidden = false; msg.className = "msg" + (err ? " err" : ""); msg.textContent = text; if (link) msg.append(" ", link); }
+  f.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var v = email.value.trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { email.focus(); return say("Enter your email to join RIG.", true); }
+    btn.disabled = true; say("Opening secure checkout…");
+    try {
+      var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.url) return location.assign(j.url);
+      btn.disabled = false;
+      if (j.login) { var a = document.createElement("a"); a.href = "/login/"; a.textContent = "Log in"; return say(j.error, false, a); }
+      say(j.error || "We couldn't start checkout. Try again in a minute.", true);
+    } catch (x) { btn.disabled = false; say("We couldn't reach checkout. Check your connection and try again.", true); }
+  });
+})();
+</script>
+<script>
+/* Private preview bar: shown only on browsers unlocked with the private access link. */
+(function(){if(!/(^|; )erp_preview=1/.test(document.cookie))return;var b=document.createElement("div");b.setAttribute("role","status");
+b.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#F5C451;color:#111;font:600 14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+b.innerHTML='<span>Private preview: only you can see this. The public sees “Coming soon”.</span><a href="/?access=off" style="color:#111;background:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;white-space:nowrap">See public view</a>';
+(document.body?document.body.appendChild(b):addEventListener("DOMContentLoaded",function(){document.body.appendChild(b);}));})();
+</script>
+</body>
+</html>

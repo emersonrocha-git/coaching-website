@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Try PerfectForm.Ai free · Emerson Rocha Performance</title>
+<meta name="description" content="Run PerfectForm.Ai on one of your own training videos for free. It measures joint angles, range of motion and reps on your device; the video is never uploaded.">
+<link rel="icon" href="/logo/mark-black.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ER Performance">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="/app/styles.css">
+<style>
+  .try-hero { display: grid; gap: 12px; max-width: 64ch; padding-top: 8px; }
+  .try-hero h1 { font-size: clamp(2rem, 1.3rem + 3.2vw, 3.1rem); line-height: 1.02; }
+  .try-hero .lede { color: var(--muted); font-size: 1.0625rem; }
+  .local { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; font-size: .9375rem; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); max-width: 640px; }
+  .local svg { width: 18px; height: 18px; margin-top: 3px; }
+  .flow { display: grid; gap: 20px; min-width: 0; scroll-margin-top: 76px; }
+  .narrow { max-width: 640px; width: 100%; }
+  .step-head { display: flex; align-items: baseline; gap: 10px; }
+  .step-head .n { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px; }
+  .who-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: .875rem; color: var(--muted); }
+  .who-line b { color: var(--ink); font-weight: 600; word-break: break-all; }
+  .msg { font-size: .875rem; color: var(--muted); }
+  .msg.err { color: #ff8a80; }
+  .fine { font-size: .8125rem; color: var(--muted); line-height: 1.5; }
+  .fine a, .msg a { color: var(--ink); }
+  .file-row { display: grid; gap: 8px; }
+  .file-row .btn { width: 100%; padding: 14px 16px; }
+  .file-name { font-family: var(--f-mono); font-size: .8125rem; color: var(--muted); overflow-wrap: anywhere; }
+  .go { width: 100%; padding: 15px 16px; font-size: 1rem; }
+  .prog { display: grid; gap: 8px; }
+  .prog-row { display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; }
+  .prog-row span:last-child { font-family: var(--f-mono); color: var(--muted); }
+  .results > .card { align-content: start; }
+  .range-note { margin: 0; padding: 12px 14px; border-left: 2px solid var(--ink); background: var(--sunk); border-radius: 0 8px 8px 0; font-size: .875rem; color: var(--muted); }
+  .price { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+  .price b { font-family: var(--f-display); font-size: 2.75rem; font-weight: 800; line-height: 1; }
+  .price span { color: var(--muted); }
+  .join { gap: 18px; }
+  .join .join-form { display: grid; gap: 10px; }
+  .join .join-form .btn { width: 100%; padding: 14px 16px; font-size: 1rem; }
+  @media (min-width: 820px) { .join { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; column-gap: 32px; } .join .join-copy { display: grid; gap: 12px; } }
+  @media (max-width: 819px) { .join .join-copy { display: grid; gap: 12px; } }
+  .gone { font-size: .875rem; color: var(--muted); }
+  .try-foot { color: var(--muted); font-size: .8125rem; display: flex; flex-wrap: wrap; gap: 6px 16px; padding-top: 8px; }
+  .try-foot a { color: var(--muted); }
+  .topbar .login-link { flex: none; }
+</style>
+<script src="/app/loader.js"></script>
+</head>
+<body>
+<div id="top"></div>
+<main class="wrap">
+  <section class="try-hero">
+    <p class="eyebrow">PerfectForm.Ai · Free analysis</p>
+    <h1>Try PerfectForm.Ai on your own set</h1>
+    <p class="lede">Pick the exercise, choose a video of one set, and PerfectForm.Ai measures your joint angles, range of motion and reps, rep by rep. One free analysis per email, no card needed.</p>
+  </section>
+  <p class="local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span><b>Your video stays on your device.</b> PerfectForm.Ai runs in your browser, so the video is never uploaded or saved.</span></p>
+  <div class="flow" id="flow" aria-live="polite"><noscript><p class="muted">Turn on JavaScript to use the free analysis.</p></noscript></div>
+  <footer class="try-foot"><span>© 2026 Emerson Rocha Performance</span><a href="/">Home</a><a href="/#rig">RIG membership</a><a href="/privacy.html">Privacy</a></footer>
+</main>
+<script src="/app/core.js"></script>
+<script>
+(function () {
+  var M = window.MSP, top = M.topbar("Free analysis");
+  top.querySelector(".wrap").appendChild(M.h("a", { class: "btn ghost small login-link", href: "/login/" }, "Log in"));
+  document.getElementById("top").replaceWith(top);
+})();
+</script>
+<script type="module" src="/rig/try.js"></script>
+<script>
+/* Private preview bar: shown only on browsers unlocked with the private access link. */
+(function(){if(!/(^|; )erp_preview=1/.test(document.cookie))return;var b=document.createElement("div");b.setAttribute("role","status");
+b.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#F5C451;color:#111;font:600 14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.45)";
+b.innerHTML='<span>Private preview: only you can see this. The public sees “Coming soon”.</span><a href="/?access=off" style="color:#111;background:#fff;padding:6px 12px;border-radius:999px;text-decoration:none;white-space:nowrap">See public view</a>';
+(document.body?document.body.appendChild(b):addEventListener("DOMContentLoaded",function(){document.body.appendChild(b);}));})();
+</script>
+</body>
+</html>

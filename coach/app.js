@@ -3,8 +3,9 @@
   "use strict";
   var M = window.MSP, V = window.MSPViews, h = M.h, clear = M.clear;
   var root = document.getElementById("app");
-  var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], view = "client", unread = {}, openThread = null;
-  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"]];
+  var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], leads = [], leadsMissing = false, view = "client", unread = {}, openThread = null;
+  var LIVE = ["trialing", "active", "past_due"];
+  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"], ["details", "Details"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   async function start() {
@@ -16,7 +17,7 @@
     email = s.user.email;
     var ok = (await sb.rpc("is_coach")).data;
     if (!ok) return location.replace(M.base + "/client/");
-    await loadClients(); await loadApps(); await loadUnread();
+    await loadClients(); await loadApps(); await loadLeads(); await loadUnread();
     MSPMessages.subscribe(sb, "client", onClientMessage, async function () { await loadUnread(); updateBadges(); });
     var last = store("msp-coach-client"); cur = clients.find(function (c) { return c.id === last; }) || clients[0] || null;
     tab = store("msp-coach-tab") || tab;
@@ -44,6 +45,8 @@
     if (view === "msgs" && !openThread) render();
   }
   async function loadApps() { var r = await sb.from("applications").select("*").order("created_at", { ascending: false }).limit(300); apps = r.error ? [] : r.data; }
+  // free analysis leads need supabase/rig-demo.sql; until it's run the list says so and nothing else changes
+  async function loadLeads() { var r = await sb.from("rig_demos").select("*").order("created_at", { ascending: false }).limit(500); leads = r.error ? [] : r.data || []; leadsMissing = !!r.error; }
   async function loadClients() { clients = M.check(await sb.from("clients").select("*").order("full_name")); }
   async function loadClient() {
     var id = cur.id;
@@ -54,22 +57,28 @@
       sb.from("nutrition_logs").select("*").eq("client_id", id).order("logged_on", { ascending: false }).limit(60),
       sb.from("goals").select("*").eq("client_id", id).order("updated_at", { ascending: false }),
       sb.from("form_videos").select("*").eq("client_id", id).order("created_at", { ascending: false }),
+      sb.from("client_profiles").select("*").eq("client_id", id).maybeSingle(),
     ]);
-    data = { workouts: M.check(r[0]), routines: M.check(r[1]), targets: M.check(r[2]), logs: M.check(r[3]), goals: M.check(r[4]), videos: M.check(r[5]) };
+    data = { workouts: M.check(r[0]), routines: M.check(r[1]), targets: M.check(r[2]), logs: M.check(r[3]), goals: M.check(r[4]), videos: M.check(r[5]),
+      // client details need supabase/profile.sql; until it's run the rest of the dashboard works as before
+      profile: r[6].error ? null : r[6].data, profileMissing: !!r[6].error };
   }
   async function refresh() { await loadClient(); render(); }
 
   function render() {
-    var picker = h("select", { id: "client-picker", "aria-label": "Client" }, clients.map(function (c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.plan === "rig" ? " · RIG" + (["trialing", "active", "past_due"].indexOf(c.sub_status) < 0 ? " (ended)" : c.sub_status === "trialing" ? " (trial)" : "") : "") + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }));
+    var picker = h("select", { id: "client-picker", "aria-label": "Client" }, clients.map(function (c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.plan === "rig" ? " · RIG" + (LIVE.indexOf(c.sub_status) < 0 ? " (ended)" : "") : "") + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }));
     picker.addEventListener("change", async function () { window.MSPLoader && MSPLoader.show(); cur = clients.find(function (c) { return c.id === picker.value; }); store("msp-coach-client", cur.id); await loadClient(); render(); window.MSPLoader && MSPLoader.hide(420); });
     var head = h("div", { class: "card" },
-      h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" })),
+      h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" }), detailsLine()),
         h("span", { class: "muted mono", text: clients.length + " client" + (clients.length === 1 ? "" : "s") })),
       clients.length ? h("label", { class: "f" }, "Client", picker) : null, cur && cur.plan === "rig" ? rigCard() : null, addClientForm());
     var newCount = apps.filter(function (x) { return x.status === "new"; }).length;
+    var weekLeads = leads.filter(function (l) { return Date.now() - new Date(l.created_at).getTime() < 7 * 864e5; }).length;
     head.appendChild(h("div", { class: "actions" },
       h("button", { class: "btn" + (view === "apps" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "apps" ? "client" : "apps"; render(); } },
         view === "apps" ? "Back to clients" : "Applications" + (newCount ? " (" + newCount + " new)" : "")),
+      h("button", { id: "leads-btn", class: "btn" + (view === "leads" ? "" : " ghost"), type: "button", onclick: async function () { window.MSPLoader && MSPLoader.flash(); if (view !== "leads") await loadLeads(); view = view === "leads" ? "client" : "leads"; render(); } },
+        view === "leads" ? "Back to clients" : "Free analysis leads" + (weekLeads ? " (" + weekLeads + " this week)" : "")),
       h("button", { id: "inbox-btn", class: "btn" + (view === "msgs" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "msgs" ? "client" : "msgs"; render(); } },
         view === "msgs" ? "Back to clients" : "Messages" + (totalUnread() ? " (" + totalUnread() + " new)" : "")),
       h("button", { class: "btn" + (view === "changelog" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "changelog" ? "client" : "changelog"; render(); } },
@@ -78,6 +87,7 @@
     var main = h("main", { class: "wrap" }, head);
     openThread = null;
     if (view === "apps") { main.appendChild(appsView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
+    if (view === "leads") { main.appendChild(leadsView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
     if (view === "changelog") { main.appendChild(changelogView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
     if (view === "msgs") { main.appendChild(inboxView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
     if (cur) {
@@ -86,7 +96,7 @@
         return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
       })));
       var panel = h("div", { class: "list" }); main.appendChild(panel);
-      ({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
+      (({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab, details: detailsTab })[tab] || logTab)(panel);
     }
     clear(root).append(M.topbar("Coach", signOut, email), main);
     updateBadges();
@@ -94,9 +104,12 @@
 
   // A self-guided RIG member ($19.99/month). Moving them to coaching cancels that subscription
   // (coaching includes RIG) and keeps everything they've logged.
+  // There's no free trial (billed from the day they join). Stripe can still report "trialing" on old
+  // test memberships: those show as active, with the first payment date.
   function rigCard() {
-    var st = { trialing: "free trial", active: "active", past_due: "payment due", canceled: "ended", unpaid: "unpaid" }[cur.sub_status] || cur.sub_status || "pending";
-    var when = cur.sub_status === "trialing" && cur.trial_ends_at ? "trial ends " + M.fmtDate(cur.trial_ends_at.slice(0, 10)) : cur.period_ends_at ? (cur.cancel_at_period_end ? "ends " : "renews ") + M.fmtDate(cur.period_ends_at.slice(0, 10)) : "";
+    var st = { trialing: "active", active: "active", past_due: "payment due", canceled: "ended", unpaid: "unpaid" }[cur.sub_status] || cur.sub_status || "pending";
+    var first = cur.sub_status === "trialing" && cur.trial_ends_at ? cur.trial_ends_at : null, end = first || cur.period_ends_at;
+    var when = end ? (cur.cancel_at_period_end ? "ends " : first ? "first payment " : "renews ") + M.fmtDate(end.slice(0, 10)) : "";
     var btn = h("button", { class: "btn small", type: "button", onclick: async function () {
       if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 RIG subscription is cancelled now (coaching includes RIG). Set up their coaching billing as usual.")) return;
       btn.disabled = true;
@@ -174,6 +187,33 @@
     return card;
   }
 
+  // ---------- Free analysis leads: emails entered at /rig/try for one free PerfectForm.Ai analysis (rig_demos).
+  // The video never leaves their device, so all that's saved is the email, the dates and the exercise.
+  function memberStatus(em) {
+    em = String(em || "").toLowerCase();
+    var c = clients.find(function (x) { return String(x.email || "").toLowerCase() === em; });
+    if (!c) return null;
+    if (c.plan === "rig") return LIVE.indexOf(c.sub_status) >= 0 ? ["RIG member", true] : ["RIG, ended", false];
+    return c.active ? ["Coaching client", true] : ["Coaching, inactive", false];
+  }
+  function leadsView() {
+    var joined = leads.filter(function (l) { var m = memberStatus(l.email); return m && m[1]; }).length;
+    var card = h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Free analysis leads" }),
+        h("span", { class: "muted mono", text: leads.length + " total · " + joined + " joined" })),
+      h("p", { class: "muted", text: "People who entered their email on the free analysis page (/rig/try) to run PerfectForm.Ai once. The video stays on their device, so only the email, the dates and the exercise are saved. The page tells them the email is kept so it stays one free analysis per email." }));
+    if (leadsMissing) { card.appendChild(h("p", { class: "trial-note", role: "status", text: "Free analysis leads need supabase/rig-demo.sql. Run it once in the Supabase SQL editor and they show up here." })); return card; }
+    if (!leads.length) { card.appendChild(h("div", { class: "empty", text: "No free analyses yet. They show up here as soon as someone enters their email on the free analysis page." })); return card; }
+    // one row per lead: email, then requested / used (+ exercise); membership on the right
+    card.appendChild(h("div", null, leads.map(function (l) {
+      var m = memberStatus(l.email);
+      var when = "Requested " + M.fmtDate(l.created_at) + " · " + (l.used_at ? "Used " + M.fmtDate(l.used_at) + (l.exercise ? " · " + l.exercise : "") : "Not used yet");
+      return h("div", { class: "kv lead" },
+        h("div", { style: "min-width:0" }, h("div", { class: "mono", style: "overflow-wrap:anywhere", text: l.email }), h("div", { class: "muted", style: "font-size:.875rem", text: when })),
+        m ? h("span", { class: "pill" + (m[1] ? " solid" : ""), style: "white-space:nowrap;align-self:center", text: m[0] }) : h("span", { class: "muted", style: "white-space:nowrap;align-self:center", text: "Not joined" }));
+    })));
+    return card;
+  }
+
   function addClientForm() {
     var name = h("input", { id: "new-name", placeholder: "Full name", autocomplete: "off" }), mail = h("input", { id: "new-email", type: "email", placeholder: "client@email.com", autocomplete: "off" });
     var det = h("details", { open: !clients.length }, h("summary", { class: "muted", style: "cursor:pointer;font-weight:600" }, "Add a client"),
@@ -238,8 +278,10 @@
       catch (ex) { M.toast(ex.message); }
     } }, h("h2", { text: "Daily targets" }), h("div", { class: "row" }, h("label", { class: "f" }, "Calories", f.cal), h("label", { class: "f" }, "Protein (g)", f.pro), h("label", { class: "f" }, "Carbs (g)", f.carb), h("label", { class: "f" }, "Fat (g)", f.fat)),
       h("label", { class: "f" }, "Notes for the client", f.notes), h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Save targets"))));
-    var bw = data.logs.filter(function (l) { return l.bodyweight != null; }).map(function (l) { return { date: l.logged_on, value: Number(l.bodyweight), unit: l.bw_unit }; }).reverse();
-    if (bw.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Bodyweight" }), M.lineChart(bw, { unit: bw[bw.length - 1].unit, label: "Bodyweight over time" })));
+    // weigh-ins can be in lb or kg (check-ins and client details): chart them all in the latest one's unit
+    var bwLogs = data.logs.filter(function (l) { return l.bodyweight != null; }), bwU = bwLogs.length ? bwLogs[0].bw_unit || "lb" : "lb";
+    var bw = bwLogs.map(function (l) { var v = Number(l.bodyweight), u = l.bw_unit || "lb"; return { date: l.logged_on, value: u === bwU ? v : bwU === "kg" ? v * 0.45359237 : v / 0.45359237, unit: bwU }; }).reverse();
+    if (bw.length) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Bodyweight" }), M.lineChart(bw, { unit: bwU, label: "Bodyweight over time" })));
     p.appendChild(h("section", { class: "card" }, h("h2", { text: "Client check-ins" }), data.logs.length ? h("div", { class: "table-scroll" }, h("table", { class: "sets" },
       h("thead", null, h("tr", null, ["Date", "Calories", "Protein", "Bodyweight", "Notes"].map(function (x) { return h("th", { text: x }); }))),
       h("tbody", null, data.logs.map(function (l) { return h("tr", null, h("td", { text: M.fmtDate(l.logged_on) }), h("td", { class: "mono", text: M.fmtNum(l.calories) }), h("td", { class: "mono", text: l.protein_g == null ? "–" : l.protein_g + "g" }), h("td", { class: "mono", text: l.bodyweight == null ? "–" : M.fmtNum(l.bodyweight) + " " + l.bw_unit }), h("td", { text: l.notes || "" })); })))) : h("p", { class: "muted", text: "No check-ins from this client yet." })));
@@ -294,8 +336,22 @@
 
   function formTab(p) {
     var first = cur.full_name.split(" ")[0];
-    p.appendChild(V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Record " + first + "'s set" }));
-    p.appendChild(V.videoSection(sb, data.videos, { coach: true, title: first + "'s form videos", emptyText: "No videos yet. Record a set above, or " + first + " can upload from their portal.", onChange: refresh }));
+    var u = MSPProfile.units(data.profile, data.logs);
+    p.appendChild(V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Record " + first + "'s set", units: u }));
+    p.appendChild(V.videoSection(sb, data.videos, { coach: true, title: first + "'s form videos", emptyText: "No videos yet. Record a set above, or " + first + " can upload from their portal.", onChange: refresh, units: u, profile: data.profile }));
+  }
+
+  // ---------- Client details: height, weight, BMI (with its caveat), dominant side, experience, injuries
+  function detailsTab(p) {
+    var first = cur.full_name.split(" ")[0];
+    p.appendChild(MSPProfile.card(sb, cur.id, { profile: data.profile, logs: data.logs, coach: true, name: first, missing: data.profileMissing,
+      note: cur.plan === "rig" ? "Entered by you or " + first : "Visible to you and " + first, onSaved: refresh }));
+  }
+  // one line under the client's name: height, weight, age, dominant side, experience, injuries noted
+  function detailsLine() {
+    if (!cur || !data.logs) return null;
+    var line = MSPProfile.summary(data.profile, data.logs);
+    return h("p", { class: "muted pf-summary" }, line ? line + " · " : "No client details yet. ", h("button", { class: "linkish", type: "button", onclick: function () { tab = "details"; store("msp-coach-tab", tab); view = "client"; render(); } }, line ? "Details" : "Add them"));
   }
 
   start();

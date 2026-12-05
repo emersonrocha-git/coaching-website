@@ -334,6 +334,83 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant insert on public.applications to anon;
 
+-- ---------------------------------------------------------------- client details (same as profile.sql)
+-- Height, birth date, sex, dominant side, experience, injuries and preferred units, plus the weight used
+-- in each form video. Weigh-ins stay in nutrition_logs. BMI is worked out in the browser, not stored.
+create table if not exists public.client_profiles (
+  client_id      uuid primary key references public.clients (id) on delete cascade,
+  height_cm      numeric check (height_cm is null or height_cm between 50 and 260),
+  birth_date     date check (birth_date is null or birth_date >= date '1900-01-01'),
+  sex            text check (sex is null or sex in ('female','male','other')),
+  dominant_side  text check (dominant_side is null or dominant_side in ('left','right','both')),
+  experience     text check (experience is null or experience in ('beginner','intermediate','advanced')),
+  injuries       text check (injuries is null or length(injuries) <= 2000),
+  units          text not null default 'imperial' check (units in ('metric','imperial')),
+  updated_at     timestamptz not null default now()
+);
+
+create or replace function public.client_profiles_touch() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+drop trigger if exists client_profiles_touch on public.client_profiles;
+create trigger client_profiles_touch before update on public.client_profiles
+  for each row execute function public.client_profiles_touch();
+
+alter table public.client_profiles enable row level security;
+drop policy if exists client_profiles_coach on public.client_profiles;
+create policy client_profiles_coach on public.client_profiles for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+drop policy if exists client_profiles_client_read on public.client_profiles;
+create policy client_profiles_client_read on public.client_profiles for select to authenticated
+  using (client_id = public.my_client_id());
+drop policy if exists client_profiles_client_insert on public.client_profiles;
+create policy client_profiles_client_insert on public.client_profiles for insert to authenticated
+  with check (client_id = public.my_client_id());
+drop policy if exists client_profiles_client_update on public.client_profiles;
+create policy client_profiles_client_update on public.client_profiles for update to authenticated
+  using (client_id = public.my_client_id()) with check (client_id = public.my_client_id());
+
+-- ---------------------------------------------------------------- weight used in a form video
+-- Per hand for dumbbells and single-arm work, total for a barbell. Stored in kg; the website converts.
+-- Members can set it when they upload and change it until Emerson reviews the video (the existing
+-- form_videos policies and guard already allow that).
+alter table public.form_videos add column if not exists load_kg numeric;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'form_videos_load_kg_check') then
+    alter table public.form_videos add constraint form_videos_load_kg_check check (load_kg is null or load_kg between 0 and 1000);
+  end if;
+end $$;
+
+grant select, insert, update, delete on public.client_profiles to authenticated;
+
+-- ---------------------------------------------------------------- RIG free analysis (same as rig-demo.sql)
+-- One PerfectForm.Ai exercise analysis per email before subscribing (/rig/try). api/rig-demo.js writes here
+-- with the service key; emails are lower-cased and trimmed. The analysis runs on the visitor's own
+-- device, so no video is stored. Only the coach can read these rows (Table Editor -> rig_demos).
+create table if not exists public.rig_demos (
+  id          uuid primary key default gen_random_uuid(),
+  email       text not null unique,
+  created_at  timestamptz not null default now(),
+  used_at     timestamptz,
+  exercise    text
+);
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'rig_demos_email_check') then
+    alter table public.rig_demos add constraint rig_demos_email_check
+      check (email = lower(btrim(email)) and length(email) between 3 and 200);
+  end if;
+end $$;
+alter table public.rig_demos enable row level security;
+drop policy if exists rig_demos_coach on public.rig_demos;
+create policy rig_demos_coach on public.rig_demos for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+revoke all on public.rig_demos from anon;
+grant select, insert, update, delete on public.rig_demos to authenticated;
+grant select, insert, update, delete on public.rig_demos to service_role;
+
 -- ---------------------------------------------------------------- you as the coach
 insert into public.coaches (email) values (lower('emersonrocha0349@gmail.com')) on conflict do nothing;
 

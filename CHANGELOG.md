@@ -2,6 +2,99 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.22.0 — 2026-12-05
+
+**Emerson Rocha Performance + PerfectForm.Ai.** The AI form analysis is now called PerfectForm.Ai, and the site carries both names. The homepage explains how PerfectForm.Ai works (film, read, measure, coach-verified), what it measures, and what it doesn't.
+
+**PerfectForm.Ai rebuilt: smooth, two-sided tracking**
+- **Both sides tracked.** Every video now tracks the left and right arm (or leg) separately. Each side gets its own angle, rep count, range of motion and tempo, and both are drawn on playback, labelled L and R.
+- **Much steadier rig.** Raw pose points are cleaned up before they're drawn:
+  - Single-frame glitches are dropped.
+  - Each point is smoothed with a zero-lag Kalman smoother, weighted by how clearly the joint is seen.
+  - Moments where the model swaps left and right are repaired. Turning around on purpose is not mistaken for a swap.
+  - On the test clips, frame-to-frame jitter fell from about 7 px to about 1 px.
+- **Rig in sync with the picture.** During playback the rig shows the pose of the exact frame on screen, instead of trailing half a frame behind.
+- **Sharper body model.** Recorded videos are read with MediaPipe's most detailed pose model. Devices where it is too slow, or can't load it, switch to the standard model automatically.
+- **No invented movement.** When the body is out of view for more than a third of a second, the rig hides and those frames are left out of every measurement. Repeated frames from cameras slower than 30 fps are handled the same way.
+- **Close-ups and busy gyms.** Close-ups with the legs cut off are re-read with margin around the body. When two people are in frame, PerfectForm.Ai stays on the person being filmed.
+- **Better 3D angles.** When you lean toward the camera (rows, push-ups), joint angles from the 3D body model are scaled correctly.
+
+**Reps, full extension and lockout**
+- **Rep counter.** Playback shows the reps completed so far (per side when both are tracked). While you film in the app, the live rig counts reps on each side.
+- **Every rep graded.** Each rep is marked full, near-full (within 10°) or partial, with how many degrees short it stopped. Presses, squats, hinges and triceps work are also checked for lockout at the top (160° or more). The live rig flashes the result as each rep ends.
+- **Why full extension matters.** A short explainer sits next to the rep verdicts and on the homepage.
+- **Does the video match the exercise?** If the joint for the chosen exercise barely moves but another joint does reps (for example "Squat" picked but only the elbows moved), PerfectForm.Ai says so and suggests what it looks like. When no reps are found it says why: the joint was hidden, it barely moved, or it never completed a rep.
+- The first rep of a set is no longer missed. Reps are counted as completed lifts.
+- Lowering and lifting time run from when the joint starts moving to when it stops. A pause at the top or bottom no longer counts as lowering or lifting.
+- Tracking steadiness is measured as noise around a smooth curve, so a fast, clean set is no longer mistaken for shaky tracking.
+- Push-ups and planks filmed head-on are flagged as rough estimates, with no per-rep verdicts and no strength estimate.
+
+**Camera angle, from any side**
+- PerfectForm.Ai reads the camera angle from the 3D body model: front, rear, left or right side-on, and the four diagonals, with the angle in degrees. Front-on is recommended.
+- If you turn during the clip, it says where the view started and ended, and left and right aren't compared on that video. A body pointing at the camera (push-ups) is no longer mistaken for turning.
+
+**Left vs right (side-to-side balance)**
+- Each analysis records every rep on each side: range of motion, end position, and lowering and lifting time.
+- Reps are paired across sides: in order when the sides take turns, and by overlap in time when they move together.
+- A difference is only called when all of these hold:
+  - both sides were clearly and steadily in view;
+  - there are at least 3 rep pairs;
+  - the gap is larger than the normal rep-to-rep variation;
+  - the same side is lower on at least 3 of every 4 rep pairs;
+  - when the angles come from the 3D estimate, the flat camera view shows the same difference on the same side.
+- Off-angle views need a bigger gap, and views more than 40° off front-on aren't compared.
+- Lowering and lifting speed are only compared when the sides take turns. On a lift done together they are tied, so a big gap there means a misread and nothing is compared.
+- **Single-arm and single-leg work.** Concentration curls and other one-arm sets are measured on the working side and kept in the history, so a left set and a right set can be compared across videos. Lunges and split squats aren't compared within a set, because the front and back legs do different jobs.
+- **Holds.** Wall sits and other holds show each side's average angle, without calling a difference.
+- **Which side is stronger (estimate).** On alternating sets, a side that lifts each rep consistently quicker, or slows down less as the set goes on, is called the likely stronger side. On lifts both sides do together, a side that reaches the top consistently later is the likely weaker one. Each sign has to hold on at least 3 of every 4 rep pairs. A side that is quicker only because it moved through less range doesn't count, and conflicting signs are reported as mixed. Confidence is shown as low or moderate, never high, and the estimate assumes both sides moved the same weight.
+- The **Side-to-side balance** table shows both sides and the gap, all from the same paired reps. The **Left vs right history** card tracks range of motion per side across videos.
+- When tracking on one side is hidden or unsteady, findings are reported from the other side.
+- PerfectForm.Ai compares how your two sides moved on video. The stronger-side estimate comes from lifting speed, not force, and none of it is a medical assessment.
+
+**Configure Rig fixes**
+- Rotate ⟲/⟳ works again (it did nothing before).
+- Hand corrections now carry into 3D angles, and only on the side you corrected; the other side keeps its 3D measurements.
+- Undo after Re-track video restores the whole previous analysis.
+- Auto-align no longer shifts the frame it's reading from while it blends.
+- While the body is out of view, the HUD shows "Not tracked" instead of a frozen angle.
+- "Lowering · 0.5×" only shows when the clip is actually slowed.
+- The live rig no longer flickers a side on and off when a joint is borderline visible.
+
+**RIG: $19.99/month, with one free analysis instead of a trial**
+- RIG stays $19.99/month for everyone. Members are billed from the day they join, and every month until they cancel.
+- The 7-day free trial is gone. Instead, anyone can run one free PerfectForm.Ai analysis on a video of their own at /rig/try, unlocked with their email: one per email, no card. The video stays on their device.
+- Checkout and the welcome email say you're charged $19.99 today. The member portal no longer mentions a trial: someone signed in without a membership sees Join RIG and Try one free analysis.
+- **Free analysis leads** on the coach dashboard: each email, when they asked, when they ran the analysis and on which exercise, and whether they became a member. It needs supabase/rig-demo.sql (also in setup-all-in-one.sql).
+- Memberships that started on the old trial keep working. They show as active, with the date of their first payment.
+
+**PerfectForm.Ai page**
+- A page of its own at /perfectform: what PerfectForm.Ai measures (joint angles, every rep graded, reps and tempo, left vs right, live while you film, your progress), how it works in three steps, how private it is and how accurate, and everything RIG includes for $19.99/month. You can join from the page or try one free analysis.
+- Linked from the menu, the hero, the form analysis section, the RIG section and the footer.
+
+**Terms**
+- A new Terms page at /terms: RIG billing and cancelling, the free analysis, coaching prices and the consult deposit, what PerfectForm.Ai results are (estimates, not medical advice), health and safety, and your account. Linked from the footer, the RIG section, the PerfectForm.Ai page and Privacy.
+
+**Client details and BMI**
+- A **Details** card on the coach dashboard and in the member's Account tab: height (cm or ft + in), weight, birth date (age), sex, dominant side, training experience, injuries and limitations, and preferred units.
+- BMI from height and the latest weigh-in, with the WHO adult category (none under 20, where growth charts apply) and a note that it's a rough screening number, not a verdict. Weigh-ins are the bodyweight entries in nutrition check-ins, so the card, the check-ins and the bodyweight chart agree.
+- The form-video uploader has an optional **Weight used**. Single-arm sets filmed on both sides with a weight show an estimated 1-rep max per side in the left vs right history (an estimate, not a strength test).
+- Needs supabase/profile.sql (also in setup-all-in-one.sql).
+
+**Measured more accurately**
+- **Lowering and lifting times** run from when the joint starts moving to when it stops, and a small wobble mid-lift no longer cuts a phase short. Against hand timing on the test clips: squat lowering 1.35 s (1.36 s by hand) and lifting 1.07 s (1.04 s); curl lifting within about 0.02 s.
+- The live rig counts the last rep of a set (it could miss it before).
+- The "momentum" note only appears on curls, triceps work and raises. It was wrongly shown on squats and lunges.
+- Lockout angles in the summary and on each rep now agree.
+- Left and right stay correctly labelled when the head is pitched down (push-ups filmed head-on, rows).
+- A single-arm exercise filmed with both arms one after the other is measured on both arms, instead of saying only the left arm worked.
+- The range of motion in the summary and in each side's line now agree.
+- Clearer left vs right wording: when only the flat camera view reaches the 10% gap it says so, and "moved evenly" is only used for gaps under 4%.
+- **Lunges and split squats:** the depth verdict comes from the front leg, and each set records which leg led. Sets are listed in the Left vs right history by leading leg, with the front leg's range, so a set leading with each leg can be compared.
+- **Playback:** the rep verdict sits below the rep counter instead of over it, near-full reps show in amber, and the lockout tick only appears once the lift reaches the top.
+- The "why full extension matters" note also appears next to the rep verdicts in the member portal.
+- In the Left vs right history, a flagged gap stays highlighted when the Weight × reps column is shown.
+- Older analyses saved before both sides were tracked play back without errors.
+
 ## 1.21.0 — 2026-12-04
 
 - **The rig fits any video size.** Landscape laptop and webcam recordings, portrait phone clips and odd dimensions are now drawn at the right place. The rig follows the picture inside its letterbox rather than the whole player, and dragging joints in Configure Rig lands where you point.

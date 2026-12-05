@@ -3,7 +3,10 @@ const crypto = require("crypto");
 
 const SITE = (process.env.SITE_URL || "https://emersonrochaperformance.com").replace(/\/$/, "");
 const FROM = process.env.CONFIRM_FROM || "Emerson Rocha Performance <noreply@emersonrochaperformance.com>";
-const PRICE_CENTS = 1999, TRIAL_DAYS = 7;
+// RIG is $19.99/month for everyone, billed from the day they join. There is no free trial.
+const PRICE_CENTS = 1999;
+// Stripe statuses that keep a RIG membership open. "trialing" only appears on old test data.
+const LIVE = ["trialing", "active", "past_due"];
 
 function json(res, code, body) {
   res.statusCode = code;
@@ -63,7 +66,7 @@ async function db(method, path, body, extraHeaders) {
     body: body ? JSON.stringify(body) : undefined,
   });
   const text = await r.text();
-  if (!r.ok) throw Object.assign(new Error("Database error " + r.status + ": " + text.slice(0, 200)), { code: 502 });
+  if (!r.ok) throw Object.assign(new Error("Database error " + r.status + ": " + text.slice(0, 200)), { code: 502, status: r.status });
   return text ? JSON.parse(text) : null;
 }
 // Runs a database call as the signed-in person (their token), so row-level security applies.
@@ -102,4 +105,4 @@ ${button ? `<p style="margin:0 0 16px"><a href="${esc(button[1])}" style="displa
 </div></body></html>`;
 }
 
-module.exports = { SITE, PRICE_CENTS, TRIAL_DAYS, json, readBody, validEmail, stripe, verifyStripe, db, asUser, bearer, email, esc, emailShell, form };
+module.exports = { SITE, PRICE_CENTS, LIVE, json, readBody, validEmail, stripe, verifyStripe, db, asUser, bearer, email, esc, emailShell, form };

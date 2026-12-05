@@ -1,5 +1,7 @@
-// Coach only: moves a RIG member onto personalized coaching. Cancels their $19.99 RIG
+// Coach only: moves a RIG member onto personalized coaching. Cancels their $19.99/month RIG
 // subscription right away (coaching includes RIG) and keeps all their data.
+// No proration: the unused part of the month they've paid isn't refunded automatically.
+// Refund it from Stripe, or take it off their first coaching month, if you want to.
 // POST {client_id} with the coach's token.
 const R = require("./_rig");
 

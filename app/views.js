@@ -3,6 +3,13 @@
   "use strict";
   var M = window.MSP, h = M.h, clear = M.clear;
 
+  // Weight used in a form video is stored in kg (form_videos.load_kg) and shown in the client's units.
+  var LB = 0.45359237;
+  function loadText(kg, units) { if (kg == null) return ""; var lb = units !== "metric"; return M.fmtNum(lb ? Number(kg) / LB : Number(kg)) + (lb ? " lb" : " kg"); }
+  // Estimated 1-rep max from a set (Epley). An estimate from weight and reps, not a strength test.
+  function e1rm(kg, reps) { return reps <= 1 ? kg : kg * (1 + reps / 30); }
+  function sideName(s) { return s === "left" ? "Left" : s === "right" ? "Right" : s === "both" ? "Both / no preference" : ""; }
+
   function setsTable(sets) {
     var rows = sets.slice().sort(function (a, b) { return a.position - b.position; });
     return h("div", { class: "table-scroll" }, h("table", { class: "sets" },
@@ -49,20 +56,23 @@
     opts = opts || {};
     var mod = null;
     // Smart exercise entry: type any exercise. Library names match exactly; anything else is read for
-    // keywords to decide which joint form.ai measures. "What to measure" and "Target angle" override it.
+    // keywords to decide which joint PerfectForm.Ai measures. "What to measure" and "Target angle" override it.
     try { var lastEx = localStorage.getItem("msp-last-exercise"); } catch (e) {}
     var exSel = h("input", { id: "fv-exercise", list: "fv-exercise-list", autocomplete: "off", placeholder: "Type or pick an exercise, e.g. Dip", value: lastEx || "" });
     var exList = h("datalist", { id: "fv-exercise-list" });
     var jointSel = h("select", { id: "fv-joint" }, [["", "Automatic"], ["elbow", "Elbow"], ["shoulder", "Shoulder"], ["hip", "Hip"], ["knee", "Knee"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); }));
     var targetIn = h("input", { id: "fv-target", type: "number", inputmode: "numeric", min: "0", max: "180", placeholder: "Optional, e.g. 90" });
+    // Weight used (optional): per hand for dumbbells and single-arm sets, total for a barbell. Saved as kg.
+    var loadIn = h("input", { id: "fv-load", type: "number", inputmode: "decimal", min: "0", step: "0.5", placeholder: "Optional" });
+    var loadUnit = h("select", { id: "fv-load-unit", "aria-label": "Weight unit" }, ["kg", "lb"].map(function (u) { return h("option", { value: u, selected: u === (opts.units === "metric" ? "kg" : "lb"), text: u }); }));
     var exInfo = h("p", { class: "muted ex-info", "aria-live": "polite" });
     var targetTouched = false;
     function resolved() { return mod ? mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value }) : null; }
     function showInfo() {
       var r = resolved(); if (!r) return;
       if (!targetTouched) { var base = mod.resolveExercise(exSel.value, { joint: jointSel.value }); targetIn.value = base.cfg && base.cfg.target != null ? base.cfg.target : ""; r = resolved(); }
-      exInfo.textContent = !exSel.value.trim() ? "Pick an exercise so form.ai knows which joint to read." :
-        r.how === "unsupported" ? "form.ai can't measure this movement yet (it reads elbows, shoulders, hips and knees). Choose what to measure below, or it will be reviewed by eye." :
+      exInfo.textContent = !exSel.value.trim() ? "Pick an exercise so PerfectForm.Ai knows which joint to read." :
+        r.how === "unsupported" ? "PerfectForm.Ai can't measure this movement yet (it reads elbows, shoulders, hips and knees). Choose what to measure below, or it will be reviewed by eye." :
         !r.cfg ? "New exercise: choose what to measure below." :
         (r.how === "library" ? "" : r.how === "guessed" ? "Recognised from the name. " : "") + mod.describe(r.cfg) + ".";
     }
@@ -78,7 +88,7 @@
     function ensureConsent() {
       if (consent.checked || asked) return consent.checked;
       asked = true;
-      if (confirm("Use form.ai on this video?\n\nThe skeletal rig and angle tracking run on this device. Only the video and the measurements are saved to your profile, and videos are never used to train AI models.")) {
+      if (confirm("Use PerfectForm.Ai on this video?\n\nThe skeletal rig and angle tracking run on this device. Only the video and the measurements are saved to your profile, and videos are never used to train AI models.")) {
         consent.checked = true; try { localStorage.setItem("msp-ai-consent", "1"); } catch (e) {}
       }
       return consent.checked;
@@ -98,6 +108,8 @@
       var useAi = ensureConsent(); asked = false;
       var exercise = exSel.value.trim(), row;
       if (!exercise) return M.toast("Pick or type the exercise first.");
+      var loadKg = M.num(loadIn.value);
+      if (loadKg != null) { loadKg = loadUnit.value === "lb" ? loadKg * LB : loadKg; if (loadKg < 0 || loadKg > 1000) return M.toast("Check the weight used, or leave it blank."); loadKg = Math.round(loadKg * 1000) / 1000; }
       if (!mod) mod = await import("/app/tracker.js");
       var res = mod.resolveExercise(exercise, { joint: jointSel.value, target: targetIn.value });
       exercise = res.name;
@@ -107,14 +119,19 @@
         var ext = /mp4/.test(file.type) ? "mp4" : /webm/.test(file.type) ? "webm" : /quicktime/.test(file.type) ? "mov" : ((file.name || "").split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
         var path = clientId + "/" + crypto.randomUUID() + "." + ext;
         M.check(await sb.storage.from("form-videos").upload(path, file, { contentType: file.type || "video/mp4", upsert: false }));
-        row = M.check(await sb.from("form_videos").insert({ client_id: clientId, storage_path: path, exercise: exercise, recorded_on: M.today(), status: "uploaded" }).select().single());
+        var ins = { client_id: clientId, storage_path: path, exercise: exercise, recorded_on: M.today(), status: "uploaded" };
+        if (loadKg != null) ins.load_kg = loadKg;
+        var saved = await sb.from("form_videos").insert(ins).select().single();
+        // database not updated yet for the weight column (supabase/profile.sql): save the video without it
+        if (saved.error && ins.load_kg != null && /load_kg/.test(saved.error.message)) { delete ins.load_kg; saved = await sb.from("form_videos").insert(ins).select().single(); }
+        row = M.check(saved);
         M.status("Saved to " + who + " profile. Tracking form…", 0.3);
         onSaved && onSaved(row);
       } catch (ex) { M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
-      if (!useAi) { M.status(null); M.toast(res.cfg ? "Video saved. form.ai analysis is off, so it will be reviewed by eye." : "Video saved. form.ai can't measure this exercise, so it will be reviewed by eye."); return onSaved && onSaved(row); }
+      if (!useAi) { M.status(null); M.toast(res.cfg ? "Video saved. PerfectForm.Ai analysis is off, so it will be reviewed by eye." : "Video saved. PerfectForm.Ai can't measure this exercise, so it will be reviewed by eye."); return onSaved && onSaved(row); }
       try {
         if (!mod) mod = await import("/app/tracker.js");
-        var tracking = await mod.analyze(file, exercise, function (p, label) { M.status("Saved. form.ai: " + (label || "reading your body") + "…", 0.3 + p * 0.65); }, { duration: durationHint, cfg: res.cfg });
+        var tracking = await mod.analyze(file, exercise, function (p, label) { M.status("Saved. PerfectForm.Ai: " + (label || "reading your body") + "…", 0.3 + p * 0.65); }, { duration: durationHint, cfg: res.cfg });
         M.check(await sb.from("form_videos").update({ tracking: tracking, status: "tracked" }).eq("id", row.id));
         M.status(null); M.toast("Form tracked: " + tracking.metrics.reps + " rep" + (tracking.metrics.reps === 1 ? "" : "s"));
       } catch (ex) {
@@ -145,16 +162,16 @@
         preview.srcObject = stream;
         if (rigOn && !stopRig) startRig();
       }
-      // live form.ai rig on the preview, so you can line yourself up and see the angle while you record
+      // live PerfectForm.Ai rig on the preview, so you can line yourself up and see the angle while you record
       async function startRig() {
-        rigStatus.hidden = false; rigStatus.textContent = "Loading form.ai rig…";
+        rigStatus.hidden = false; rigStatus.textContent = "Loading PerfectForm.Ai rig…";
         try {
           if (!mod) mod = await import("/app/tracker.js");
           var res = mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value });
-          if (!res.cfg) { rigStatus.textContent = "form.ai can't measure this exercise live"; return; }
+          if (!res.cfg) { rigStatus.textContent = "PerfectForm.Ai can't measure this exercise live"; return; }
           var stop = await mod.liveRig(preview, rigCanvas, res.cfg);
           if (!document.body.contains(panel)) return stop();
-          stopRig = stop; rigStatus.textContent = "form.ai rig live · face the camera";
+          stopRig = stop; rigStatus.textContent = "PerfectForm.Ai rig live · face the camera";
           setTimeout(function () { rigStatus.hidden = true; }, 4000);
         } catch (e) { rigStatus.textContent = "Live rig unavailable on this device. The video is still analyzed after you stop."; }
       }
@@ -184,23 +201,29 @@
     }
 
     return h("section", { class: "card" },
-      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "form.ai + coach review" })),
-      h("p", { class: "muted", text: "For the best rig, film facing the camera (front-on) with your whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; form.ai tracking follows a few seconds later." }),
+      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "PerfectForm.Ai + coach review" })),
+      h("p", { class: "muted", text: "For the best rig, film facing the camera (front-on) with your whole body in frame. Tap stop and the video is in " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile right away; PerfectForm.Ai tracking follows a few seconds later." }),
       h("label", { class: "f" }, "Exercise", exSel), exList, exInfo,
       h("div", { class: "grid2" }, h("label", { class: "f" }, "What to measure", jointSel), h("label", { class: "f" }, "Target angle (°)", targetIn)),
-      h("label", { class: "consent", for: "fv-consent" }, consent, h("span", { text: "Analyze my videos with form.ai. It runs on this device; only the video and measurements are saved to my profile, and videos are never used to train AI models." })),
+      h("div", { class: "grid2" }, h("div", { class: "load-field" }, h("label", { for: "fv-load", text: "Weight used" }), h("div", { class: "load-row" }, loadIn, loadUnit)),
+        h("p", { class: "muted load-hint", text: "Optional. Per hand for dumbbells and single-arm sets, total for a barbell; blank for bodyweight. Single-arm sets on both sides with a weight give an estimated strength per side." })),
+      h("label", { class: "consent", for: "fv-consent" }, consent, h("span", { text: "Analyze my videos with PerfectForm.Ai. It runs on this device; only the video and measurements are saved to my profile, and videos are never used to train AI models." })),
       h("div", { class: "capture-actions" }, recBtn, h("label", { class: "btn ghost file-btn" }, "Upload a video", pick)));
   }
 
   // Video list + viewer. opts.coach enables the review box.
   function videoSection(sb, videos, opts) {
     opts = opts || {};
+    // context for the left/right views: the client's units and dominant side (from client details)
+    var ctx = { units: opts.units, dominant: opts.profile ? opts.profile.dominant_side : null };
     var viewer = h("div", { class: "grid2", hidden: true });
     var list = h("div", { class: "card" }, h("h2", { text: opts.title || "Form videos" }));
     if (!videos.length) list.appendChild(h("div", { class: "empty", text: opts.emptyText || "No videos yet." }));
+    var dateEls = {};
+    function dateText(v) { return M.fmtDate(v.recorded_on) + (v.load_kg != null ? " · " + loadText(v.load_kg, ctx.units) : ""); }
     videos.forEach(function (v) {
       list.appendChild(h("div", { class: "video-item" },
-        h("div", null, h("b", { text: v.exercise }), h("div", { class: "muted mono", text: M.fmtDate(v.recorded_on) })),
+        h("div", null, h("b", { text: v.exercise }), (dateEls[v.id] = h("div", { class: "muted mono", text: dateText(v) }))),
         h("div", { class: "actions" }, h("span", { class: "pill" + (v.status === "reviewed" ? " solid" : ""), text: v.status === "reviewed" ? "Reviewed" : v.status === "uploaded" && !v.tracking ? "Saved · tracking" : "Awaiting review" }),
           h("button", { class: "btn ghost small", type: "button", onclick: function () { open(v); } }, "View"))));
     });
@@ -214,21 +237,27 @@
         var player = mod.mountPlayer(left, signed.signedUrl, v.tracking && !v.tracking.failed ? v.tracking : null, {
           onSave: opts.coach || v.status !== "reviewed" ? async function (t) { t.corrected_by = opts.coach ? "coach" : "client"; M.check(await sb.from("form_videos").update({ tracking: t }).eq("id", v.id)); v.tracking = t; renderFindings(); M.toast("Rig corrections saved"); } : null,
           onChange: function () { renderFindings(); } });
-        var slow = h("input", { type: "checkbox", id: "slow-" + v.id, checked: true, style: "width:auto" });
-        slow.addEventListener("change", function () { player.setSlow(slow.checked); });
+        var slow = h("input", { type: "checkbox", id: "slow-" + v.id, checked: false, style: "width:auto" });
+        player.setSlow(false); slow.addEventListener("change", function () { player.setSlow(slow.checked); });
         left.appendChild(h("label", { class: "actions", for: "slow-" + v.id }, slow, "Slow down the lowering phase"));
       } catch (ex) { left.appendChild(h("p", { class: "error", text: ex.message })); }
       var tr = v.tracking && !v.tracking.failed ? v.tracking : null, m = tr && tr.metrics;
       right.appendChild(h("div", { class: "card-head" }, h("h2", { text: v.exercise }), h("span", { class: "mono muted", text: M.fmtDate(v.recorded_on) })));
-      right.appendChild(h("p", { class: "eyebrow" }, "form.ai observations", h("span", { class: "ai-tag", text: "Automated" })));
+      var ll = loadLine(v, function () { dateEls[v.id] && (dateEls[v.id].textContent = dateText(v)); renderFindings(); drawHist(); });
+      if (ll) right.appendChild(ll);
+      right.appendChild(h("p", { class: "eyebrow" }, "PerfectForm.Ai observations", h("span", { class: "ai-tag", text: "Automated" })));
       var aiBox = h("div"); right.appendChild(aiBox);
       function renderFindings() {
         clear(aiBox); tr = v.tracking && !v.tracking.failed ? v.tracking : null; m = tr && tr.metrics;
-        aiBox.appendChild(tr && tr.findings ? h("ul", { class: "findings" }, tr.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "form.ai couldn't follow this video (it works best with the whole body in frame). Emerson reviews it by eye." : v.tracking ? "Tracking is still running. Refresh in a moment." : "This video wasn't analyzed by form.ai. Emerson reviews it by eye." }));
-        if (m) aiBox.appendChild(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s on the " + tr.side + " side · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" + (tr.corrected_at ? " · rig corrected by " + (tr.corrected_by || "hand") : "") }));
+        aiBox.appendChild(tr && tr.findings ? h("ul", { class: "findings" }, tr.findings.map(function (f) { return h("li", null, h("span", { text: f })); })) : h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "PerfectForm.Ai couldn't follow this video (it works best with the whole body in frame). Emerson reviews it by eye." : v.tracking ? "Tracking is still running. Refresh in a moment." : "This video wasn't analyzed by PerfectForm.Ai. Emerson reviews it by eye." }));
+        // why the end of every rep is checked: shown next to the rep verdicts (sets with reps only, not holds)
+        var nReps = tr ? (Array.isArray(tr.reps) ? tr.reps.length : Number(tr.reps) || 0) : 0;
+        if (nReps > 0 && mod && typeof mod.FULL_RANGE_NOTE === "string" && mod.FULL_RANGE_NOTE) aiBox.appendChild(h("p", { class: "range-note", text: mod.FULL_RANGE_NOTE }));
+        if (tr && tr.imbalance) aiBox.appendChild(sidesTable(tr, Object.assign({ load_kg: v.load_kg }, ctx)));
+        if (m) aiBox.appendChild(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s " + (tr.sides && tr.sides.left && tr.sides.right && tr.imbalance && tr.imbalance.status === "ok" ? "on both sides" : "on the " + tr.side + " side") + " · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" + (tr.corrected_at ? " · rig corrected by " + (tr.corrected_by || "hand") : "") }));
       }
       renderFindings();
-      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "form.ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement; use Configure Rig to correct the skeleton. Emerson checks every video." }));
+      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement; use Configure Rig to correct the skeleton. Emerson checks every video." }));
       right.appendChild(h("p", { class: "eyebrow" }, "Coach review", v.status === "reviewed" ? h("span", { class: "ai-tag verified", text: "Coach-verified" }) : null));
       if (opts.coach) {
         var notes = h("textarea", { id: "review-" + v.id, placeholder: "Cues for next session" }); notes.value = v.coach_notes || "";
@@ -253,7 +282,156 @@
       }
       viewer.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    return h("div", { class: "list" }, viewer, list);
+    // Weight used for this video: editable by the coach, and by the client until the video is reviewed.
+    function loadLine(v, onSaved) {
+      if (!(opts.coach || v.status !== "reviewed")) return v.load_kg != null ? h("p", { class: "muted mono", text: "Weight used: " + loadText(v.load_kg, ctx.units) }) : null;
+      var unit = ctx.units === "metric" ? "kg" : "lb";
+      var shown = function (kg, u) { return kg == null ? "" : String(Math.round((u === "lb" ? kg / LB : kg) * 10) / 10); };
+      var inp = h("input", { id: "load-" + v.id, type: "number", inputmode: "decimal", min: "0", step: "0.5", placeholder: "Blank = bodyweight", value: shown(v.load_kg, unit) });
+      var us = h("select", { "aria-label": "Weight unit" }, ["kg", "lb"].map(function (u) { return h("option", { value: u, selected: u === unit, text: u }); }));
+      us.addEventListener("change", function () { var n = M.num(inp.value); if (n != null) inp.value = shown(unit === "lb" ? n * LB : n, us.value); unit = us.value; });
+      var btn = h("button", { class: "btn ghost small", type: "button", onclick: async function () {
+        var n = M.num(inp.value), kg = n == null ? null : Math.round((unit === "lb" ? n * LB : n) * 1000) / 1000;
+        if (kg != null && (kg < 0 || kg > 1000)) return M.toast("Check the weight used.");
+        btn.disabled = true;
+        try { M.check(await sb.from("form_videos").update({ load_kg: kg }).eq("id", v.id)); v.load_kg = kg; M.toast(kg == null ? "Weight cleared" : "Weight saved"); onSaved(); }
+        catch (ex) { M.toast("Couldn't save the weight: " + ex.message); }
+        btn.disabled = false;
+      } }, "Save weight");
+      return h("div", { class: "load-edit" }, h("label", { for: "load-" + v.id, class: "muted", text: "Weight used" }), inp, us, btn);
+    }
+    var histBox = h("div", { style: "display:contents" });
+    function drawHist() { var x = imbalanceHistory(videos, ctx); clear(histBox); if (x) histBox.appendChild(x); }
+    drawHist();
+    return h("div", { class: "list" }, viewer, histBox, list);
+  }
+
+  // Left vs right for one video: range of motion, end position and tempo per side, with the symmetry gap.
+  // ctx (optional): units, dominant (the client's dominant side from client details), load_kg (weight used).
+  function sidesTable(tr, ctx) {
+    ctx = ctx || {};
+    var b = tr.imbalance, L = b.left || {}, R = b.right || {}, J = (b.joint || tr.joint || "joint");
+    var wrap = h("div", { class: "sides" });
+    wrap.appendChild(h("p", { class: "eyebrow" }, "Side-to-side balance · " + J));
+    var dom = sideName(ctx.dominant) ? h("p", { class: "muted sides-dom", text: "Dominant side: " + sideName(ctx.dominant).toLowerCase() + " (from client details)." }) : null;
+    if (b.status !== "ok" && b.status !== "unilateral") {
+      wrap.appendChild(h("p", { class: "muted", text: b.reason || "Both sides couldn't be compared on this video." }));
+      // lunges and split squats: which leg led, and its range when the view was good enough to measure it
+      if (b.lead === "left" || b.lead === "right") { var LD = b[b.lead] || {}; wrap.appendChild(h("p", { class: "muted mono", text: "Leading leg: " + b.lead + (b.split && LD.rom != null ? " · front " + J + " range of motion " + LD.rom + "°" + (LD.reps != null ? " over " + LD.reps + " reps" : "") : "") })); }
+      return wrap;
+    }
+    // a single-arm or single-leg set: only the working side is measured; it is kept for the history below
+    if (b.status === "unilateral") {
+      var W = b.moving === "right" ? R : L, reps = W.reps != null ? W.reps : tr.metrics && tr.metrics.reps;
+      wrap.appendChild(h("p", { class: "sides-sum", text: b.summary || "" }));
+      wrap.appendChild(h("p", { class: "muted mono", text: (b.moving === "right" ? "Right" : "Left") + " " + J + ": " + (W.reps == null ? "—" : W.reps) + " reps · range of motion " + (W.rom == null ? "—" : W.rom + "°") + (W.ecc_s != null ? " · lowering " + W.ecc_s + " s" : "") + (W.con_s != null ? " · lifting " + W.con_s + " s" : "") }));
+      if (ctx.load_kg != null && Number(ctx.load_kg) > 0 && reps > 0) wrap.appendChild(h("p", { class: "muted mono", text: loadText(ctx.load_kg, ctx.units) + " × " + reps + " · estimated 1-rep max ≈ " + loadText(e1rm(Number(ctx.load_kg), reps), ctx.units) + " (estimate from weight and reps, not a strength test)" }));
+      if (dom) wrap.appendChild(dom);
+      return wrap;
+    }
+    var row = function (label, l, r, gap, flag) {
+      return h("tr", { class: flag ? "flag" : "" }, h("th", { scope: "row", text: label }), h("td", { text: l == null ? "—" : String(l) }), h("td", { text: r == null ? "—" : String(r) }), h("td", { class: "gap", text: gap == null ? "—" : String(gap) }));
+    };
+    var deg = function (x) { return x == null ? null : x + "°"; }, sec = function (x) { return x == null ? null : x + " s"; }, pct = function (x) { return x == null ? null : x + "%"; };
+    var f = b.flagged || {};
+    if (b.hold) {
+      wrap.appendChild(h("div", { class: "sides-scroll" }, h("table", { class: "sides-table" },
+        h("thead", null, h("tr", null, h("th", { scope: "col", text: "" }), h("th", { scope: "col", text: "Left" }), h("th", { scope: "col", text: "Right" }), h("th", { scope: "col", text: "Gap" }))),
+        h("tbody", null,
+          row("Average angle", deg(L.avg), deg(R.avg), b.end_gap == null ? null : b.end_gap + "°"),
+          row("Movement (spread)", deg(L.spread), deg(R.spread), null)))));
+      if (b.summary) wrap.appendChild(h("p", { class: "sides-sum", text: b.summary }));
+      if (dom) wrap.appendChild(dom);
+      if (b.note) wrap.appendChild(h("p", { class: "muted sides-note", text: b.note }));
+      return wrap;
+    }
+    wrap.appendChild(h("div", { class: "sides-scroll" }, h("table", { class: "sides-table" },
+      h("thead", null, h("tr", null, h("th", { scope: "col", text: "" }), h("th", { scope: "col", text: "Left" }), h("th", { scope: "col", text: "Right" }), h("th", { scope: "col", text: "Gap" }))),
+      h("tbody", null,
+        row("Reps", L.reps, R.reps, L.reps != null && R.reps != null ? Math.abs(L.reps - R.reps) : null, f.reps),
+        row("Range of motion", deg(L.rom), deg(R.rom), b.si && b.si.rom_text ? b.si.rom_text : pct(b.si && b.si.rom), f.rom),
+        row(b.end_label || "End position", deg(L.end), deg(R.end), b.end_gap_text || (b.end_gap == null ? null : b.end_gap + "°"), f.end),
+        row("Lowering", sec(L.ecc_s), sec(R.ecc_s), pct(b.si && b.si.ecc), f.ecc),
+        row("Lifting", sec(L.con_s), sec(R.con_s), pct(b.si && b.si.con), f.con)))));
+    if (b.summary) wrap.appendChild(h("p", { class: "sides-sum" + (b.flags && b.flags.length ? " warn" : ""), text: b.summary }));
+    (b.flags || []).forEach(function (x) { wrap.appendChild(h("p", { class: "sides-flag", text: x })); });
+    if (dom) wrap.appendChild(dom);
+    if (b.note) wrap.appendChild(h("p", { class: "muted sides-note", text: b.note }));
+    return wrap;
+  }
+
+  // Left vs right across every analyzed video, newest first, grouped by exercise.
+  // ctx (optional): units, dominant. Single-arm sets with a weight also get an estimated strength per side.
+  function imbalanceHistory(videos, ctx) {
+    ctx = ctx || {};
+    var rows = videos.filter(function (v) { var b = v.tracking && !v.tracking.failed && v.tracking.imbalance; return b && !b.hold && (b.status === "ok" || b.status === "unilateral" || (b.split && (b.lead === "left" || b.lead === "right"))); });
+    if (!rows.length) return null;
+    var by = {};
+    rows.forEach(function (v) { (by[v.exercise] = by[v.exercise] || []).push(v); });
+    var card = h("div", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Left vs right history" }), h("span", { class: "pill", text: "PerfectForm.Ai" })),
+      h("p", { class: "muted", text: "Range of motion on each side, from every analyzed video filmed with both sides in view, plus single-arm and single-leg sets (one side per video). Lunges and split squats are listed by leading leg, with the front leg\u2019s range, so a set leading with each leg can be compared. A row is highlighted only when the difference was consistent across at least 3 rep pairs. These compare how your two sides moved on video; they don't measure muscle strength and aren't a medical assessment." }));
+    Object.keys(by).forEach(function (ex) {
+      var list = by[ex].slice().sort(function (a, b) { return String(b.recorded_on).localeCompare(String(a.recorded_on)); });
+      card.appendChild(h("h3", { class: "sides-ex", text: ex }));
+      var tb = h("tbody"), withLoad = list.some(function (v) { return v.load_kg != null; });
+      list.forEach(function (v) {
+        var b = v.tracking.imbalance, L = b.left || {}, R = b.right || {}, si = b.si && b.si.rom, split = b.status !== "ok" && b.status !== "unilateral", uni = b.status === "unilateral" || split, one = split ? b.lead : b.moving;
+        var showL = !uni || one === "left", showR = !uni || one === "right";
+        tb.appendChild(h("tr", { class: b.flagged && b.flagged.rom ? "flag" : "" }, h("td", { class: "mono", text: M.fmtDate(v.recorded_on) }),
+          h("td", { text: !showL || L.rom == null ? "—" : L.rom + "°" }), h("td", { text: !showR || R.rom == null ? "—" : R.rom + "°" }),
+          h("td", { class: "gap", text: split ? (one === "right" ? "Right" : "Left") + " leg leading" : uni ? (one === "right" ? "Right" : "Left") + " side only" : si == null ? "—" : ((b.si && b.si.rom_text) || si + "%") + (b.flagged && b.flagged.rom && b.lower ? " · " + b.lower + " less" : "") }),
+          withLoad ? h("td", { text: v.load_kg == null ? "—" : loadText(v.load_kg, ctx.units) + (setReps(v) ? " × " + setReps(v) : "") }) : null));
+      });
+      card.appendChild(h("div", { class: "sides-scroll" }, h("table", { class: "sides-table" },
+        h("thead", null, h("tr", null, h("th", { scope: "col", text: "Date" }), h("th", { scope: "col", text: "Left ROM" }), h("th", { scope: "col", text: "Right ROM" }), h("th", { scope: "col", text: "Gap" }), withLoad ? h("th", { scope: "col", text: "Weight × reps" }) : null)), tb)));
+      var st = strengthBlock(list, ctx);
+      if (st) card.appendChild(st);
+    });
+    return card;
+  }
+
+  // Reps in a set: the working side's count on a single-arm set, else both sides' (or the overall count).
+  function setReps(v) {
+    var t = v.tracking || {}, b = t.imbalance || {}, s = b.status === "unilateral" ? b[b.moving] || {} : null;
+    if (s && s.reps != null) return s.reps;
+    if (b.status === "ok" && b.left && b.right && b.left.reps === b.right.reps && b.left.reps != null) return b.left.reps;
+    return t.metrics && t.metrics.reps != null ? t.metrics.reps : null;
+  }
+
+  // Best estimated 1-rep max per side from single-arm sets that have the weight used (Epley: weight × (1 + reps/30)).
+  // It compares sets filmed one side at a time; a barbell or two-dumbbell set can't be split per side.
+  function strengthBlock(list, ctx) {
+    var best = {};
+    list.forEach(function (v) {
+      var b = v.tracking.imbalance;
+      if (b.status !== "unilateral" || (b.moving !== "left" && b.moving !== "right") || v.load_kg == null || Number(v.load_kg) <= 0) return;
+      var reps = setReps(v); if (!reps || reps < 1) return;
+      var est = e1rm(Number(v.load_kg), reps);
+      if (!best[b.moving] || est > best[b.moving].est) best[b.moving] = { est: est, kg: Number(v.load_kg), reps: reps, date: v.recorded_on };
+    });
+    if (!best.left && !best.right) return null;
+    var j = list[0].tracking.joint || (list[0].tracking.imbalance || {}).joint || "", one = /knee|hip/.test(j) ? "single-leg" : "single-arm";
+    var both = best.left && best.right, top = both && Math.abs(best.left.est - best.right.est) > 1e-9 ? (best.left.est > best.right.est ? "left" : "right") : null;
+    var pct = both ? Math.abs(best.left.est - best.right.est) / Math.min(best.left.est, best.right.est) * 100 : null;
+    var even = pct != null && pct < 5;
+    function side(k) {
+      var x = best[k];
+      return h("div", { class: "strength-side" + (top === k && !even ? " top" : "") }, h("span", { class: "eyebrow", text: k === "left" ? "Left" : "Right" }),
+        x ? h("b", { text: "≈ " + loadText(x.est, ctx.units) }) : h("b", { class: "muted", text: "—" }),
+        h("small", { class: "muted", text: x ? "Best set " + loadText(x.kg, ctx.units) + " × " + x.reps + ", " + M.fmtDate(x.date) : "No " + one + " set with a weight yet" }));
+    }
+    var wrap = h("div", { class: "strength" }, h("p", { class: "eyebrow", text: "Estimated strength · " + one + " sets" }), h("div", { class: "strength-sides" }, side("left"), side("right")));
+    var gap = both ? Math.abs(best.left.est - best.right.est) : 0;
+    wrap.appendChild(h("p", { class: "sides-sum", text: !both ? "Only the " + (best.left ? "left" : "right") + " side has a " + one + " set with a weight. Film the " + (best.left ? "right" : "left") + " side with a weight to compare."
+      : even ? "About even: the two estimates are within 5% of each other."
+      : (top === "left" ? "Left" : "Right") + " is estimated about " + loadText(gap, ctx.units) + " (" + Math.round(pct) + "%) stronger than " + (top === "left" ? "right" : "left") + " on this exercise." }));
+    var notes = [];
+    if (both) { var days = Math.round(Math.abs(new Date(best.left.date + "T12:00:00") - new Date(best.right.date + "T12:00:00")) / 864e5); if (days > 14) notes.push("The best sets were filmed " + days + " days apart, so training in between can account for part of the gap."); }
+    if ((best.left && best.left.reps > 12) || (best.right && best.right.reps > 12)) notes.push("Estimates get less reliable above about 12 reps.");
+    if (ctx.dominant === "left" || ctx.dominant === "right") notes.push("Dominant side: " + ctx.dominant + " (from client details).");
+    notes.forEach(function (n) { wrap.appendChild(h("p", { class: "muted sides-dom", text: n })); });
+    wrap.appendChild(h("p", { class: "muted sides-note", text: "An estimate from weight and reps (Epley formula), not a strength test. It assumes each set was taken close to failure; compare sets with the same weight, tempo and rest on both sides for a fair read." }));
+    return wrap;
   }
 
   function goalProgress(g) {
