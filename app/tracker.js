@@ -144,7 +144,7 @@ const FIT = {
   multiplanar: { front: "fair", rear: "fair", left: "fair", right: "fair", oblique: "fair" },
 };
 const ADVICE = {
-  sagittal: "For the best rig, film facing the camera (front-on) at chest-to-hip height with your whole body in frame. Side-on also works.",
+  sagittal: "For the best rig, film side-on at chest-to-hip height with your whole body in frame.",
   frontal: "Film facing the camera (front-on) with your whole body in frame.",
   transverse: "Rotation can't be measured reliably from one 2D video. Treat these angles as estimates.",
   multiplanar: "Film facing the camera (front-on), or from a 45° diagonal, with your whole body in frame.",
@@ -1005,10 +1005,7 @@ export function compute(t) {
 
   const J = JOINT_NAME[cfg.joint], F = [], est = fitness === "poor" ? " (estimate)" : "", jl = J.toLowerCase();
   F.push(`${metrics.reps} rep${metrics.reps === 1 ? "" : "s"} detected on the ${main} side.`);
-  if (metrics.eccentric_s != null) F.push(`Lowering phase averages ${metrics.eccentric_s} s. ` + (metrics.eccentric_s < 1.5 ? "That's quick; 2–3 seconds keeps tension on the muscle." : "Good control."));
-  if (metrics.concentric_s != null) F.push(`Lifting phase averages ${metrics.concentric_s} s.`);
   F.push(`${J} angle moves between ${metrics.angle_min}° and ${metrics.angle_max}° (range of motion ${metrics.rom}°)${est}.`);
-  if (metrics.tut_s != null) F.push(`Estimated time under tension: ${metrics.tut_s} s.`);
   if (fitness !== "poor" && cfg.joint === "elbow" && cfg.ecc === "open" && metrics.angle_max < 170 && metrics.reps) F.push("The arm doesn't fully straighten at the bottom.");
   if (fitness !== "poor" && cfg.joint === "knee" && metrics.angle_min > 100) F.push("Depth stops above parallel.");
   const reliable = (s) => fitness !== "poor" && !s.jumpy && !pointing;
@@ -1019,15 +1016,10 @@ export function compute(t) {
   if (t.view_label) F.push(`Camera angle: ${t.view_label}${t.turning && !/^Turns/.test(t.view_label) ? " (you turn during the clip)" : ""}.`);
   if (missing.length) F.push(`Out of view for much of the video: ${metrics.missing.join(", ").toLowerCase()}. Keep ${missing.length > 1 ? "them" : "it"} in frame for this exercise.`);
   if (pointing) F.push("Your body points toward the camera, so joint angles are rough estimates and per-rep verdicts aren't given. For push-ups, planks and other floor exercises, film side-on.");
-  // torso swing only means momentum where the torso should stay still: curls and triceps work, and raises
-  // (lateral, front, Y, rear-delt). Never squats, hinges, lunges, rows (an upright row included), push-ups or presses.
-  const swing = !!cfg.drift || (cfg.joint === "shoulder" && cfg.ecc === "close" && !/\brow\b/i.test(t.exercise || ""));
-  if (swing && metrics.confidence === "high" && metrics.lean[1] - metrics.lean[0] > 10) F.push(`Torso angle changes ${metrics.lean[1] - metrics.lean[0]}° during the set, which usually means momentum is helping.`);
-  if (metrics.confidence === "high" && metrics.drift != null && metrics.drift > 15) F.push(`Upper arm drifts about ${metrics.drift}° during the set. Keep the elbows pinned.`);
   if (M.jumpy) F.push(`The ${jl} point jumped between frames ${M.metrics.jumps} times, so PerfectForm.Ai probably lost the joint at moments. Check the rig with Configure Rig or film again with the joint in clear view.`);
   if (M.hidden.length) F.push(`Hard to see: ${M.hidden.join(", ")}. Measurements involving ${M.hidden.length > 1 ? "these joints" : "this joint"} are less reliable.`);
   if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure ${PLANES[plane].toLowerCase()}-plane movement reliably. ${ADVICE[plane]}`);
-  else if (persp === "front" && !pointing) F.push("Front-on view: the recommended camera angle for the rig.");
+  else if (fitness === "good" && !pointing) F.push("Camera angle: right for this exercise.");
   else if (fitness === "fair") F.push(`Camera angle is usable but not ideal. ${ADVICE[plane]}`);
 
   // is this the exercise that was filmed? (said first, because every other number depends on it)
@@ -1131,15 +1123,10 @@ function holdResult(t, cfg, S, M, metrics, fitness, plane, persp) {
 
 // With a target angle (e.g. 90° on a dip), a rep passes when the end position is within 5° of it or beyond.
 // The verdict shows on screen from the bottom of the lowering phase until the end of the lift.
-// Lockout: the top of each lift on presses, squats, hinges and triceps work, where the arm or leg finishes
-// straight. Tracking reads a straight limb at about 165-178°, so 160° or more counts.
-const LOCK = { elbow: 160, knee: 160, hip: 160 };
 const NEAR = 10; // within 10° of the standard counts as near-full
-function lockOf(cfg) {
-  if (cfg.ecc === "open" || cfg.hold) return null;
-  if ("lock" in cfg) return cfg.lock;
-  return "full" in cfg && cfg.full === null ? null : LOCK[cfg.joint] ?? null;
-}
+// Lockout is no longer checked: PerfectForm.Ai judges full depth / full extension only, so every lockout
+// branch below (rep verdicts, live rig, playback banner) stays off.
+function lockOf() { return null; }
 // at(i): the angle at turning point i (see measureSide)
 function repVerdicts(cfg, at, con, ecc, cI) {
   const open = cfg.ecc === "open", lk = lockOf(cfg);
@@ -1175,10 +1162,10 @@ export function verdictText(r, top = true) {
 // Why the rig checks the end of every rep (shown next to the per-rep verdicts)
 export const FULL_RANGE_NOTE = "Why full extension matters: finishing each rep with the arm or leg straight, and reaching full depth on squats and presses, trains the muscle through its whole working range. Strength is built mostly in the range you train, so cutting reps short leaves the end range weaker. Training at long muscle lengths is linked to as much or more muscle growth than shorter partial reps, and it keeps the joint used to its full range. Full extension means straight and controlled, not snapping into the joint.";
 
-// The simple result a member sees first: exercise, rep count, a verdict per rep (Good / Almost / Partial) and
-// the ONE thing to fix. Reads only saved fields, so older analyses and Configure Rig corrections work too.
-// The tip follows a fixed order: filming problems first (nothing else can be trusted without them), then range
-// of motion, then control and tempo, then praise.
+// The simple result a member sees first: exercise, rep count, a depth verdict per rep (Good / Almost / Partial)
+// and the ONE thing to fix. Reads only saved fields, so older analyses and Configure Rig corrections work too.
+// The tip follows a fixed order: filming problems first (nothing else can be trusted without them), then depth,
+// then praise. Depth (full extension on pulls and curls) is the only thing judged.
 export function simpleSummary(t) {
   if (!t || t.failed) return null;
   const cfg = t.cfg || EXERCISES[t.exercise] || {}, m = t.metrics || {}, open = cfg.ecc === "open";
@@ -1186,8 +1173,7 @@ export function simpleSummary(t) {
   const reliable = m.fit !== "poor" && !m.jumpy && !m.pointing;
   const gradeOf = (r) => {
     if (r.target != null) return r.full ? "Good" : r.short <= NEAR ? "Almost" : "Partial";
-    if (r.label) return r.full ? (r.locked === false ? "Almost" : "Good") : r.near ? "Almost" : "Partial";
-    if (r.lock != null) return r.locked ? "Good" : "Almost";
+    if (r.label) return r.full ? "Good" : r.near ? "Almost" : "Partial";
     return null;
   };
   const list = Array.isArray(t.reps) ? t.reps : [];
@@ -1210,13 +1196,9 @@ export function simpleSummary(t) {
   const part = reps.some((r) => r.grade === "Partial"), almost = reps.some((r) => r.grade === "Almost");
   const range = cfg.target != null ? `Reach ${cfg.target}° on every rep.` : open ? `Straighten your ${limb} fully at the bottom of every rep.` : "Go deeper on every rep.";
   if (part) return tip(range);
-  const swing = !!cfg.drift || (cfg.joint === "shoulder" && cfg.ecc === "close" && !/\brow\b/i.test(t.exercise || ""));
-  if (swing && m.confidence === "high" && leanD > 10) return tip("Keep your torso still. Don't swing the weight up.");
-  if (m.confidence === "high" && m.drift != null && m.drift > 15) return tip("Keep your elbows pinned to your sides.");
-  if (list.some((r) => r.locked === false)) return tip(`Finish each rep with your ${limb} straight at the top.`);
-  if (m.eccentric_s != null && m.eccentric_s < 1.5) return tip("Slow down on the way down: take 2–3 seconds.");
   if (almost) return tip("Almost there. " + range);
-  return tip("Great set. Keep the same range and tempo next time.", "praise");
+  if (!reps.length) return tip("Reps counted. This exercise has no depth standard, so no rep is graded.", "note");
+  return tip(open ? "Full extension on every rep. Keep it up." : "Full depth on every rep. Keep it up.", "praise");
 }
 
 // The simple result card: headline, one chip per rep, the tip, and a closed "See details" holding the rest.

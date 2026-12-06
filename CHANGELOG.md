@@ -2,6 +2,13 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.25.0 — 2026-12-06
+
+**PerfectForm.Ai checks one thing: full depth.**
+- Each rep is judged only on depth (full extension on curls and rows, depth on squats and presses): Good, Almost or Partial. The lockout check is gone, from the results, the live camera and playback.
+- The one tip is about filming or depth only. Tempo, time under tension, torso swing and elbow drift are no longer reported.
+- Homepage, PerfectForm.Ai page and Terms wording updated to match. The camera advice now says side-on for forward-and-back exercises, as calibration does.
+
 ## 1.24.0 — 2026-12-06
 
 **Camera calibration before every recorded set.**

@@ -1,6 +1,6 @@
 // Service worker: makes the site installable and keeps the app shell available offline.
 // Pages always come from the network first, so clients never see stale workouts.
-const VERSION = "erp-1.24.0";
+const VERSION = "erp-1.25.0";
 const SHELL = [
   "/offline", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
   "/app/styles.css", "/app/core.js", "/app/views.js", "/app/profile.js", "/app/messages.js", "/app/loader.js", "/app/vendor/supabase.js",
