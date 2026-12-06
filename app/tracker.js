@@ -7,6 +7,9 @@ import { FilesetResolver, PoseLandmarker } from "/app/vendor/mediapipe/vision_bu
 const BASE = "/app/vendor/mediapipe";
 const SAMPLE_FPS = 30; // reads every frame of a 30 fps video, so fast reps and end positions aren't missed
 const MAX_SECONDS = 60;
+// Long clips are read at a lower rate (down to 15 frames a second) so analysis stays quick on a phone:
+// at most about 600 frames, which is every frame of a 20-second clip.
+const MAX_FRAMES = 600, MIN_FPS = 15;
 
 // The 7 major movements. PerfectForm.Ai judges one thing on every rep: did it reach full depth (full extension
 // on pulls), read at the one joint that shows it. joint: the angle read. ecc: does the joint "close" (bend) or
@@ -255,8 +258,14 @@ export function rtsSmooth(x, fs, w, floor, qf = 8e5) {
   return out;
 }
 
-function seek(video, t) {
-  return new Promise((res) => { const done = () => { video.removeEventListener("seeked", done); res(); }; video.addEventListener("seeked", done); video.currentTime = t; });
+function seek(video, t, ms = 15000) {
+  return new Promise((res, rej) => {
+    const end = () => { clearTimeout(to); video.removeEventListener("seeked", done); video.removeEventListener("error", bad); };
+    const done = () => { end(); res(); };
+    const bad = () => { end(); rej(new Error("The video stopped playing partway through, so it couldn't be read. Try exporting it again, or film a new one.")); };
+    const to = setTimeout(bad, ms);
+    video.addEventListener("seeked", done); video.addEventListener("error", bad); video.currentTime = t;
+  });
 }
 // Recordings made in the browser (WebM) often report an unknown length until the end is
 // read once; seeking far past the end makes the browser work it out.
@@ -335,14 +344,22 @@ const sane = (p, inv) => !!p && (inv || (p[23].y + p[24].y) / 2 > (p[11].y + p[1
 const inverted = (cfg, name) => !!(cfg && cfg.inverted) || /handstand|pike/i.test(name || "");
 const area = (A) => (A[2] - A[0]) * (A[3] - A[1]);
 const iou = (A, B) => { const w = Math.max(0, Math.min(A[2], B[2]) - Math.max(A[0], B[0])), h = Math.max(0, Math.min(A[3], B[3]) - Math.max(A[1], B[1])), I = w * h; return I / (area(A) + area(B) - I || 1); };
-async function readFrames(video, lm, duration, fps, pad, onProgress, probe, inv) {
+async function readFrames(video, lm, duration, fps, pad, onProgress, probe, inv, crop) {
   const W = video.videoWidth, H = video.videoHeight, scale = Math.min(1, 1280 / (Math.max(W, H) * pad));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(W * scale * pad); canvas.height = Math.round(H * scale * pad);
   const fw = W * scale, fh = H * scale, ox = (canvas.width - fw) / 2, oy = (canvas.height - fh) / 2;
+  // crop: a part of the picture ({x, y, w, h}, 0-1), read on its own so a person far from the camera fills more of it
+  if (crop) { const cs = Math.min(1, 1280 / Math.max(crop.w * W, crop.h * H)); canvas.width = Math.round(crop.w * W * cs); canvas.height = Math.round(crop.h * H * cs); }
   const cx = canvas.getContext("2d", { willReadFrequently: true });
   const total = Math.floor(duration * fps), samples = new Array(total + 1).fill(null), times = new Array(total + 1).fill(null), dup = new Array(total + 1).fill(false);
-  const clockBase = clock + 1000; let lastPx = null, hits = 0, tried = 0, dups = 0, prevBox = null, spent = 0;
+  const clockBase = clock + 1000; let lastPx = null, hits = 0, tried = 0, dups = 0, prevBox = null, spent = 0, dupRun = 0;
+  // poses whose hips are well above the shoulders (pike or handstand push-ups), kept aside in case the whole set is like that
+  const upside = new Array(total + 1).fill(null); let upsides = 0;
+  // a repeated picture held longer than this (a pause, a frozen start) keeps the last pose instead of being bridged
+  const HOLD = Math.max(2, Math.round(fps / 4));
+  const copy = (s) => s && { p: s.p.map((q) => ({ ...q })), w: s.w && s.w.map((a) => a.slice()) };
+  let lastS = null; // the last frame really read, when it had a body
   const tiny = document.createElement("canvas"); tiny.width = 32; tiny.height = 18; const tc = tiny.getContext("2d", { willReadFrequently: true });
   // The next seek starts as soon as the current frame is copied, so the browser decodes it while the model reads
   // this one (the model runs on the main thread; decoding doesn't). Same frames, read in the same order.
@@ -356,10 +373,13 @@ async function readFrames(video, lm, duration, fps, pad, onProgress, probe, inv)
     times[i] = at;
     tc.drawImage(video, 0, 0, 32, 18);
     const px = tc.getImageData(0, 0, 32, 18).data;
-    if (lastPx) { let d = 0; for (let q = 0; q < px.length; q += 4) d += Math.abs(px[q] - lastPx[q]) + Math.abs(px[q + 1] - lastPx[q + 1]); if (d / (px.length / 4) < 0.05) { dups++; dup[i] = true; if (i < total) next = seek(video, tAt(i + 1)); continue; } }
-    lastPx = px;
+    if (lastPx) { let d = 0; for (let q = 0; q < px.length; q += 4) d += Math.abs(px[q] - lastPx[q]) + Math.abs(px[q + 1] - lastPx[q + 1]); if (d / (px.length / 4) < 0.05) { dups++; dup[i] = true;
+      if (++dupRun > HOLD && lastS) { for (let q = dupRun === HOLD + 1 ? i - HOLD : i; q <= i; q++) samples[q] = copy(lastS); }
+      if (i < total) next = seek(video, tAt(i + 1)); continue; } }
+    lastPx = px; dupRun = 0;
     if (pad > 1) { cx.fillStyle = "#000"; cx.fillRect(0, 0, canvas.width, canvas.height); }
-    cx.drawImage(video, ox, oy, fw, fh);
+    if (crop) cx.drawImage(video, crop.x * W, crop.y * H, crop.w * W, crop.h * H, 0, 0, canvas.width, canvas.height);
+    else cx.drawImage(video, ox, oy, fw, fh);
     if (i < total) next = seek(video, tAt(i + 1));
     // the model needs ever-increasing timestamps across every video analyzed in this session
     const t0 = performance.now();
@@ -371,16 +391,21 @@ async function readFrames(video, lm, duration, fps, pad, onProgress, probe, inv)
     let k = 0; const poses = r.landmarks || [], boxes = poses.map(box);
     if (poses.length > 1) k = prevBox ? boxes.reduce((bi, B, j) => iou(B, prevBox) > iou(boxes[bi], prevBox) ? j : bi, 0) : boxes.reduce((bi, B, j) => area(B) > area(boxes[bi]) ? j : bi, 0);
     const p = sane(poses[k], inv) ? poses[k] : null;
-    if (p) prevBox = boxes[k];
+    if (poses[k]) prevBox = boxes[k];
+    const map = crop ? (q) => ({ x: crop.x + q.x * crop.w, y: crop.y + q.y * crop.h, v: q.visibility || 0 })
+      : (q) => ({ x: (q.x * canvas.width - ox) / fw, y: (q.y * canvas.height - oy) / fh, v: q.visibility || 0 });
+    const wl = r.worldLandmarks && r.worldLandmarks[k];
+    lastS = null;
     if (p) {
       hits++;
-      const map = (q) => ({ x: (q.x * canvas.width - ox) / fw, y: (q.y * canvas.height - oy) / fh, v: q.visibility || 0 });
-      const wl = r.worldLandmarks && r.worldLandmarks[k];
-      samples[i] = { p: p.map(map), w: wl ? wl.map((q) => [q.x, q.y, q.z]) : null };
+      samples[i] = lastS = { p: p.map(map), w: wl ? wl.map((q) => [q.x, q.y, q.z]) : null };
+    } else if (poses[k] && poses[k][0].y > (poses[k][23].y + poses[k][24].y) / 2) {
+      // upside down for real: the head (nose) is below the hips too, not just a close-up misread
+      upsides++; upside[i] = { p: poses[k].map(map), w: wl ? wl.map((q) => [q.x, q.y, q.z]) : null };
     }
-    if (i % 3 === 0) onProgress && onProgress(i / total, (pad > 1 ? "Setting up PerfectForm.Ai to your video (wider view) · frame " : "Setting up PerfectForm.Ai to your video · frame ") + i + " of " + total);
+    if (i % 3 === 0) onProgress && onProgress(i / total, (pad > 1 || crop ? "Taking a closer look at your video · frame " : "Setting up PerfectForm.Ai to your video · frame ") + i + " of " + total);
   }
-  return { samples, times, hits, tried, dups, dup };
+  return { samples, times, hits, tried, dups, dup, upside, upsides };
 }
 
 // An exercise PerfectForm.Ai doesn't know (no cfg): the rig sets itself up from the video, measuring the
@@ -495,6 +520,34 @@ export function detectMove(t) {
 // Below this confidence the detected movement isn't used: reps are counted and the member picks it in Configure.
 const DETECT_MIN = 0.35;
 let heavyTooSlow = false;
+// A person far from the camera can be too small for the pose model to find in the whole picture. This reads
+// quarters of a few frames on their own (overlapping 3 x 3 grid) and returns the part of the picture around
+// the person, sized so they fill about 60% of its height, or null when nobody is found or zooming wouldn't help.
+async function locate(video, duration) {
+  const W = video.videoWidth, H = video.videoHeight, boxes = [];
+  const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
+  const s = Math.min(1, 1280 / (0.5 * Math.max(W, H))); c.width = Math.round(0.5 * W * s); c.height = Math.round(0.5 * H * s);
+  const lm = await getLandmarker("IMAGE", MODEL_LIVE, 1, 0.3);
+  try {
+    for (const f of [0.2, 0.4, 0.6, 0.8]) {
+      await seek(video, Math.min(duration * f, duration - 0.05));
+      for (const y of [0, 0.25, 0.5]) for (const x of [0, 0.25, 0.5]) {
+        g.drawImage(video, x * W, y * H, 0.5 * W, 0.5 * H, 0, 0, c.width, c.height);
+        const p = lm.detect(c).landmarks?.[0];
+        if (!p) continue;
+        const xs = p.map((q) => x + q.x * 0.5), ys = p.map((q) => y + q.y * 0.5);
+        boxes.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]);
+      }
+    }
+  } finally { try { lm.close(); } catch (e) {} }
+  if (!boxes.length) return null;
+  const x0 = median(boxes.map((b) => b[0])), y0 = median(boxes.map((b) => b[1])), x1 = median(boxes.map((b) => b[2])), y1 = median(boxes.map((b) => b[3]));
+  const size = Math.min(1, Math.max(y1 - y0, x1 - x0) / 0.6);
+  if (size > 0.85) return null;
+  const cl = (v) => Math.max(0, Math.min(1 - size, v));
+  return { x: cl((x0 + x1) / 2 - size / 2), y: cl((y0 + y1) / 2 - size / 2), w: size, h: size };
+}
+
 export async function analyze(file, exercise, onProgress, opts = {}) {
   const auto = !opts.cfg && !resolveExercise(exercise).cfg;
   let cfg = opts.cfg || resolveExercise(exercise).cfg || moveCfg("squat");
@@ -502,11 +555,25 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
   video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
+  // keep the phone screen on while it works: if the screen locks, the browser pauses the analysis
+  // (the browser lets go of it whenever the page is hidden, so it's asked for again when the page comes back)
+  let wake = null, done = false;
+  const awake = () => { try { if (navigator.wakeLock && !done && document.visibilityState === "visible") navigator.wakeLock.request("screen").then((w) => { if (done) w.release().catch(() => {}); else wake = w; }, () => {}); } catch (e) {} };
+  awake(); document.addEventListener("visibilitychange", awake);
   try {
-    await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error("This video format can't be read in this browser. Try an MP4.")); });
-    const duration = Math.min(await fixDuration(video, opts.duration), MAX_SECONDS);
+    await new Promise((res, rej) => {
+      const to = setTimeout(() => rej(new Error("The video didn't load. Try again, or export it as an MP4.")), 30000);
+      video.onloadeddata = () => { clearTimeout(to); res(); };
+      video.onerror = () => {
+        clearTimeout(to);
+        // iPhones record in HEVC (H.265) by default, which some browsers can't play even though the file is an MP4
+        const hevc = video.error && video.error.code === 4 && (/^video\/(mp4|quicktime)$/i.test(file.type || "") || /\.(mp4|mov|m4v)$/i.test(file.name || ""));
+        rej(new Error(hevc ? "This browser can't play this video. It's probably in HEVC, the iPhone default. Open this page in Safari, or set iPhone Settings > Camera > Formats to Most Compatible and film again." : "This video format can't be read in this browser. Try an MP4."));
+      };
+    });
+    const full = await fixDuration(video, opts.duration), duration = Math.min(full, MAX_SECONDS);
     if (!duration) throw new Error("The video has no length.");
-    const aspect = video.videoWidth / video.videoHeight, fps = SAMPLE_FPS;
+    const aspect = video.videoWidth / video.videoHeight, fps = opts.fps || Math.min(SAMPLE_FPS, Math.max(MIN_FPS, Math.floor(MAX_FRAMES / duration)));
     onProgress && onProgress(0, "Setting up PerfectForm.Ai to your video");
     // the detailed (heavy) model is steadier and reads a straight arm more accurately; on a device where it
     // takes over 150 ms a frame, the full model is used instead so analysis doesn't take minutes
@@ -514,29 +581,57 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     let model = opts.model || (heavyTooSlow ? MODEL_LIVE : MODEL), lm;
     try { lm = await getLandmarker("VIDEO", model, 2); }
     catch (e) { if (opts.model) throw e; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2); } // model file unavailable
-    let read = await readFrames(video, lm, duration, fps, 1, onProgress, (opts.model || model === MODEL_LIVE) ? 0 : 150, inv);
-    try { lm.close(); } catch (e) {}
+    // every pass closes its landmarker, even when reading fails partway (browsers allow only a few at once)
+    const pass = async (fn) => { try { return await fn(); } finally { try { lm.close(); } catch (e) {} } };
+    let read = await pass(() => readFrames(video, lm, duration, fps, 1, onProgress, (opts.model || model === MODEL_LIVE) ? 0 : 150, inv));
     if (read.slow) {
       heavyTooSlow = true; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2);
-      read = await readFrames(video, lm, duration, fps, 1, onProgress, 0, inv); try { lm.close(); } catch (e) {}
+      read = await pass(() => readFrames(video, lm, duration, fps, 1, onProgress, 0, inv));
     }
+    // a set done upside down (pike or handstand push-ups): when the frames show the hips well above the
+    // shoulders (and the head below the hips), those poses are the set, not misreads. Only when they're most of it.
+    const upright = (r) => { if (!inv && r.upsides >= 10 && r.upsides > r.hits) { r.upside.forEach((u, i) => { if (u && !r.samples[i]) r.samples[i] = u; }); r.hits += r.upsides; r.inverted = true; } return r; };
+    // share of frames with a body, counted from the first to the last frame where one was found, so a walk-in
+    // or setup at either end doesn't count against the set (the whole clip when that stretch is under 3 s)
+    const found = (r) => {
+      const got = (i) => !r.dup[i] && r.samples[i];
+      let a = -1, b = -1; r.samples.forEach((x, i) => { if (got(i)) { if (a < 0) a = i; b = i; } });
+      if (a < 0) return 0;
+      if (b - a < 3 * fps) return r.hits / Math.max(1, r.tried);
+      let tried = 0, hit = 0; for (let i = a; i <= b; i++) if (!r.dup[i]) { tried++; if (got(i)) hit++; }
+      return hit / Math.max(1, tried);
+    };
     // close-ups: if the body was missed on many frames, read the video again with margin around it
-    if (read.hits < read.tried * 0.85) {
+    if (found(read) < 0.85) {
       lm = await getLandmarker("VIDEO", model, 2);
-      const again = await readFrames(video, lm, duration, fps, 1.5, (p, l) => onProgress && onProgress(p, l), 0, inv);
-      try { lm.close(); } catch (e) {}
-      if (again.hits > read.hits) { read = again; read.padded = true; }
+      const again = await pass(() => readFrames(video, lm, duration, fps, 1.5, onProgress, 0, inv));
+      if (again.hits > read.hits || (!read.hits && again.upsides > read.upsides)) { read = again; read.padded = true; }
     }
-    if (read.hits < read.tried * 0.5) throw new Error("PerfectForm.Ai couldn't find you in most of the video. Step back until your head and feet are in view, then film again.");
+    // far from the camera: find the person in parts of the picture, then read just that part
+    if (found(read) < 0.5) {
+      const crop = await locate(video, duration);
+      if (crop) {
+        lm = await getLandmarker("VIDEO", model, 2);
+        const zoom = await pass(() => readFrames(video, lm, duration, fps, 1, onProgress, 0, inv, crop));
+        if (zoom.hits > read.hits || (!read.hits && zoom.upsides > read.upsides)) { read = zoom; read.zoomed = true; }
+      }
+    }
+    read = upright(read);
+    if (found(read) < 0.5) throw new Error(read.hits ? "PerfectForm.Ai couldn't find you in most of the video. Film from the side, 2–3 m away, with your whole body in view, then try again." : "PerfectForm.Ai couldn't find a person in this video. Film from the side, 2–3 m away, with your whole body in view, then try again.");
     const base = { aspect, duration, fps, exercise, width: video.videoWidth, height: video.videoHeight, smooth: opts.smooth, padded: !!read.padded, model, dups: read.dups, dup: read.dup };
+    // a clip over 60 s: only the first 60 s are read
+    const extra = (res) => { if (full > MAX_SECONDS + 0.5) res.truncated = Math.round(full); if (read.zoomed) res.zoomed = true; if (read.inverted) res.inverted = true; if (opts.debug) { res._samples = read.samples; res._times = read.times; } return res; };
     if (!auto) {
+      if (read.inverted) cfg = Object.assign({}, cfg, { inverted: true });
       onProgress && onProgress(1, "Checking form and depth");
-      const res = buildTracking(read.samples, read.times, Object.assign({ cfg }, base)); if (opts.debug) { res._samples = read.samples; res._times = read.times; } return res;
+      return extra(buildTracking(read.samples, read.times, Object.assign({ cfg }, base)));
     }
     // No movement picked: PerfectForm.Ai sets itself up to the video. The tracking doesn't depend on the movement,
     // so it is built once; the movement is read from it (detectMove) and only the measurements are redone.
     onProgress && onProgress(1, "Setting up PerfectForm.Ai to your video");
     const res = buildTracking(read.samples, read.times, Object.assign({ cfg }, base)), det = detectMove(res);
+    // upside down with the arms doing the work: a pike or handstand push-up, a vertical push
+    if (read.inverted) Object.assign(det, { move: "vpush", confidence: Math.max(det.confidence || 0, 0.6), why: "hips above the shoulders for most of the set: a pike or handstand push-up", alt: det.move && det.move !== "vpush" ? det.move : det.alt });
     // a name that says lunge (split squat, step-up) settles squat vs lunge
     if ((det.move === "squat" || det.move === "lunge") && UNI_LEG.test(String(exercise || "").toLowerCase())) det.move = "lunge";
     let mv = det.move && det.confidence >= DETECT_MIN ? det.move : null;
@@ -545,22 +640,21 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
       const j = pickJoint(res.motion);
       if (!j) throw new Error("PerfectForm.Ai couldn't see a clear movement in this video. Film one set with your whole body in view, then try again.");
       cfg = Object.assign({}, JOINT_DEFAULT[j], { full: null, auto: true });
-    } else cfg = moveCfg(mv, { auto: true });
+    } else cfg = moveCfg(mv, read.inverted ? { auto: true, inverted: true } : { auto: true });
     res.detect = { move: det.move, confidence: det.confidence, why: det.why, alt: det.alt || null };
     Object.assign(res, { cfg, joint: cfg.joint, plane: cfg.plane });
     if (mv && (!exercise || !resolveExercise(exercise).cfg)) res.exercise = MOVES[mv].name;
     onProgress && onProgress(1, "Checking form and depth");
     compute(res);
-    if (opts.debug) { res._samples = read.samples; res._times = read.times; }
-    return res;
-  } finally { URL.revokeObjectURL(url); }
+    return extra(res);
+  } finally { URL.revokeObjectURL(url); done = true; document.removeEventListener("visibilitychange", awake); if (wake) wake.release().catch(() => {}); }
 }
 
 // Turns raw per-frame detections into the stored tracking: flip and swap repair, spike removal,
 // visibility-weighted Kalman/RTS smoothing in 2D and 3D, gap marking, then measurements per side.
 export function buildTracking(samples, times, o) {
-  const { aspect, duration, fps, cfg } = o, n = samples.length, LONG_GAP = 10;
-  const raw = samples.filter(Boolean);
+  const { aspect, duration, fps, cfg } = o, n = samples.length, LONG_GAP = Math.max(5, Math.round(fps / 3));
+  const raw = samples.filter((s, i) => s && !(o.dup && o.dup[i])); // held copies of repeated frames aren't new detections
   // body scale: median torso length (shoulder midpoint to hip midpoint), in image-height units
   const torsoOf = (s) => Math.hypot(((s.p[11].x + s.p[12].x) - (s.p[23].x + s.p[24].x)) / 2 * aspect, ((s.p[11].y + s.p[12].y) - (s.p[23].y + s.p[24].y)) / 2);
   const torso = median(raw.map(torsoOf)) || 0.25;

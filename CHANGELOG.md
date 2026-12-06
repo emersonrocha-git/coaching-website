@@ -2,6 +2,13 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.26.1 — 2026-12-06
+
+- **Why the 7 major movements is in the member workflow only:** removed from the homepage and the PerfectForm.Ai page. It stays in the PerfectForm.Ai tab of the portal, above the sample videos.
+- **Movement guide:** the "Get into position" steps no longer break apart around a highlighted gym term (for example "upper back" in the squat setup).
+- **Reads any side-view video:** long clips (over 20 s) are read at a lower rate, down to 15 frames a second, so a 50-second set no longer stalls partway; the phone screen stays on while it works; a person filmed from far away is found and zoomed in on; a pause or frozen start no longer adds a rep; a video that stops playing partway gives a clear message instead of hanging; pike and handstand push-ups (head below the hips) are kept and read as a vertical push instead of being thrown out (not yet tested on real footage); a walk-in before the set doesn't count against it; iPhone HEVC videos in browsers that can't play them get a clear next step; clips over 60 s say only the first 60 s were checked. Checked on left- and right-facing, portrait, iPhone-rotated, 4K, 60 and 24 fps, variable frame rate, MOV, WebM, dim and silent clips.
+- **Kept private:** the brand notes and the database setup files are no longer reachable from the website. The changelog stays coach-only (signed in, with the authenticator step).
+
 ## 1.26.0 — 2026-12-06
 
 **PerfectForm.Ai covers the 7 major movements, and is built around the side view.**

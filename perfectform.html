@@ -249,17 +249,6 @@ footer a:hover { color: var(--ink); }
 @media (max-width: 480px) { .mg-aside { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .mg-tab { transition: none; } }
 .moves { border-top: 1px solid var(--line); }
-.ce-why { margin-top: clamp(40px, 6vw, 64px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 48px); padding: clamp(22px, 3vw, 32px); border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%); box-shadow: var(--shadow); }
-.ce-why-head { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.ce-why-head h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; line-height: 1.1; background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ce-why-head > p:not(.eyebrow) { color: var(--muted); font-size: .9375rem; }
-.ce-why dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; align-content: start; }
-.ce-why dl > div { display: grid; gap: 8px; align-content: start; padding-top: 14px; border-top: 2px solid #8A8A8A; }
-.ce-why dt { font-family: var(--f-display); font-weight: 800; font-stretch: 110%; font-size: var(--step-1); line-height: 1.2; }
-.ce-why dd { margin: 0; color: var(--muted); font-size: .9375rem; }
-.ce-why-note { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
-@media (max-width: 1000px) { .ce-why { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 760px) { .ce-why dl { grid-template-columns: minmax(0, 1fr); } }
 /* Gym terms (app/glossary.js): a dotted underline, and the definition in one shared tooltip on hover, focus or tap.
    Same rules in app/styles.css, index.html and perfectform.html. */
 .term { text-decoration: underline dotted rgb(255 255 255 / .4); text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: help; border-radius: 2px; -webkit-tap-highlight-color: transparent; }
@@ -364,18 +353,6 @@ footer a:hover { color: var(--ink); }
         <h2 class="metal">The 7 movements</h2>
         <p class="lede">Sample videos from the side, with and without PerfectForm.Ai. See the flexion point for each rep, and how to get into position.</p>
       </div>
-      <aside class="ce-why" style="margin:0 0 clamp(32px,5vw,48px)" aria-labelledby="why-title" id="why">
-        <div class="ce-why-head">
-          <p class="eyebrow">Side view · Full range</p>
-          <h3 id="why-title">Why the 7 major movements, from the side</h3>
-          <p>Master the form on the 7 major movements and you unlock the fundamentals of every other exercise. They&#39;re your gateway to all of it.</p>
-        </div>
-        <dl>
-          <div><dt>The 7 major movements</dt><dd>They&#39;re the fundamentals. They&#39;re compound movements: each one works several muscles at once. The position you learn in each one prepares you for other exercises for the same muscles. Train them well, and in the long run you build a well-rounded physique.</dd></div>
-          <div><dt>The side view</dt><dd>From the side, PerfectForm.Ai can track the joints that show if you get the full stimulus. Lower body: hips, knees and ankles. Upper body: shoulders, elbows and wrists. Every movement: your torso.</dd></div>
-          <div><dt>Full depth and full extension</dt><dd>Lower to full depth and finish at full extension on every rep. This gives the muscle its full stimulus through your full range of motion (ROM). If you cut a rep short, you lose part of that stimulus.</dd></div>
-        </dl>
-      </aside>
       <div id="move-guide"></div>
       <noscript><p class="lede">Turn on JavaScript to see the sample videos and the checklist for each movement.</p></noscript>
     </div>

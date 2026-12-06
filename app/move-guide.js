@@ -154,7 +154,7 @@ export const GUIDE = {
   },
 };
 
-// Why these 7: shown with the guide, on the PerfectForm.Ai page, the homepage and the IG carousel.
+// Why these 7: shown only in the portal PerfectForm.Ai tab (and the IG carousel).
 export const WHY = {
   title: "Why the 7 major movements, from the side",
   lede: "Master the form on the 7 major movements and you unlock the fundamentals of every other exercise. They're your gateway to all of it.",

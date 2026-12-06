@@ -83,6 +83,21 @@
       "source": "/changelog",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/BRAND.md",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/README.md",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/supabase/:path*",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }

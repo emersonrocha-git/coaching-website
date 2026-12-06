@@ -175,7 +175,7 @@ export function renderGuide(container, key, opts = {}) {
   const controls = el("div", { class: "mg-controls" }, pair.btn,
     el("p", { class: "mg-cap", text: "Film your set like this: from the side, with your whole body in view. Right: what PerfectForm.Ai then shows." }));
 
-  const steps = el("ol", { class: "mg-steps" }, g.setup.map((s) => el("li", { text: s })));
+  const steps = el("ol", { class: "mg-steps" }, g.setup.map((s) => el("li", null, el("span", { text: s }))));
   const setup = el("div", { class: "mg-setup" },
     el("h" + (lv + 1), { id: id + "-setup", class: "mg-h", text: "Get into position" }), steps,
     el("p", { class: "mg-film" }, el("b", { text: "Film it: " }), g.film));

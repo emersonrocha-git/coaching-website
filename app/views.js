@@ -66,7 +66,7 @@
     // each without and with PerfectForm.Ai, plus the flexion point, checklist and setup. Always shown; it follows
     // a picked movement, or the movement read from the last upload.
     var guideBox = h("div", { class: "ex-guide" }, h("h3", { class: "ex-guide-h", text: "How to film your set · a sample for each movement" })), guide = null;
-    // Why the 7, from the side, at full range (same text as the homepage and the PerfectForm.Ai page), above the samples.
+    // Why the 7, from the side, at full range: shown only here, in the PerfectForm.Ai tab, above the samples.
     var whyBox = h("div", { class: "pf-why" });
     import("/app/move-guide.js").then(function (m) {
       var W = m.WHY;
@@ -117,7 +117,7 @@
         M.check(await sb.from("form_videos").update(upd).eq("id", row.id));
         if (mv) { try { localStorage.setItem("msp-detected-move", tracking.cfg.move); } catch (e) {} if (guide) guide.select(tracking.cfg.move); }
         var n = tracking.metrics.reps;
-        M.status(null); M.toast(!res && !mv ? n + " rep" + (n === 1 ? "" : "s") + " counted. It didn't look like one of the 7 movements, so depth wasn't checked." : (mv ? mv.name + ": " : "Form checked: ") + n + " rep" + (n === 1 ? "" : "s"));
+        M.status(null); M.toast((!res && !mv ? n + " rep" + (n === 1 ? "" : "s") + " counted. It didn't look like one of the 7 movements, so depth wasn't checked." : (mv ? mv.name + ": " : "Form checked: ") + n + " rep" + (n === 1 ? "" : "s")) + (tracking.truncated ? ". Only the first 60 seconds were checked." : ""));
       } catch (ex) {
         M.status(null); M.toast("Video saved. The tracker couldn't read it, so it will be reviewed by eye.");
         try { await sb.from("form_videos").update({ tracking: { v: 1, failed: true, reason: String(ex.message || ex).slice(0, 200) }, status: "tracked" }).eq("id", row.id); } catch (e) {}
