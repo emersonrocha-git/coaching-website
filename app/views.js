@@ -75,7 +75,7 @@
       exInfo.textContent = !exSel.value.trim() ? "Pick an exercise so PerfectForm.Ai knows which joint to read." :
         r.how === "unsupported" ? "PerfectForm.Ai can't measure this movement yet (it reads elbows, shoulders, hips and knees). Choose what to measure under Configure, or it will be reviewed by eye." :
         !r.cfg ? "New exercise: choose what to measure under Configure." :
-        (r.how === "library" ? "" : r.how === "guessed" ? "Recognised from the name. " : "") + mod.describe(r.cfg) + ".";
+        (r.how === "library" ? "" : r.how === "guessed" ? "Recognised from the name. " : "") + mod.describe(r.cfg) + ". Camera: " + (mod.cameraTarget(r.cfg) === "side" ? "side-on" : "facing you") + ".";
     }
     import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISES).forEach(function (n) { exList.appendChild(h("option", { value: n })); }); showInfo(); });
     exSel.addEventListener("change", function () { showInfo(true); });
@@ -130,7 +130,13 @@
       var facing = "environment", stream = null, rec = null, chunks = [], t0 = 0, timer = null;
       var preview = h("video", { autoplay: true, muted: true, playsinline: true });
       var rigCanvas = h("canvas"), rigStatus = h("span", { class: "cam-rig-status", text: "" }), stopRig = null, rigOn = true;
-      var stage = h("div", { class: "cam-stage" }, preview, rigCanvas, rigStatus);
+      // calibration: the rig checks the set-up first; once it holds, a 3-2-1 countdown starts recording by itself
+      var count = h("div", { class: "cam-count", hidden: true, "aria-live": "assertive" }), calibrating = false, cdTimer = null;
+      // rigGen: each start of the rig gets a number; a rig that finishes loading after Flip, Cancel or a time-out is stopped.
+      // stopping: Stop was tapped and the file is being finished; further taps wait. lock: keeps the screen awake.
+      var rigGen = 0, stopping = false, escape = null, lock = null;
+      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { lock = l; }).catch(function () {}); } catch (e) {}
+      var stage = h("div", { class: "cam-stage" }, preview, rigCanvas, rigStatus, count);
       var time = h("span", { class: "rec-time", text: "0:00" });
       var big = h("button", { class: "rec-btn", type: "button", "aria-label": "Start recording" }, h("i"));
       var flip = h("button", { class: "cam-btn", type: "button" }, "Flip");
@@ -140,7 +146,7 @@
         stage, h("div", { class: "camera-bar" }, h("div", { class: "side" }, close), big, h("div", { class: "side" }, flip)));
       document.body.appendChild(panel);
       async function startStream() {
-        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+        if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
         try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } }); }
         catch (e) { shut(); return M.toast("Camera access was blocked. Allow the camera for this site, or use Upload a video."); }
         preview.srcObject = stream;
@@ -156,24 +162,51 @@
       }
       // live PerfectForm.Ai rig on the preview, so you can line yourself up and see the angle while you record
       async function startRig() {
-        rigStatus.hidden = false; rigStatus.textContent = "Loading PerfectForm.Ai rig…"; var guided = false;
+        var gen = ++rigGen, live = rec && rec.state === "recording", guided = false;
+        if (!live) { calibrating = true; big.classList.add("wait"); }
+        rigStatus.hidden = false; rigStatus.textContent = "Loading PerfectForm.Ai rig…";
         try {
           if (!mod) mod = await import("/app/tracker.js");
           var res = mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value });
-          if (!res.cfg) { rigStatus.textContent = "PerfectForm.Ai can't measure this exercise live"; return; }
-          var stop = await mod.liveRig(preview, rigCanvas, res.cfg, { exercise: exSel.value, onGuide: function (t) { guided = true; rigStatus.hidden = !t; rigStatus.textContent = t; } });
-          if (!document.body.contains(panel)) return stop();
-          stopRig = stop; if (!guided) rigStatus.hidden = true; // the loading line goes; a step-back message stays
-        } catch (e) { rigStatus.textContent = "Live rig unavailable on this device. The video is still analyzed after you stop."; }
+          if (!res.cfg) { unlock("PerfectForm.Ai can't measure this exercise live. Tap record to film."); return; }
+          if (!live) rigStatus.textContent = "Calibrating: " + mod.CALIBRATE_TEXT[mod.cameraTarget(res.cfg)].toLowerCase() + ", whole body in view";
+          // a model that hasn't loaded in 25 s (slow connection) counts as unavailable, so filming isn't blocked
+          var stop = await Promise.race([mod.liveRig(preview, rigCanvas, res.cfg, { exercise: exSel.value,
+            onGuide: function (t) { if (cdTimer || gen !== rigGen) return; guided = true; rigStatus.hidden = !t; rigStatus.textContent = t; },
+            onCalibrate: function (ok) { if (gen !== rigGen || (rec && rec.state === "recording") || stopping) return; if (ok) countdown(); else cancelCount(); } }),
+            new Promise(function (_, no) { setTimeout(function () { no(new Error("timeout")); }, 25000); })]);
+          if (gen !== rigGen || !document.body.contains(panel)) return stop();
+          stopRig = stop; if (live) stop.reset(); else if (!guided && !calibrating) rigStatus.hidden = true;
+          // can't line up (an odd room, a camera that can't be moved)? after 20 s the record button works anyway
+          clearTimeout(escape); escape = setTimeout(function () { if (gen === rigGen && calibrating && !cdTimer) unlock("Can't line up? Tap record to film anyway."); }, 20000);
+        } catch (e) { if (gen !== rigGen) return; rigGen++; unlock("Live rig unavailable on this device. Tap record to film; the video is still analyzed after you stop."); }
       }
-      function shut() { if (stopRig) { stopRig(); stopRig = null; } clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); panel.remove(); }
+      function unlock(text) { calibrating = false; big.classList.remove("wait"); rigStatus.hidden = false; rigStatus.textContent = text; }
+      function countdown() {
+        if (cdTimer) return; var n = 3;
+        rigStatus.hidden = false; rigStatus.textContent = "Calibrated ✓ Get ready";
+        count.hidden = false; count.textContent = n;
+        cdTimer = setInterval(function () { n--; if (n > 0) { count.textContent = n; return; } cancelCount(); startRec(); }, 1000);
+      }
+      function cancelCount() { clearInterval(cdTimer); cdTimer = null; count.hidden = true; }
+      function shut() { rigGen++; clearTimeout(escape); try { lock && lock.release(); } catch (e) {} cancelCount(); if (stopRig) { stopRig(); stopRig = null; } clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); panel.remove(); }
       function mime() {
         var c = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
         for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];
         return "";
       }
+      function finish() { if (stopping || !rec || rec.state !== "recording") return; stopping = true; clearInterval(timer); rec.stop(); }
       big.addEventListener("click", function () {
-        if (rec && rec.state === "recording") { rec.stop(); return; }
+        if (stopping) return;
+        if (rec && rec.state === "recording") return finish();
+        if (cdTimer) { cancelCount(); return startRec(); } // tapping during the countdown starts at once
+        if (calibrating) { rigStatus.hidden = false; rigStatus.classList.remove("nudge"); void rigStatus.offsetWidth; rigStatus.classList.add("nudge"); return; } // set up first
+        startRec();
+      });
+      function startRec() {
+        if (stopping || (rec && rec.state === "recording")) return;
+        if (!stream || !stream.getVideoTracks().some(function (t) { return t.readyState === "live"; })) return;
+        clearTimeout(escape); clearInterval(timer); rigStatus.hidden = true; big.classList.remove("wait"); calibrating = false; if (stopRig && stopRig.reset) stopRig.reset();
         chunks = []; var type = mime();
         try { rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 }); }
         catch (e) { rec = new MediaRecorder(stream); }
@@ -184,9 +217,14 @@
           shut(); process(file, secs);
         };
         rec.start(1000); t0 = Date.now(); big.classList.add("on"); big.setAttribute("aria-label", "Stop and save"); time.classList.add("on"); flip.disabled = true; close.textContent = "Discard";
-        timer = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (s >= 60) rec.stop(); }, 250);
+        timer = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (s >= 60) finish(); }, 250);
+      }
+      flip.addEventListener("click", function () {
+        if (rec && rec.state === "recording") return;
+        rigGen++; clearTimeout(escape); cancelCount(); if (stopRig) { stopRig(); stopRig = null; }
+        rigStatus.hidden = false; rigStatus.textContent = "Switching camera…";
+        facing = facing === "environment" ? "user" : "environment"; startStream();
       });
-      flip.addEventListener("click", function () { facing = facing === "environment" ? "user" : "environment"; startStream(); });
       close.addEventListener("click", function () { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } shut(); });
       startStream();
     }
@@ -194,7 +232,7 @@
     return h("section", { class: "card" },
       h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "PerfectForm.Ai + coach review" })),
       h("label", { class: "f" }, "Exercise", exSel), exList, exInfo, adv,
-      h("p", { class: "consent", text: "Step back so your whole body is in view. PerfectForm.Ai analyzes the video on this device; the video and its measurements are saved to " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile and never used to train AI." }),
+      h("p", { class: "consent", text: "Record: PerfectForm.Ai lines up the camera first, then counts down 3-2-1 and starts. PerfectForm.Ai analyzes the video on this device; the video and its measurements are saved to " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile and never used to train AI." }),
       h("div", { class: "capture-actions" }, recBtn, h("label", { class: "btn ghost file-btn" }, "Upload a video", pick)));
   }
 

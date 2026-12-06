@@ -2,6 +2,16 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.24.0 — 2026-12-06
+
+**Camera calibration before every recorded set.**
+- **PerfectForm.Ai sets the camera angle:** side-on for curls, squats, push-ups, deadlifts and other forward-and-back movements; facing the camera for overhead presses, side raises and pull-ups. The exercise card shows which one.
+- **Calibrate, then 3-2-1:** when the camera opens, one message at a time guides the set-up (whole body in view, move closer, turn side-on or face the camera, hold still). Once it holds, a 3-2-1 countdown starts recording by itself. The record button stays locked until then, unless the live rig can't run on the device or the exercise can't be measured.
+- Reps are counted from the moment recording starts, not during set-up.
+- Never stuck: if the set-up can't be matched within 20 seconds, or the rig doesn't load within 25 seconds, the record button works anyway. The screen stays awake while the camera is open.
+- Uploads are unchanged.
+- **Imbalance removed from the engine:** the left vs right comparison and the strength estimate are no longer calculated or saved. The check that picks the measured side (the working arm on single-arm sets, the front leg on lunges) stays.
+
 ## 1.23.0 — 2026-12-05
 
 **A simpler PerfectForm.Ai.**
