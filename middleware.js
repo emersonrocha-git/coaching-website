@@ -1,7 +1,8 @@
 // Private mode: the public sees only the "Coming soon" page. The owner opens the
 // site once with ?access=<SITE_ACCESS_KEY> to get a cookie that shows the real site
 // on that browser for a year (?access=off removes it).
-// To go public, delete the SITE_ACCESS_KEY env var in Vercel (or this file) and redeploy.
+// A second key, SITE_ACCESS_KEY_COACH, gives a coach their own link; deleting it (and redeploying) locks
+// only that coach out. To go public, delete SITE_ACCESS_KEY in Vercel (or this file) and redeploy.
 export const config = {
   matcher: ["/((?!coming-soon|logo/|icons/|robots\\.txt|favicon|api/stripe-webhook).*)"],
 };
@@ -18,12 +19,14 @@ export default async function middleware(request) {
   const key = (process.env.SITE_ACCESS_KEY || "").trim();
   if (!key) return new Response(null, { headers: { "x-middleware-next": "1" } }); // no key set: site is public
   const url = new URL(request.url);
-  const token = await sha(key);
+  // the owner's key and the coach's key each unlock the site with their own cookie value
+  const keys = [key, (process.env.SITE_ACCESS_KEY_COACH || "").trim()].filter((k) => k.length >= 12);
+  const tokens = await Promise.all(keys.map(sha));
 
   const asked = url.searchParams.get("access");
   if (asked !== null) {
     url.searchParams.delete("access");
-    const ok = asked === key;
+    const i = keys.indexOf(asked), ok = i >= 0, token = ok ? tokens[i] : "";
     const age = ok ? 31536000 : 0;
     const h = new Headers({ Location: url.pathname + url.search, "Cache-Control": "no-store" });
     h.append("Set-Cookie", `${COOKIE}=${ok ? token : ""}; Path=/; Max-Age=${age}; HttpOnly; Secure; SameSite=Lax`);
@@ -37,7 +40,7 @@ export default async function middleware(request) {
   if (OPEN.test(url.pathname)) return new Response(null, { headers: { "x-middleware-next": "1" } });
 
   const cookies = (request.headers.get("cookie") || "").split(/;\s*/);
-  if (cookies.includes(`${COOKIE}=${token}`)) {
+  if (tokens.some((t) => cookies.includes(`${COOKIE}=${t}`))) {
     // Unlocked before the preview bar existed: add its cookie once, on a page load.
     if (!cookies.includes("erp_preview=1") && request.method === "GET" && (request.headers.get("accept") || "").includes("text/html")) {
       return new Response(null, { status: 302, headers: { Location: url.pathname + url.search, "Set-Cookie": "erp_preview=1; Path=/; Max-Age=31536000; Secure; SameSite=Lax", "Cache-Control": "no-store" } });
