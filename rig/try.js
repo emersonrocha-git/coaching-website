@@ -168,7 +168,7 @@ function setupStep(email, token) {
       h("div", { class: "step-head" }, h("span", { class: "n", text: "1" }), h("h2", { text: "Pick the exercise" })),
       h("label", { class: "f" }, "Exercise", ex), dl, info,
       h("div", { class: "step-head" }, h("span", { class: "n", text: "2" }), h("h2", { text: "Choose a video" })),
-      h("p", { class: "muted", text: "One set, up to 60 seconds. Face the camera and step back until your head and feet are in view." }),
+      h("p", { class: "muted", text: "One set, up to 60 seconds, with your whole body in view. Film side-on for curls, squats, push-ups and deadlifts; facing the camera for overhead presses, side raises and pull-ups." }),
       h("div", { class: "file-row" }, h("label", { class: "btn ghost file-btn" }, pickLabel, pick), fileName, fileMsg),
       go, prog, runMsg, hint));
   update();
