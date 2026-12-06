@@ -92,6 +92,8 @@
     async function process(file) {
       var who = opts.clientName ? opts.clientName + "'s" : "your";
       if (file.size > 200 * 1024 * 1024) return M.toast("That video is over 200 MB. Trim it to the set itself.");
+      // start opening the video now, while this still counts as the tap that picked it (iPhones need that)
+      var vid = mod && mod.prepare ? mod.prepare(file) : null;
       var row;
       if (!mod) mod = await import("/app/tracker.js");
       // a movement picked by hand is used as is; otherwise PerfectForm.Ai reads it from the video
@@ -107,9 +109,9 @@
         row = M.check(saved);
         M.status("Saved. Setting up PerfectForm.Ai to " + who + " video…", 0.3);
         onSaved && onSaved(row);
-      } catch (ex) { M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
+      } catch (ex) { if (mod && mod.discard) mod.discard(vid); M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
       try {
-        var tracking = await mod.analyze(file, res ? exercise : "", function (p, label) { M.status("Saved. " + (label || "Setting up PerfectForm.Ai to the video").replace("your video", "the video") + "…", 0.3 + p * 0.65); }, res ? { cfg: res.cfg } : {});
+        var tracking = await mod.analyze(file, res ? exercise : "", function (p, label) { M.status("Saved. " + (label || "Setting up PerfectForm.Ai to the video").replace("your video", "the video") + "…", 0.3 + p * 0.65); }, Object.assign(res ? { cfg: res.cfg } : {}, vid ? { video: vid } : {}));
         // auto-detect: the saved name becomes the movement read from the video
         var upd = { tracking: tracking, status: "tracked" }, mv = !res && tracking.cfg && tracking.cfg.move && mod.MOVES[tracking.cfg.move];
         if (mv) { upd.exercise = mv.name; row.exercise = mv.name; }
@@ -119,7 +121,9 @@
         var n = tracking.metrics.reps;
         M.status(null); M.toast((!res && !mv ? n + " rep" + (n === 1 ? "" : "s") + " counted. It didn't look like one of the 7 movements, so depth wasn't checked." : (mv ? mv.name + ": " : "Form checked: ") + n + " rep" + (n === 1 ? "" : "s")) + (tracking.truncated ? ". Only the first 60 seconds were checked." : ""));
       } catch (ex) {
-        M.status(null); M.toast("Video saved. The tracker couldn't read it, so it will be reviewed by eye.");
+        // the engine's own messages are written for people ("Film from the side…"); anything else isn't
+        var why = ex && typeof ex.message === "string" && /video|perfectform|film|frame/i.test(ex.message) ? " " + ex.message : "";
+        M.status(null); M.toast("Video saved, but PerfectForm.Ai couldn't read it." + why);
         try { await sb.from("form_videos").update({ tracking: { v: 1, failed: true, reason: String(ex.message || ex).slice(0, 200) }, status: "tracked" }).eq("id", row.id); } catch (e) {}
       }
       onSaved && onSaved(row);

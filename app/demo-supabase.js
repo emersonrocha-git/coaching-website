@@ -19,7 +19,7 @@
         db.workout_sets.push({ id: uuid(), workout_id: w.id, position: k, exercise: x[0], reps: x[2], weight: x[1], unit: "lb", rpe: k < 2 ? 7.5 : null });
       });
     });
-    db.routines.push({ id: uuid(), client_id: c1, name: "Upper A (on your own)", body: "Incline DB press 3 × 10\nChest-supported row 3 × 12\nLateral raise 3 × 15\nCable curl 2 × 12", position: 0, updated_at: iso(5) });
+    db.routines.push({ id: uuid(), client_id: c1, name: "Upper A (on your own)", body: "#routine v1\n{\"items\": [{\"name\": \"Incline dumbbell press\", \"sets\": 3, \"reps\": \"8-10\", \"load\": \"45 lb\", \"rest\": 90, \"note\": \"Elbows about 45° from the body\"}, {\"name\": \"Chest-supported row\", \"sets\": 3, \"reps\": \"10-12\", \"load\": \"40 lb\", \"rest\": 90, \"note\": \"Pause one second at the top\"}, {\"name\": \"Lateral raise\", \"sets\": 3, \"reps\": \"12-15\", \"load\": \"15 lb\", \"rest\": 60, \"note\": \"\"}, {\"name\": \"Cable curl\", \"sets\": 2, \"reps\": \"10-12\", \"load\": \"30 lb\", \"rest\": 60, \"note\": \"\"}], \"notes\": \"Do this on the days you train on your own. When every set hits the top of the range, go up 5 lb next time.\"}", position: 0, updated_at: iso(5) });
     db.nutrition_targets.push({ client_id: c1, calories: 2700, protein_g: 180, carbs_g: 300, fat_g: 80, notes: "Protein at every meal. Carbs around training.", updated_at: iso(20) });
     [[6, 2600, 175, 168.2], [5, 2750, 185, 168.6], [3, 2650, 170, 169.0], [1, 2700, 182, 169.4]].forEach(function (n) {
       db.nutrition_logs.push({ id: uuid(), client_id: c1, logged_on: day(n[0]), calories: n[1], protein_g: n[2], bodyweight: n[3], bw_unit: "lb", notes: null, created_at: iso(n[0]) });

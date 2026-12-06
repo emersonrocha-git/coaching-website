@@ -255,19 +255,16 @@
   function confirmDelete(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
 
   function routinesTab(p) {
-    data.routines.concat([{ id: null, name: "", body: "" }]).forEach(function (r, i) {
-      var name = h("input", { value: r.name, placeholder: "e.g. Upper A (on your own)", "aria-label": "Routine name" }), body = h("textarea", { placeholder: "Exercise, sets × reps, notes. One per line.", "aria-label": "Routine", style: "min-height:140px" });
-      body.value = r.body;
-      p.appendChild(h("form", { class: "card", onsubmit: async function (e) {
-        e.preventDefault(); if (!name.value.trim()) return M.toast("Give the routine a name.");
-        try {
-          if (r.id) M.check(await sb.from("routines").update({ name: name.value.trim(), body: body.value, updated_at: new Date().toISOString() }).eq("id", r.id));
-          else M.check(await sb.from("routines").insert({ client_id: cur.id, name: name.value.trim(), body: body.value, position: data.routines.length }));
+    data.routines.concat([{ id: null, name: "", body: "" }]).forEach(function (r) {
+      p.appendChild(MSPRoutines.editor({ routine: r, workouts: data.workouts,
+        onSave: async function (name, body) {
+          if (r.id) M.check(await sb.from("routines").update({ name: name, body: body, updated_at: new Date().toISOString() }).eq("id", r.id));
+          else M.check(await sb.from("routines").insert({ client_id: cur.id, name: name, body: body, position: data.routines.length }));
           M.toast("Routine saved"); await refresh();
-        } catch (ex) { M.toast(ex.message); }
-      } }, h("h2", { text: r.id ? r.name : "New routine" }), h("label", { class: "f" }, "Name", name), h("label", { class: "f" }, "Routine", body),
-        h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, r.id ? "Save" : "Add routine"),
-          r.id ? h("button", { class: "btn ghost", type: "button", onclick: async function () { if (!confirmDelete("Delete " + r.name + "?")) return; try { M.check(await sb.from("routines").delete().eq("id", r.id)); await refresh(); } catch (ex) { M.toast(ex.message); } } }, "Delete") : null)));
+        },
+        onDelete: r.id ? async function () { if (!confirmDelete("Delete " + r.name + "?")) return; try { M.check(await sb.from("routines").delete().eq("id", r.id)); await refresh(); } catch (ex) { M.toast(ex.message); } } : null,
+        // fills in Log workout with this routine's exercises and planned loads
+        onLog: function (name, parsed) { if (MSPRoutines.startDraft("msp-draft-" + cur.id, name, parsed)) { tab = "log"; store("msp-coach-tab", tab); render(); M.toast("Routine loaded. Adjust the numbers to what was done."); } } }));
     });
   }
 

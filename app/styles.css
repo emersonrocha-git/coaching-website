@@ -333,6 +333,25 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 
 /* Client details + BMI (app/profile.js) */
 .profile-card { gap: 18px; }
+/* routines */
+.rt { display: grid; gap: 14px; }
+.rt-sum { margin: 0; font-size: .8125rem; }
+.rt-splits { display: grid; gap: 8px; }
+.rt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rt-top { display: grid; grid-template-columns: 18px minmax(0, 1fr) 28px 28px; gap: 8px; align-items: center; }
+.rt-n { color: var(--muted); font-size: .8125rem; text-align: center; }
+.rt-grid { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 8px; }
+.rt-grid label.f { font: 500 .625rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); gap: 6px; }
+.rt-grid input, .rt-grid select { padding: 9px 8px; }
+.rt-hint { margin: 0; font-size: .75rem; }
+.rt-list { list-style: none; margin: 0; padding: 0; counter-reset: rt; border-top: 1px solid var(--line); }
+.rt-list li { counter-increment: rt; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--line); position: relative; display: grid; gap: 3px; }
+.rt-list li::before { content: counter(rt); position: absolute; left: 0; top: 13px; font: 500 .8125rem/1 var(--f-mono); color: var(--muted); }
+.rt-li-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.rt-li-meta { font-size: .75rem; }
+.rt-li-note { margin: 2px 0 0; font-size: .875rem; }
+@media (max-width: 400px) { .rt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* first-time questionnaire and welcome */
 .setup { max-width: 600px; }
 .ob { display: grid; gap: 22px; min-height: min(560px, 74vh); grid-template-rows: auto 1fr auto; }

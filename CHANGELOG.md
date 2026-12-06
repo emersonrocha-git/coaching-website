@@ -2,6 +2,12 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.26.3 — 2026-12-06
+
+- **iPhone: videos open for analysis.** Safari won't start a video by itself (always in Low Power Mode), so PerfectForm.Ai now opens the video on the same tap that picks it. If the phone still holds it back after a few seconds, a "Tap to start PerfectForm.Ai" button appears; one tap carries on. The progress line says "Opening the video" straight away, and if a video can't be read the message says why.
+- **Routine builder.** Routines are now built exercise by exercise: sets, reps, load, rest and a cue for each. Start from a split (Full body, Upper, Lower, Push, Pull, Legs) or add exercises one by one, with names from the client's history. The load is suggested from their last session (a small step up when they hit the top of the rep range or it felt easy), rest follows the reps, and the routine shows its length ("6 exercises · 19 sets · about 55 min"). "Log this routine" fills in Log workout. Clients see a clean plan with their last numbers and a "Start this routine" button that fills in their log. Routines written before keep their text as notes.
+- **About: the quote stands on its own.** "What the same amount of muscle looks like on one person, won't look the same on another." now closes the About section on its own centred line, below the text and the photos, followed by "Keep that in mind to avoid comparing yourself to others. Learn to love your body and work around it, not against it."
+
 ## 1.26.2 — 2026-12-06
 
 - **iPhone: uploads no longer sit on "Setting up" with nothing happening.** Phones and tablets use the lighter pose model straight away (about 10 MB instead of 30 MB, and no second download after the heavy one turns out too slow). The first time, the model download shows its progress ("Loading PerfectForm.Ai (first time only) · 40%"). Safari is nudged to load the video's picture, and every setup step has a time limit with a clear message instead of waiting forever.

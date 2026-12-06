@@ -137,7 +137,10 @@
 
   function routinesTab(p) {
     if (!data.routines.length) return p.appendChild(h("div", { class: "empty", text: "Emerson will add routines for the days you train on your own." }));
-    data.routines.forEach(function (r) { p.appendChild(h("section", { class: "card" }, h("h2", { text: r.name }), h("p", { style: "white-space:pre-wrap", text: r.body }))); });
+    data.routines.forEach(function (r) { p.appendChild(MSPRoutines.view(r, { workouts: data.workouts, onStart: function (name, parsed) {
+      if (!MSPRoutines.startDraft("msp-draft-self-" + me.id, name, parsed)) return;
+      tab = "log"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); M.toast("Routine loaded. Fill in what you actually did.");
+    } })); });
   }
 
   function nutritionTab(p) {

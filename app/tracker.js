@@ -570,32 +570,62 @@ async function locate(video, duration) {
   return { x: cl((x0 + x1) / 2 - size / 2), y: cl((y0 + y1) / 2 - size / 2), w: size, h: size };
 }
 
+// iPhones only load a video's picture once it has started playing, and won't start it on their own in Low Power
+// Mode or without a tap. prepare() is called straight from the tap that picked the file, so starting it is allowed;
+// the video sits on the page, out of sight, because Safari treats a video that isn't on the page as never meant to play.
+function nudge(video) { try { const p = video.play(); if (p && p.then) p.then(() => video.pause(), () => {}); } catch (e) {} }
+export function prepare(file) {
+  const video = document.createElement("video");
+  video.muted = true; video.playsInline = true; video.preload = "auto";
+  video.setAttribute("playsinline", ""); video.setAttribute("muted", ""); video.setAttribute("aria-hidden", "true");
+  video.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1";
+  video.src = URL.createObjectURL(file);
+  document.body.appendChild(video);
+  nudge(video);
+  return video;
+}
+export function discard(video) { if (!video) return; try { video.pause(); video.remove(); URL.revokeObjectURL(video.src); } catch (e) {} }
+// last resort when the phone still won't open the video: a real tap always may
+function tapToStart(onTap) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = "Tap to start PerfectForm.Ai"; b.className = "pf-tap";
+  b.style.cssText = "position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:2147483000;padding:16px 24px;border-radius:999px;border:0;background:linear-gradient(180deg,#F7F7F7,#B9B9B9);color:#0A0A0A;font:600 1rem/1 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap";
+  b.addEventListener("click", () => { onTap(); b.remove(); });
+  document.body.appendChild(b);
+  return b;
+}
+
 export async function analyze(file, exercise, onProgress, opts = {}) {
   const auto = !opts.cfg && !resolveExercise(exercise).cfg;
   let cfg = opts.cfg || resolveExercise(exercise).cfg || moveCfg("squat");
   const inv = inverted(cfg, exercise);
-  const url = URL.createObjectURL(file);
-  const video = document.createElement("video");
-  video.muted = true; video.playsInline = true; video.preload = "auto"; video.setAttribute("playsinline", ""); video.setAttribute("muted", ""); video.src = url;
+  const video = opts.video || prepare(file);
   // keep the phone screen on while it works: if the screen locks, the browser pauses the analysis
   // (the browser lets go of it whenever the page is hidden, so it's asked for again when the page comes back)
   let wake = null, done = false;
   const awake = () => { try { if (navigator.wakeLock && !done && document.visibilityState === "visible") navigator.wakeLock.request("screen").then((w) => { if (done) w.release().catch(() => {}); else wake = w; }, () => {}); } catch (e) {} };
   awake(); document.addEventListener("visibilitychange", awake);
   try {
+    onProgress && onProgress(0, "Opening the video");
     await new Promise((res, rej) => {
-      const to = setTimeout(() => rej(new Error("The video didn't load. Try again, or export it as an MP4.")), 30000);
-      let kick = null;
-      const ok = () => { clearTimeout(to); clearTimeout(kick); try { video.pause(); } catch (e) {} res(); };
+      let to = null, kick = null, ask = null, btn = null;
+      const stop = () => { clearTimeout(to); clearTimeout(kick); clearTimeout(ask); if (btn) btn.remove(); video.onloadeddata = video.oncanplay = video.onloadedmetadata = video.onerror = null; };
+      const slow = () => { stop(); rej(new Error("The video didn't open. Try again, or export it as an MP4.")); };
+      const ok = () => { stop(); try { video.pause(); } catch (e) {} res(); };
+      to = setTimeout(slow, 30000);
+      // still nothing after a few seconds: the phone is waiting for a tap
+      ask = setTimeout(() => { clearTimeout(to); to = setTimeout(slow, 120000); onProgress && onProgress(0, "Tap the button below to start"); btn = tapToStart(() => nudge(video)); }, 6000);
       video.onloadeddata = ok; video.oncanplay = ok;
       // iPhones load only the video's header until it plays: a muted play and pause makes Safari load the picture
-      video.onloadedmetadata = () => { kick = setTimeout(() => { try { const p = video.play(); if (p) p.then(() => video.pause(), () => {}); } catch (e) {} }, 1500); };
+      video.onloadedmetadata = () => { kick = setTimeout(() => nudge(video), 1500); };
       video.onerror = () => {
-        clearTimeout(to); clearTimeout(kick);
+        stop();
         // iPhones record in HEVC (H.265) by default, which some browsers can't play even though the file is an MP4
         const hevc = video.error && video.error.code === 4 && (/^video\/(mp4|quicktime)$/i.test(file.type || "") || /\.(mp4|mov|m4v)$/i.test(file.name || ""));
         rej(new Error(hevc ? "This browser can't play this video. It's probably in HEVC, the iPhone default. Open this page in Safari, or set iPhone Settings > Camera > Formats to Most Compatible and film again." : "This video format can't be read in this browser. Try an MP4."));
       };
+      // prepare() may have loaded it (or failed) before we got here
+      if (video.error) video.onerror(); else if (video.readyState >= 2) ok(); else if (video.readyState >= 1) video.onloadedmetadata();
     });
     const full = await fixDuration(video, opts.duration), duration = Math.min(full, MAX_SECONDS);
     if (!duration) throw new Error("The video has no length.");
@@ -675,7 +705,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     onProgress && onProgress(1, "Checking form and depth");
     compute(res);
     return extra(res);
-  } finally { URL.revokeObjectURL(url); done = true; document.removeEventListener("visibilitychange", awake); if (wake) wake.release().catch(() => {}); }
+  } finally { discard(video); done = true; document.removeEventListener("visibilitychange", awake); if (wake) wake.release().catch(() => {}); }
 }
 
 // Turns raw per-frame detections into the stored tracking: flip and swap repair, spike removal,
