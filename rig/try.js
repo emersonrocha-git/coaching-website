@@ -5,6 +5,7 @@
 // Namespace import on purpose: engine versions differ in their optional exports (FULL_RANGE_NOTE),
 // and a named import of a missing one would stop the whole page.
 import * as T from "/app/tracker.js";
+import { guideFold } from "/app/move-guide-ui.js";
 
 const M = window.MSP, h = M.h, clear = M.clear;
 const flow = document.getElementById("flow");
@@ -88,22 +89,21 @@ function emailStep(note, noteErr) {
 }
 
 function setupStep(email, token) {
-  // Smart exercise entry (any name; library names match exactly, others are read for keywords) + the library.
-  const groups = T.EXERCISE_GROUPS || {};
-  const ex = h("input", { id: "try-exercise", list: "try-exercise-list", autocomplete: "off", placeholder: "Type or pick an exercise, e.g. Back squat" });
-  const dl = h("datalist", { id: "try-exercise-list" }, Object.keys(groups).flatMap((g) => groups[g].map((n) => h("option", { value: n }))));
-  const info = h("p", { class: "muted", "aria-live": "polite" });
-  const resolved = () => T.resolveExercise(ex.value);
+  // Auto-detect by default: PerfectForm.Ai reads which of the 7 movements the set is. Picking one overrides it.
+  const ex = h("select", { id: "try-exercise", "aria-label": "Movement" },
+    h("option", { value: "", text: "Auto-detect (recommended)" }), ...T.MOVE_KEYS.map((k) => h("option", { value: k, text: T.MOVES[k].name })));
+  const info = h("p", { class: "muted", "aria-live": "polite", hidden: true });
+  const resolved = () => (ex.value ? T.resolveExercise("", { move: ex.value }) : null);
+  // The movement guide under the picker: sample videos without/with PerfectForm.Ai, the flexion point (the
+  // exercise's own, e.g. 110° for an RDL), how to get into position. Closed by default on phones.
+  const guide = guideFold();
   function update() {
-    const name = ex.value.trim(), r = name ? resolved() : null;
-    const what = r && r.cfg && typeof T.describe === "function" ? T.describe(r.cfg) + "." : "";
-    info.textContent = !name ? "Pick the exercise so PerfectForm.Ai knows which joint to measure." :
-      r.how === "unsupported" ? "PerfectForm.Ai can't measure this movement yet. It reads elbows, shoulders, hips and knees, so pick another exercise." :
-      !r.cfg ? "PerfectForm.Ai doesn't know this one yet. Pick the closest exercise from the list." :
-      (r.how === "guessed" ? "Recognised from the name. " : "") + what;
+    const r = resolved();
+    guide.show(r ? r.move : null, r && r.cfg ? r.cfg.full : undefined);
+    info.textContent = r ? "Full depth: " + T.stdOf(r.cfg) + "." : ""; info.hidden = !r;
     ready();
   }
-  ex.addEventListener("input", update);
+  ex.addEventListener("change", update);
 
   // The video: one set, up to 60 seconds. It is read on this device only.
   let file = null, secs = null;
@@ -127,10 +127,10 @@ function setupStep(email, token) {
 
   const go = h("button", { class: "btn go", type: "button", disabled: true }, "Analyze my set");
   const runMsg = h("p", { class: "msg", role: "status", hidden: true });
-  const progLabel = h("span", { text: "Loading PerfectForm.Ai" }), progPct = h("span", { text: "0%" }), bar = h("i");
+  const progLabel = h("span", { text: "Setting up PerfectForm.Ai to your video" }), progPct = h("span", { text: "0%" }), bar = h("i");
   const prog = h("div", { class: "prog", hidden: true, role: "status" }, h("div", { class: "prog-row" }, progLabel, progPct),
     h("div", { class: "progress" }, bar), h("p", { class: "fine", text: "Keep this page open and on screen until it finishes." }));
-  function ready() { const r = ex.value.trim() ? resolved() : null; go.disabled = busy || !(file && r && r.cfg); }
+  function ready() { go.disabled = busy || !file; }
 
   const other = h("button", { class: "btn ghost small", type: "button", onclick: () => { if (busy) return; store.set(null); emailStep(); } }, "Use a different email");
   const hint = h("p", { class: "fine", text: "It takes a minute or two and runs on this device. Your free analysis only counts once it finishes." });
@@ -138,19 +138,20 @@ function setupStep(email, token) {
   const fields = [ex, pick, other];
   function setBusy(on) {
     busy = on; fields.forEach((x) => { x.disabled = on; }); prog.hidden = !on; go.hidden = on; hint.hidden = on; ready();
-    if (on) { bar.style.width = "0%"; progPct.textContent = "0%"; progLabel.textContent = "Loading PerfectForm.Ai"; }
+    if (on) { bar.style.width = "0%"; progPct.textContent = "0%"; progLabel.textContent = "Setting up PerfectForm.Ai to your video"; }
   }
   go.addEventListener("click", async () => {
     const r = resolved();
-    if (busy || !file || !r.cfg) return;
+    if (busy || !file) return;
     setBusy(true); say(runMsg, "");
     let tracking;
     try {
-      tracking = await T.analyze(file, r.name, (p, label) => {
+      // a picked movement is used as is; otherwise PerfectForm.Ai sets itself up to the video
+      tracking = await T.analyze(file, r ? r.name : "", (p, label) => {
         const pct = Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
         bar.style.width = pct + "%"; progPct.textContent = pct + "%";
         if (label) progLabel.textContent = label;
-      }, { duration: secs || undefined, cfg: r.cfg });
+      }, r ? { duration: secs || undefined, cfg: r.cfg } : { duration: secs || undefined });
     } catch (x) {
       setBusy(false);
       // the engine's own messages are written for people ("Film with your whole body in frame"); anything else isn't
@@ -159,17 +160,17 @@ function setupStep(email, token) {
     }
     // Success: the free analysis now counts. Sent once; the results show without waiting for it.
     store.set({ token, email, used: true });
-    api({ token, done: true, exercise: r.name }, true).catch(() => {});
-    resultsStep(email, r.name, file, tracking);
+    const mv = tracking.cfg && T.MOVES[tracking.cfg.move], name = r ? r.name : mv ? mv.name : "Your set";
+    api({ token, done: true, exercise: name }, true).catch(() => {});
+    resultsStep(email, name, file, tracking);
   });
 
   show(h("section", { class: "card narrow" },
       h("div", { class: "who-line" }, h("span", null, "Free analysis for ", h("b", { text: email })), other),
-      h("div", { class: "step-head" }, h("span", { class: "n", text: "1" }), h("h2", { text: "Pick the exercise" })),
-      h("label", { class: "f" }, "Exercise", ex), dl, info,
-      h("div", { class: "step-head" }, h("span", { class: "n", text: "2" }), h("h2", { text: "Choose a video" })),
-      h("p", { class: "muted", text: "One set, up to 60 seconds, with your whole body in view. Film side-on for curls, squats, push-ups and deadlifts; facing the camera for overhead presses, side raises and pull-ups." }),
+      h("h2", { text: "Choose a video" }),
+      h("p", { class: "muted", text: "One set, up to 60 seconds, filmed from the side. Camera at hip height, whole body in view." }),
       h("div", { class: "file-row" }, h("label", { class: "btn ghost file-btn" }, pickLabel, pick), fileName, fileMsg),
+      h("label", { class: "f" }, "Movement", ex), info, guide.el,
       go, prog, runMsg, hint));
   update();
 }
@@ -178,7 +179,7 @@ function resultsStep(email, name, file, tracking) {
   const url = URL.createObjectURL(file);
   const left = h("div", { class: "card" }), right = h("div", { class: "card" });
   try {
-    const player = T.mountPlayer(left, url, tracking, { lockedText: "Rig changes aren't saved on a free analysis.", onChange: () => renderFindings() });
+    const player = T.mountPlayer(left, url, tracking, { lockedText: "Corrections aren't saved on a free analysis.", onChange: () => renderFindings() });
     if (player && typeof player.setSlow === "function") {
       const slow = h("input", { type: "checkbox", id: "try-slow", style: "width:auto" });
       player.setSlow(false); slow.addEventListener("change", () => player.setSlow(slow.checked));
@@ -197,18 +198,18 @@ function resultsStep(email, name, file, tracking) {
   }
   renderFindings();
   right.append(h("p", { class: "eyebrow" }, "PerfectForm.Ai result", h("span", { class: "ai-tag", text: "Automated" })), aiBox);
-  right.append(h("p", { class: "fine", text: "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement." }));
+  right.append(h("p", { class: "fine", text: "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side." }));
 
   show(h("div", { class: "card-head" }, h("div", { style: "display:grid;gap:6px" }, h("p", { class: "eyebrow", text: "Your free analysis" }), h("h2", { text: name }))),
     h("div", { class: "grid2 results" }, left, right),
-    h("p", { class: "gone", text: "That was your free analysis. Your video wasn't uploaded or saved, so these results are gone when you leave this page. RIG members keep every video and its results." }),
+    h("p", { class: "gone", text: "That was your free analysis. Your video wasn't uploaded or saved, so these results are gone when you leave this page. PerfectForm.Ai members keep every video and its results." }),
     joinCard(email, "Use PerfectForm.Ai on every set"));
 }
 
 function usedStep(email) {
   show(h("section", { class: "card narrow" },
       h("h2", { text: "You've used your free analysis" }),
-      h("p", { class: "muted", text: "Each email gets one free PerfectForm.Ai analysis" + (email ? ", and " + email + " has used its one." : ".") + " Join RIG to run PerfectForm.Ai on every set and keep your results." })),
+      h("p", { class: "muted", text: "Each email gets one free PerfectForm.Ai analysis" + (email ? ", and " + email + " has used its one." : ".") + " Join PerfectForm.Ai to use it on every set and keep your results." })),
     joinCard(email, "Use PerfectForm.Ai on every set"));
 }
 
@@ -220,15 +221,15 @@ function memberStep() {
     h("p", { class: "fine" }, "Not your email? ", h("button", { class: "btn ghost small", type: "button", onclick: () => { store.set(null); emailStep(); } }, "Use a different email"))));
 }
 
-// RIG: $19.99/month, billed from the day you join. Email -> Stripe Checkout, as on the homepage.
+// PerfectForm.Ai membership: $19.99/month, billed from the day you join. Email -> Stripe Checkout, as on the homepage.
 function joinCard(email, title) {
   const input = h("input", { id: "join-email", type: "email", autocomplete: "email", inputmode: "email", placeholder: "you@example.com", value: email || "" });
-  const btn = h("button", { class: "btn", type: "submit" }, "Join RIG");
+  const btn = h("button", { class: "btn", type: "submit" }, "Join PerfectForm.Ai");
   const msg = h("p", { class: "msg", role: "status", hidden: true });
   const form = h("form", { class: "join-form", novalidate: true, onsubmit: async (e) => {
     e.preventDefault();
     const v = input.value.trim().toLowerCase();
-    if (!EMAIL_RE.test(v)) { input.focus(); return say(msg, "Enter your email to join RIG.", true); }
+    if (!EMAIL_RE.test(v)) { input.focus(); return say(msg, "Enter your email to join PerfectForm.Ai.", true); }
     btn.disabled = true; say(msg, "Opening secure checkout…");
     try {
       const r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) });
@@ -241,7 +242,7 @@ function joinCard(email, title) {
   } }, h("label", { class: "f" }, "Email", input), btn, msg);
   return h("section", { class: "card join", id: "join" },
     h("div", { class: "join-copy" },
-      h("p", { class: "eyebrow", text: "RIG membership" }),
+      h("p", { class: "eyebrow", text: "PerfectForm.Ai membership" }),
       h("h2", { text: title }),
       h("p", { class: "muted", text: "PerfectForm.Ai on every video, workout logging, goals and habits, and your progress over time. Self-guided, on phone and desktop." }),
       h("div", { class: "price" }, h("b", { text: "$19.99" }), h("span", { text: "/ month" })),

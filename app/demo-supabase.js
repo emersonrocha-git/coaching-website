@@ -26,7 +26,6 @@
     });
     db.goals.push({ id: uuid(), client_id: c1, title: "Squat 225 for 5", start_value: 155, current_value: 185, target_value: 225, unit: "lb", due_on: day(-60), status: "active", updated_at: iso(2) });
     db.goals.push({ id: uuid(), client_id: c1, title: "Bodyweight to 175", start_value: 165, current_value: 169.4, target_value: 175, unit: "lb", due_on: day(-90), status: "active", updated_at: iso(1) });
-    if (window.MSP_DEMO_TRACKING) db.form_videos.push({ id: uuid(), client_id: c1, storage_path: c1 + "/demo-curl.mp4", exercise: "Biceps curl", recorded_on: day(1), tracking: window.MSP_DEMO_TRACKING, load_kg: 9.072, status: "reviewed", coach_notes: "Neither rep reached full extension (139° and 152°). Let the arm go fully straight at the bottom before you curl, and drop the weight if you need to.", created_at: iso(1) });
     addProfileSamples(db);
     addLeadSamples(db);
     db.messages.push({ id: uuid(), client_id: c1, sender: "coach", body: "Great session today. Remember: 3 seconds on the way down.", created_at: iso(2, 18), read_at: iso(2, 19) });
@@ -48,10 +47,10 @@
   // Alex asked for one before becoming a client, so the list shows a lead who joined.
   function addLeadSamples(db) {
     db.rig_demos = (db.rig_demos || []).concat([
-      { id: uuid(), email: "sam.lee@demo.com", created_at: iso(0, 9), used_at: iso(0, 10), exercise: "Biceps curl" },
+      { id: uuid(), email: "sam.lee@demo.com", created_at: iso(0, 9), used_at: iso(0, 10), exercise: "Horizontal pull" },
       { id: uuid(), email: "priya@demo.com", created_at: iso(1, 19), used_at: null, exercise: null },
-      { id: uuid(), email: "chris.b@demo.com", created_at: iso(3, 13), used_at: iso(3, 14), exercise: "Back squat" },
-      { id: uuid(), email: "alex@demo.com", created_at: iso(12, 18), used_at: iso(12, 19), exercise: "Romanian deadlift" },
+      { id: uuid(), email: "chris.b@demo.com", created_at: iso(3, 13), used_at: iso(3, 14), exercise: "Squat" },
+      { id: uuid(), email: "alex@demo.com", created_at: iso(12, 18), used_at: iso(12, 19), exercise: "Hinge" },
     ]);
     return db;
   }
@@ -59,10 +58,13 @@
   function load() {
     try { var x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.clients) {
       var older = !x.client_profiles || !x.rig_demos;
-      // the single-arm left/right sample sets were removed in 1.23
-      if (x.form_videos) { var n = x.form_videos.length; x.form_videos = x.form_videos.filter(function (v) { return !/demo-single-(left|right)-/.test(v.storage_path || ""); }); if (x.form_videos.length !== n) older = true; }
+      // the single-arm left/right sample sets were removed in 1.23, the sample curl in 1.26
+      if (x.form_videos) { var n = x.form_videos.length; x.form_videos = x.form_videos.filter(function (v) { return !/demo-single-(left|right)-|\/demo-curl\.mp4$/.test(v.storage_path || ""); }); if (x.form_videos.length !== n) older = true; }
       if (!x.client_profiles) addProfileSamples(x);
       if (!x.rig_demos) addLeadSamples(x);
+      // the curl, back squat and RDL lead samples were renamed to the 7 movements in 1.26
+      var ren = { "Biceps curl": "Horizontal pull", "Back squat": "Squat", "Romanian deadlift": "Hinge" };
+      (x.rig_demos || []).forEach(function (r) { if (ren[r.exercise]) { r.exercise = ren[r.exercise]; older = true; } });
       if (older) save(x);
       return x;
     } } catch (e) {}
@@ -165,7 +167,7 @@
     },
     storage: { from: function () { return {
       upload: function (path, f) { files[path] = URL.createObjectURL(f); return Promise.resolve({ data: { path: path }, error: null }); },
-      createSignedUrl: function (path) { return Promise.resolve({ data: { signedUrl: files[path] || "/img/curl-raw.mp4" }, error: null }); },
+      createSignedUrl: function (path) { return Promise.resolve(files[path] ? { data: { signedUrl: files[path] }, error: null } : { data: null, error: { message: "This demo only keeps a video until you reload the page. Upload it again to see it." } }); },
       remove: function () { return Promise.resolve({ data: [], error: null }); },
     }; } },
   };

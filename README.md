@@ -19,7 +19,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md). It's private on the 
 | Client portal | Clients see their workouts, routines, nutrition, goals and form videos | `client/` → emersonrochaperformance.com/client |
 | Coach dashboard | You add clients and log everything that shows up in their portal | `coach/` → emersonrochaperformance.com/coach |
 | Shared code | Sign-in, views, styles | `app/core.js`, `app/views.js`, `app/styles.css` |
-| AI form tracker | Pose tracking that runs in the browser (Google MediaPipe), rig overlay, slowed negatives | `app/tracker.js`, model in `app/vendor/mediapipe/` |
+| AI form tracker | Pose tracking that runs in the browser (Google MediaPipe), tracking overlay, slowed negatives | `app/tracker.js`, model in `app/vendor/mediapipe/` |
 | Database + sign-in | Supabase. Row-level security: clients see only their own records | `supabase/schema.sql` |
 | Public settings | Gives the browser the Supabase address | `api/config.js` |
 | Privacy policy | Required because the portal stores health-related data | `privacy.html` |
@@ -59,7 +59,7 @@ In the project's **Settings → Environment Variables**, add `SUPABASE_URL` and 
   - The database itself refuses every request that hasn't passed the authenticator step, so a stolen password alone opens nothing.
 - **Log a session:** pick the client, open **Log workout**, add exercises and sets, and save. It appears in their portal immediately. Drafts are kept on your phone if you get interrupted.
 - **Record a set:** on a client's **Form videos** tab, tap **Record a set**. The camera opens full screen; tap the button to start and again to stop. The clip is in that client's profile right away, and the AI tracking is added a few seconds later in the background (a bar at the bottom shows progress). Clients can do the same from **Form check** in their portal, or upload a video they already have.
-- **Review:** open a video, watch the rig with slowed negatives, and write your review. If the tracker couldn't follow a video, it says so and you review it by eye.
+- **Review:** open a video, watch the tracking with slowed negatives, and write your review. If the tracker couldn't follow a video, it says so and you review it by eye.
 - Recordings are 720p, about 10 MB for a 30-second set, which keeps uploads fast and within Supabase's file size limit. The camera needs the live site (HTTPS); it won't open from a local file.
 
 Who can see what is enforced by the database, not the website: you see everything, each client sees only their own records, and anyone else who signs in sees nothing.
@@ -129,9 +129,9 @@ While the Vercel env var `SITE_ACCESS_KEY` is set, `middleware.js` shows everyon
 Open `https://emersonrochaperformance.com/?access=<SITE_ACCESS_KEY>` once on each device/browser to see the real site (lasts a year; `?access=off` signs that browser out).
 To launch publicly: Vercel → mr-shoulders → Settings → Environment Variables → delete `SITE_ACCESS_KEY` → Deployments → Redeploy.
 
-## RIG membership ($19.99/month)
+## PerfectForm.Ai membership ($19.99/month)
 
-RIG is the self-guided membership: logging, goals, habits and PerfectForm.Ai. It's $19.99/month for everyone, billed from the day they join and every month until they cancel. There's no free trial. Members cancel from Account → Manage membership and keep access until the end of the month they've paid for. Personalized coaching is a separate product with its own prices.
+The PerfectForm.Ai membership is the self-guided membership: logging, goals, habits and the AI form tracker. It used to be called RIG; the name is gone from everything people see, but the code still uses `rig` internally (the `plan = 'rig'` value, `api/rig-*` routes, `rig_demos`, `/rig/try`, `.rig-*` classes and Stripe metadata `product: "rig"`), so leave those as they are. It's $19.99/month for everyone, billed from the day they join and every month until they cancel. There's no free trial. Members cancel from Account → Manage membership and keep access until the end of the month they've paid for. Personalized coaching is a separate product with its own prices.
 
 Flow: email in the homepage `#rig` section → `api/rig-checkout` → Stripe Checkout (charges $19.99 that day) → Stripe calls `api/stripe-webhook` → a `clients` row with `plan = 'rig'` is created and a welcome email is sent → the member creates their login with the same email. Access lasts while the Stripe subscription is active or past_due (enforced in the database by `my_client_id()`; `trialing` still counts, but only old test data has it).
 
@@ -155,7 +155,7 @@ Until `STRIPE_SECRET_KEY` is set, joining answers "Memberships open soon". The f
 
 The webhook path is exempt from private mode; it only accepts requests signed with `STRIPE_WEBHOOK_SECRET`. `api/rig-demo` is blocked in private mode like the rest of the API, so /rig/try only works in browsers that have unlocked the site.
 
-Moving a RIG member to coaching: Coach dashboard → pick them → Move to coaching (cancels their RIG subscription right away; data stays). The rest of the month they paid for isn't refunded automatically; refund it from Stripe if you want to.
+Moving a PerfectForm.Ai member to coaching: Coach dashboard → pick them → Move to coaching (cancels their $19.99 subscription right away; data stays). The rest of the month they paid for isn't refunded automatically; refund it from Stripe if you want to.
 
 ## Client details and BMI
 

@@ -46,78 +46,78 @@
       h("p", { class: "muted", text: "Heaviest set per session." }), holder);
   }
 
-  // Record or upload a set. The video is saved to the client's profile first (so it's there
-  // instantly), then the AI tracker runs and attaches its measurements a few seconds later.
+  // Upload a set (PerfectForm.Ai is upload only: no live or in-app recording). The simple process: upload the video,
+  // PerfectForm.Ai sets itself up to it (finds the movement among the 7), then checks form and depth. The video is
+  // saved to the client's profile first (so it's there instantly), then the measurements are attached.
   // onSaved() is called after each step so the list refreshes.
   function videoUploader(sb, clientId, onSaved, opts) {
     opts = opts || {};
     var mod = null;
-    // Smart exercise entry: type any exercise. Library names match exactly; anything else is read for
-    // keywords to decide which joint PerfectForm.Ai measures. "What to measure" and "Target angle" override it.
-    try { var lastEx = localStorage.getItem("msp-last-exercise"); } catch (e) {}
-    var exSel = h("input", { id: "fv-exercise", list: "fv-exercise-list", autocomplete: "off", placeholder: "Type or pick an exercise, e.g. Dip", value: lastEx || "" });
-    var exList = h("datalist", { id: "fv-exercise-list" });
-    var jointSel = h("select", { id: "fv-joint" }, [["", "Automatic"], ["elbow", "Elbow"], ["shoulder", "Shoulder"], ["hip", "Hip"], ["knee", "Knee"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); }));
-    var targetIn = h("input", { id: "fv-target", type: "number", inputmode: "numeric", min: "0", max: "180", placeholder: "Optional, e.g. 90" });
-    // Configure options, closed by default: what to measure and a target angle. They open by themselves when
-    // the exercise isn't recognised, because the rig then needs to be told which joint to read.
-    var adv = h("details", { class: "fv-adv" }, h("summary", { text: "Configure: what to measure" }),
-      h("div", { class: "grid2" }, h("label", { class: "f" }, "What to measure", jointSel), h("label", { class: "f" }, "Target angle (°)", targetIn)));
+    // Auto-detect by default; the 7 movements below it override it (no free typing).
+    var MOVE_LIST = [["squat", "Squat"], ["hinge", "Hinge"], ["lunge", "Lunge"], ["hpush", "Horizontal push"], ["vpush", "Vertical push"], ["hpull", "Horizontal pull"], ["vpull", "Vertical pull"]];
+    var PLACEHOLDER = "PerfectForm.Ai"; // the saved name until the movement is read from the video
+    try { var lastMove = localStorage.getItem("msp-last-move"); } catch (e) {}
+    var exSel = h("select", { id: "fv-exercise", "aria-label": "Movement" },
+      [h("option", { value: "", text: "Auto-detect (recommended)" })].concat(MOVE_LIST.map(function (m) { return h("option", { value: m[0], text: m[1] }); })));
+    if (lastMove && MOVE_LIST.some(function (m) { return m[0] === lastMove; })) exSel.value = lastMove;
     var exInfo = h("p", { class: "muted ex-info", "aria-live": "polite" });
-    var targetTouched = false, autoOpen = false;
-    adv.querySelector("summary").addEventListener("click", function () { autoOpen = false; });
-    function resolved() { return mod ? mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value }) : null; }
-    function showInfo(done) {
-      var r = resolved(); if (!r) return;
-      if (exSel.value.trim() && !r.cfg) { if (done && !adv.open) { adv.open = true; autoOpen = true; } }
-      else if (autoOpen) { adv.open = false; autoOpen = false; }
-      if (!targetTouched) { var base = mod.resolveExercise(exSel.value, { joint: jointSel.value }); targetIn.value = base.cfg && base.cfg.target != null ? base.cfg.target : ""; r = resolved(); }
-      exInfo.textContent = !exSel.value.trim() ? "Pick an exercise so PerfectForm.Ai knows which joint to read." :
-        r.how === "unsupported" ? "PerfectForm.Ai can't measure this movement yet (it reads elbows, shoulders, hips and knees). Choose what to measure under Configure, or it will be reviewed by eye." :
-        !r.cfg ? "New exercise: choose what to measure under Configure." :
-        (r.how === "library" ? "" : r.how === "guessed" ? "Recognised from the name. " : "") + mod.describe(r.cfg) + ". Camera: " + (mod.cameraTarget(r.cfg) === "side" ? "side-on" : "facing you") + ".";
+    function resolved() { return mod && exSel.value ? mod.resolveExercise("", { move: exSel.value }) : null; }
+    // Sample videos below the Upload button (so they stay on the first screen): all 7 movements as tabs,
+    // each without and with PerfectForm.Ai, plus the flexion point, checklist and setup. Always shown; it follows
+    // a picked movement, or the movement read from the last upload.
+    var guideBox = h("div", { class: "ex-guide" }, h("h3", { class: "ex-guide-h", text: "How to film your set · a sample for each movement" })), guide = null;
+    // Why the 7, from the side, at full range (same text as the homepage and the PerfectForm.Ai page), above the samples.
+    var whyBox = h("div", { class: "pf-why" });
+    import("/app/move-guide.js").then(function (m) {
+      var W = m.WHY;
+      whyBox.append(h("h3", { text: W.title }), h("p", { class: "pf-why-lede", text: W.lede }),
+        h("dl", null, W.points.map(function (pt) { return h("div", null, h("dt", { text: pt[0] }), h("dd", { text: pt[1] })); })));
+    }).catch(function () {});
+    import("/app/move-guide-ui.js").then(function (g) { guide = g.renderGuideTabs(guideBox, { level: 4, start: exSel.value || (function () { try { return localStorage.getItem("msp-detected-move"); } catch (e) { return null; } })() || "squat", label: "Sample videos for the 7 movements" }); }).catch(function () {});
+    function showInfo() {
+      var r = resolved();
+      if (guide && r) guide.select(r.move);
+      exInfo.textContent = r ? "Full depth: " + mod.stdOf(r.cfg) + "." : "";
+      exInfo.hidden = !r;
     }
-    import("/app/tracker.js").then(function (m) { mod = m; Object.keys(m.EXERCISES).forEach(function (n) { exList.appendChild(h("option", { value: n })); }); showInfo(); });
-    exSel.addEventListener("change", function () { showInfo(true); });
-    exSel.addEventListener("input", function () { targetTouched = false; showInfo(); try { localStorage.setItem("msp-last-exercise", exSel.value.trim()); } catch (e) {} });
-    jointSel.addEventListener("change", function () { targetTouched = false; showInfo(); });
-    targetIn.addEventListener("input", function () { targetTouched = true; showInfo(); });
-    var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    import("/app/tracker.js").then(function (m) { mod = m; showInfo(); });
+    exSel.addEventListener("change", function () {
+      showInfo();
+      // only a movement picked by hand is remembered; Auto-detect clears it
+      try { if (exSel.value) localStorage.setItem("msp-last-move", exSel.value); else localStorage.removeItem("msp-last-move"); } catch (e) {}
+    });
     var pick = h("input", { id: "fv-file", type: "file", accept: "video/mp4,video/quicktime,video/webm,video/*", "aria-label": "Upload a video" });
     pick.addEventListener("change", function () { var f = pick.files[0]; pick.value = ""; if (f) process(f); });
-    var nativeRec = h("input", { type: "file", accept: "video/*", capture: "environment", "aria-label": "Record a set" });
-    nativeRec.addEventListener("change", function () { var f = nativeRec.files[0]; nativeRec.value = ""; if (f) process(f); });
-    var recBtn = canRecord
-      ? h("button", { class: "btn", type: "button", onclick: function () { openCamera(); } }, "● Record a set")
-      : h("label", { class: "btn file-btn" }, "● Record a set", nativeRec);
 
-    async function process(file, durationHint) {
+    async function process(file) {
       var who = opts.clientName ? opts.clientName + "'s" : "your";
       if (file.size > 200 * 1024 * 1024) return M.toast("That video is over 200 MB. Trim it to the set itself.");
-      var useAi = true;
-      var exercise = exSel.value.trim(), row;
-      if (!exercise) return M.toast("Pick or type the exercise first.");
+      var row;
       if (!mod) mod = await import("/app/tracker.js");
-      var res = mod.resolveExercise(exercise, { joint: jointSel.value, target: targetIn.value });
-      exercise = res.name;
-      if (!res.cfg) useAi = false;
+      // a movement picked by hand is used as is; otherwise PerfectForm.Ai reads it from the video
+      var res = exSel.value ? mod.resolveExercise("", { move: exSel.value }) : null;
+      var exercise = res ? mod.MOVES[res.move].name : PLACEHOLDER;
       try {
-        M.status("Saving to " + who + " profile…", 0.1);
+        M.status("Uploading to " + who + " profile…", 0.1);
         var ext = /mp4/.test(file.type) ? "mp4" : /webm/.test(file.type) ? "webm" : /quicktime/.test(file.type) ? "mov" : ((file.name || "").split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
         var path = clientId + "/" + crypto.randomUUID() + "." + ext;
         M.check(await sb.storage.from("form-videos").upload(path, file, { contentType: file.type || "video/mp4", upsert: false }));
         var ins = { client_id: clientId, storage_path: path, exercise: exercise, recorded_on: M.today(), status: "uploaded" };
         var saved = await sb.from("form_videos").insert(ins).select().single();
         row = M.check(saved);
-        M.status("Saved to " + who + " profile. Tracking form…", 0.3);
+        M.status("Saved. Setting up PerfectForm.Ai to " + who + " video…", 0.3);
         onSaved && onSaved(row);
       } catch (ex) { M.status(null); return M.toast("Couldn't save the video: " + ex.message); }
-      if (!useAi) { M.status(null); M.toast("Video saved. PerfectForm.Ai can't measure this exercise, so it will be reviewed by eye."); return onSaved && onSaved(row); }
       try {
-        if (!mod) mod = await import("/app/tracker.js");
-        var tracking = await mod.analyze(file, exercise, function (p, label) { M.status("Saved. PerfectForm.Ai: " + (label || "reading your body") + "…", 0.3 + p * 0.65); }, { duration: durationHint, cfg: res.cfg });
-        M.check(await sb.from("form_videos").update({ tracking: tracking, status: "tracked" }).eq("id", row.id));
-        M.status(null); M.toast("Form tracked: " + tracking.metrics.reps + " rep" + (tracking.metrics.reps === 1 ? "" : "s"));
+        var tracking = await mod.analyze(file, res ? exercise : "", function (p, label) { M.status("Saved. " + (label || "Setting up PerfectForm.Ai to the video").replace("your video", "the video") + "…", 0.3 + p * 0.65); }, res ? { cfg: res.cfg } : {});
+        // auto-detect: the saved name becomes the movement read from the video
+        var upd = { tracking: tracking, status: "tracked" }, mv = !res && tracking.cfg && tracking.cfg.move && mod.MOVES[tracking.cfg.move];
+        if (mv) { upd.exercise = mv.name; row.exercise = mv.name; }
+        if (!res && !mv) { upd.exercise = "Unknown movement"; row.exercise = upd.exercise; }
+        M.check(await sb.from("form_videos").update(upd).eq("id", row.id));
+        if (mv) { try { localStorage.setItem("msp-detected-move", tracking.cfg.move); } catch (e) {} if (guide) guide.select(tracking.cfg.move); }
+        var n = tracking.metrics.reps;
+        M.status(null); M.toast(!res && !mv ? n + " rep" + (n === 1 ? "" : "s") + " counted. It didn't look like one of the 7 movements, so depth wasn't checked." : (mv ? mv.name + ": " : "Form checked: ") + n + " rep" + (n === 1 ? "" : "s"));
       } catch (ex) {
         M.status(null); M.toast("Video saved. The tracker couldn't read it, so it will be reviewed by eye.");
         try { await sb.from("form_videos").update({ tracking: { v: 1, failed: true, reason: String(ex.message || ex).slice(0, 200) }, status: "tracked" }).eq("id", row.id); } catch (e) {}
@@ -125,115 +125,13 @@
       onSaved && onSaved(row);
     }
 
-    // Full-screen in-page camera: 720p, about 2.5 Mbps, so a 30 s set is roughly 10 MB.
-    async function openCamera() {
-      var facing = "environment", stream = null, rec = null, chunks = [], t0 = 0, timer = null;
-      var preview = h("video", { autoplay: true, muted: true, playsinline: true });
-      var rigCanvas = h("canvas"), rigStatus = h("span", { class: "cam-rig-status", text: "" }), stopRig = null, rigOn = true;
-      // calibration: the rig checks the set-up first; once it holds, a 3-2-1 countdown starts recording by itself
-      var count = h("div", { class: "cam-count", hidden: true, "aria-live": "assertive" }), calibrating = false, cdTimer = null;
-      // rigGen: each start of the rig gets a number; a rig that finishes loading after Flip, Cancel or a time-out is stopped.
-      // stopping: Stop was tapped and the file is being finished; further taps wait. lock: keeps the screen awake.
-      var rigGen = 0, stopping = false, escape = null, lock = null;
-      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { lock = l; }).catch(function () {}); } catch (e) {}
-      var stage = h("div", { class: "cam-stage" }, preview, rigCanvas, rigStatus, count);
-      var time = h("span", { class: "rec-time", text: "0:00" });
-      var big = h("button", { class: "rec-btn", type: "button", "aria-label": "Start recording" }, h("i"));
-      var flip = h("button", { class: "cam-btn", type: "button" }, "Flip");
-      var close = h("button", { class: "cam-btn", type: "button" }, "Cancel");
-      var panel = h("div", { class: "camera", role: "dialog", "aria-label": "Record a set" },
-        h("div", { class: "camera-top" }, h("span", { text: exSel.value || "Set" }), time),
-        stage, h("div", { class: "camera-bar" }, h("div", { class: "side" }, close), big, h("div", { class: "side" }, flip)));
-      document.body.appendChild(panel);
-      async function startStream() {
-        if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
-        try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } } }); }
-        catch (e) { shut(); return M.toast("Camera access was blocked. Allow the camera for this site, or use Upload a video."); }
-        preview.srcObject = stream;
-        // laptop and selfie cameras show a mirror image, like a mirror at the gym; the recording itself isn't flipped
-        var trk = stream.getVideoTracks()[0], st = trk && trk.getSettings ? trk.getSettings() : {};
-        var face = function (fm) { preview.style.transform = fm === "environment" ? "" : "scaleX(-1)"; };
-        face(st.facingMode || facing);
-        navigator.mediaDevices.enumerateDevices().then(function (d) {
-          var one = d.filter(function (x) { return x.kind === "videoinput"; }).length < 2;
-          flip.hidden = one; if (!st.facingMode && one) face("user");
-        }).catch(function () {});
-        if (rigOn && !stopRig) startRig();
-      }
-      // live PerfectForm.Ai rig on the preview, so you can line yourself up and see the angle while you record
-      async function startRig() {
-        var gen = ++rigGen, live = rec && rec.state === "recording", guided = false;
-        if (!live) { calibrating = true; big.classList.add("wait"); }
-        rigStatus.hidden = false; rigStatus.textContent = "Loading PerfectForm.Ai rig…";
-        try {
-          if (!mod) mod = await import("/app/tracker.js");
-          var res = mod.resolveExercise(exSel.value, { joint: jointSel.value, target: targetIn.value });
-          if (!res.cfg) { unlock("PerfectForm.Ai can't measure this exercise live. Tap record to film."); return; }
-          if (!live) rigStatus.textContent = "Calibrating: " + mod.CALIBRATE_TEXT[mod.cameraTarget(res.cfg)].toLowerCase() + ", whole body in view";
-          // a model that hasn't loaded in 25 s (slow connection) counts as unavailable, so filming isn't blocked
-          var stop = await Promise.race([mod.liveRig(preview, rigCanvas, res.cfg, { exercise: exSel.value,
-            onGuide: function (t) { if (cdTimer || gen !== rigGen) return; guided = true; rigStatus.hidden = !t; rigStatus.textContent = t; },
-            onCalibrate: function (ok) { if (gen !== rigGen || (rec && rec.state === "recording") || stopping) return; if (ok) countdown(); else cancelCount(); } }),
-            new Promise(function (_, no) { setTimeout(function () { no(new Error("timeout")); }, 25000); })]);
-          if (gen !== rigGen || !document.body.contains(panel)) return stop();
-          stopRig = stop; if (live) stop.reset(); else if (!guided && !calibrating) rigStatus.hidden = true;
-          // can't line up (an odd room, a camera that can't be moved)? after 20 s the record button works anyway
-          clearTimeout(escape); escape = setTimeout(function () { if (gen === rigGen && calibrating && !cdTimer) unlock("Can't line up? Tap record to film anyway."); }, 20000);
-        } catch (e) { if (gen !== rigGen) return; rigGen++; unlock("Live rig unavailable on this device. Tap record to film; the video is still analyzed after you stop."); }
-      }
-      function unlock(text) { calibrating = false; big.classList.remove("wait"); rigStatus.hidden = false; rigStatus.textContent = text; }
-      function countdown() {
-        if (cdTimer) return; var n = 3;
-        rigStatus.hidden = false; rigStatus.textContent = "Calibrated ✓ Get ready";
-        count.hidden = false; count.textContent = n;
-        cdTimer = setInterval(function () { n--; if (n > 0) { count.textContent = n; return; } cancelCount(); startRec(); }, 1000);
-      }
-      function cancelCount() { clearInterval(cdTimer); cdTimer = null; count.hidden = true; }
-      function shut() { rigGen++; clearTimeout(escape); try { lock && lock.release(); } catch (e) {} cancelCount(); if (stopRig) { stopRig(); stopRig = null; } clearInterval(timer); if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); panel.remove(); }
-      function mime() {
-        var c = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-        for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i];
-        return "";
-      }
-      function finish() { if (stopping || !rec || rec.state !== "recording") return; stopping = true; clearInterval(timer); rec.stop(); }
-      big.addEventListener("click", function () {
-        if (stopping) return;
-        if (rec && rec.state === "recording") return finish();
-        if (cdTimer) { cancelCount(); return startRec(); } // tapping during the countdown starts at once
-        if (calibrating) { rigStatus.hidden = false; rigStatus.classList.remove("nudge"); void rigStatus.offsetWidth; rigStatus.classList.add("nudge"); return; } // set up first
-        startRec();
-      });
-      function startRec() {
-        if (stopping || (rec && rec.state === "recording")) return;
-        if (!stream || !stream.getVideoTracks().some(function (t) { return t.readyState === "live"; })) return;
-        clearTimeout(escape); clearInterval(timer); rigStatus.hidden = true; big.classList.remove("wait"); calibrating = false; if (stopRig && stopRig.reset) stopRig.reset();
-        chunks = []; var type = mime();
-        try { rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 2500000 } : { videoBitsPerSecond: 2500000 }); }
-        catch (e) { rec = new MediaRecorder(stream); }
-        rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-        rec.onstop = function () {
-          var secs = (Date.now() - t0) / 1000, t = (rec.mimeType || type || "video/webm").split(";")[0];
-          var file = new File(chunks, "set." + (/mp4/.test(t) ? "mp4" : "webm"), { type: t });
-          shut(); process(file, secs);
-        };
-        rec.start(1000); t0 = Date.now(); big.classList.add("on"); big.setAttribute("aria-label", "Stop and save"); time.classList.add("on"); flip.disabled = true; close.textContent = "Discard";
-        timer = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); time.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (s >= 60) finish(); }, 250);
-      }
-      flip.addEventListener("click", function () {
-        if (rec && rec.state === "recording") return;
-        rigGen++; clearTimeout(escape); cancelCount(); if (stopRig) { stopRig(); stopRig = null; }
-        rigStatus.hidden = false; rigStatus.textContent = "Switching camera…";
-        facing = facing === "environment" ? "user" : "environment"; startStream();
-      });
-      close.addEventListener("click", function () { if (rec && rec.state === "recording") { rec.onstop = null; rec.stop(); } shut(); });
-      startStream();
-    }
-
     return h("section", { class: "card" },
-      h("div", { class: "card-head" }, h("h2", { text: opts.title || "Record a set" }), h("span", { class: "pill", text: "PerfectForm.Ai + coach review" })),
-      h("label", { class: "f" }, "Exercise", exSel), exList, exInfo, adv,
-      h("p", { class: "consent", text: "Record: PerfectForm.Ai lines up the camera first, then counts down 3-2-1 and starts. PerfectForm.Ai analyzes the video on this device; the video and its measurements are saved to " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile and never used to train AI." }),
-      h("div", { class: "capture-actions" }, recBtn, h("label", { class: "btn ghost file-btn" }, "Upload a video", pick)));
+      h("div", { class: "card-head" }, h("h2", { text: opts.title || "PerfectForm.Ai" }), h("span", { class: "pill", "data-no-gloss": true, text: "7 major movements · side view" })),
+      h("p", { class: "muted fv-steps", text: opts.clientName ? "Upload a video of one of " + opts.clientName + "'s sets, filmed from the side. PerfectForm.Ai sets itself up to the video, then checks form and depth." : "Upload a video of one set filmed from the side. PerfectForm.Ai sets itself up to your video, then checks your form and depth." }),
+      h("div", { class: "capture-actions" }, h("label", { class: "btn file-btn" }, "Upload a video", pick)),
+      h("label", { class: "f" }, "Movement", exSel), exInfo,
+      h("p", { class: "consent", text: "Analyzed on this device and saved to " + (opts.clientName ? opts.clientName + "'s" : "your") + " profile. Never used to train AI." }),
+      whyBox, guideBox);
   }
 
   // Video list + viewer. opts.coach enables the review box.
@@ -242,7 +140,7 @@
     // the client's units, for the weight used
     var ctx = { units: opts.units };
     var viewer = h("div", { class: "grid2", hidden: true });
-    var list = h("div", { class: "card" }, h("h2", { text: opts.title || "Form videos" }));
+    var list = h("div", { class: "card" }, h("h2", { text: opts.title || "Videos" }));
     if (!videos.length) list.appendChild(h("div", { class: "empty", text: opts.emptyText || "No videos yet." }));
     var dateEls = {};
     function dateText(v) { return M.fmtDate(v.recorded_on) + (v.load_kg != null ? " · " + loadText(v.load_kg, ctx.units) : ""); }
@@ -260,7 +158,7 @@
         var signed = M.check(await sb.storage.from("form-videos").createSignedUrl(v.storage_path, 3600));
         var mod = await import("/app/tracker.js");
         var player = mod.mountPlayer(left, signed.signedUrl, v.tracking && !v.tracking.failed ? v.tracking : null, {
-          onSave: opts.coach || v.status !== "reviewed" ? async function (t) { t.corrected_by = opts.coach ? "coach" : "client"; M.check(await sb.from("form_videos").update({ tracking: t }).eq("id", v.id)); v.tracking = t; renderFindings(); M.toast("Rig corrections saved"); } : null,
+          onSave: opts.coach || v.status !== "reviewed" ? async function (t) { t.corrected_by = opts.coach ? "coach" : "client"; M.check(await sb.from("form_videos").update({ tracking: t }).eq("id", v.id)); v.tracking = t; renderFindings(); M.toast("Corrections saved"); } : null,
           onChange: function () { renderFindings(); } });
         var slow = h("input", { type: "checkbox", id: "slow-" + v.id, checked: false, style: "width:auto" });
         player.setSlow(false); slow.addEventListener("change", function () { player.setSlow(slow.checked); });
@@ -281,21 +179,21 @@
         // why the end of every rep is checked (sets with reps only, not holds)
         var nReps = Array.isArray(tr.reps) ? tr.reps.length : Number(tr.reps) || 0;
         if (nReps > 0 && mod && typeof mod.FULL_RANGE_NOTE === "string" && mod.FULL_RANGE_NOTE) det.push(h("p", { class: "range-note", text: mod.FULL_RANGE_NOTE }));
-        if (m) det.push(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" + (tr.corrected_at ? " · rig corrected by " + (tr.corrected_by || "hand") : "") }));
+        if (m) det.push(h("p", { class: "muted mono", text: "Tracked " + tr.duration + " s · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" + (tr.corrected_at ? " · corrected by " + (tr.corrected_by || "hand") : "") }));
         aiBox.appendChild(mod && typeof mod.simpleView === "function" ? mod.simpleView(tr, det, { open: false }) : h("div", null, det));
       }
       renderFindings();
-      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the camera angle doesn't suit the movement; use Configure Rig to correct the skeleton. Emerson checks every video." }));
+      right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side; use Configure to correct the skeleton. Emerson checks every video." }));
       right.appendChild(h("p", { class: "eyebrow" }, "Coach review", v.status === "reviewed" ? h("span", { class: "ai-tag verified", text: "Coach-verified" }) : null));
       if (opts.coach) {
-        var notes = h("textarea", { id: "review-" + v.id, placeholder: "Cues for next session" }); notes.value = v.coach_notes || "";
+        var notes = h("textarea", { id: "review-" + v.id, placeholder: "Optional: cues for next session" }); notes.value = v.coach_notes || "";
         right.appendChild(notes);
         right.appendChild(h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: async function (e) {
           e.target.disabled = true;
           try { M.check(await sb.from("form_videos").update({ coach_notes: notes.value.trim() || null, status: "reviewed" }).eq("id", v.id)); v.coach_notes = notes.value.trim(); v.status = "reviewed"; M.toast("Review saved"); opts.onChange && opts.onChange(); }
           catch (ex) { M.toast(ex.message); }
           e.target.disabled = false;
-        } }, "Approve & save review"), h("button", { class: "btn ghost", type: "button", onclick: async function () {
+        } }, "Mark reviewed"), h("button", { class: "btn ghost", type: "button", onclick: async function () {
           if (!confirm("Delete this video permanently?")) return;
           try { M.check(await sb.storage.from("form-videos").remove([v.storage_path])); M.check(await sb.from("form_videos").delete().eq("id", v.id)); M.toast("Video deleted"); opts.onChange && opts.onChange(); }
           catch (ex) { M.toast(ex.message); }
@@ -427,7 +325,7 @@
         h("ul", { class: "formula-moves" }, FORMULA_MOVES.map(function (m) { return h("li", null, h("b", { text: m })); }))].concat(ps([
         "Master the fundamentals before introducing unnecessary complexity. Adapt your movements to your individual goals, preferences and capabilities."]))),
       step("04", "Progress With Intention", ps([
-        "Apply progressive overload gradually and use RIG to track your performance, recognize patterns and evaluate your development each week.",
+        "Apply progressive overload gradually and use PerfectForm.Ai to track your performance, recognize patterns and evaluate your development each week.",
         "Respect the science, but understand that progress is individual and rarely linear.",
         "Consistency, recovery and intelligent adjustments matter more than perfection."])),
       step("05", "Master the Psychology", ps([
@@ -442,5 +340,12 @@
       h("p", { class: "formula-sign", text: "— Emerson Rocha Performance" }));
   }
 
-  window.MSPViews = { formula: formula, sessionForm: sessionForm, saveSession: saveSession, setsTable: setsTable, workoutList: workoutList, progressCard: progressCard, videoUploader: videoUploader, videoSection: videoSection, goalProgress: goalProgress };
+  // Gym terms in the PerfectForm.Ai tab: a short definition on hover or tap (app/glossary.js), also for the
+  // guide and results that are added later.
+  function gloss(el) {
+    import("/app/glossary.js").then(function (m) { m.glossObserve(el); }).catch(function () {});
+    return el;
+  }
+
+  window.MSPViews = { gloss: gloss, formula: formula, sessionForm: sessionForm, saveSession: saveSession, setsTable: setsTable, workoutList: workoutList, progressCard: progressCard, videoUploader: videoUploader, videoSection: videoSection, goalProgress: goalProgress };
 })();

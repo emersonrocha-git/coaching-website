@@ -2,6 +2,32 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.26.0 — 2026-12-06
+
+**PerfectForm.Ai covers the 7 major movements, and is built around the side view.**
+- **One name, PerfectForm.Ai:** one name for the tracking and the $19.99 membership. "Join PerfectForm.Ai" on the homepage and the PerfectForm.Ai page, and the portal, emails, Terms and Privacy say PerfectForm.Ai. Links such as /rig/try keep working.
+- **The 7 movements:** Squat (knee), Hinge (hip), Lunge (knee), Horizontal push, Vertical push (elbow, 90°), Horizontal pull, Vertical pull (elbow straight, 170°). Each has one full-depth standard, read at the one joint that shows it. PerfectForm.Ai picks the movement from the video; you can change it in Configure (no typing an exercise). No other exercises are read.
+- **The Form check tab is now PerfectForm.Ai,** in the member portal and the coach view: upload, and the guide for that movement is right below.
+- **Side view only:** depth is read from the side view. An angled side view is still read (less exact); facing the camera or from behind, reps aren't graded and you're asked to film from the side. In side view PerfectForm.Ai reads the side nearer the camera, and depth is judged at the deepest point of each rep. A clip that starts mid-rep doesn't grade that first rep.
+- **Playback looks like the homepage:** only the measured limb is drawn, in white; the angle wedge turns solid at full depth; a dashed full-depth guide (the parallel line on squats and lunges, the target bone on the rest); one angle label; and a per-rep banner ("✓ Rep 2 · 82° · full depth" / "✕ Rep 1 · 106° · 16° above depth") that stays up until the next rep. The HUD shows "Rep 2/6 · Side view".
+- **Why the 7 major movements, from the side:** new block on the homepage, the PerfectForm.Ai page and the member PerfectForm.Ai tab. "Master the form on the 7 major movements and you unlock the fundamentals of every other exercise", then three points: the 7 compound movements (the position in each sets you up for other exercises for the same muscles), the side view (hips, knees and ankles; shoulders, elbows and wrists; torso) and full depth and full extension (full stimulus through your full range of motion).
+- **Plain-language explanations:** the PerfectForm.Ai copy uses short sentences and everyday words, and gym terms (ROM, compound movement, hinge, glutes, lats and more) show a short definition when you hover over them, focus them or tap them, once per card or section.
+- **Sample videos in the portal:** the member PerfectForm.Ai tab shows all 7 sample videos, without and with tracking, as tabs that follow the picked movement, with the flexion point, checklist, setup and filming tips.
+- **Sets you up for:** each movement's guide lists the exercises its position carries over to and the muscles they share (for example, squat: quads and glutes).
+- **Homepage and PerfectForm.Ai page:** the curl clip is replaced by the side-view squat sample with tracking, and the notes beside it use the sample's own numbers. The push-up sample's angle label no longer covers the 90° line.
+- **Built by a real ISSA-certified coach:** said on the homepage, the PerfectForm.Ai page and the free analysis page.
+- **Simpler application:** name, email, goals, best time for a call and an optional "Anything else?". Experience, program and time zone questions are gone: the program comes from the Apply button you pressed and the time zone from your device. The confirmation email is unchanged.
+- **About:** before and after photos beside the bio. **Results:** a third before and after.
+- **One Configure menu:** Movement, Camera view, Full-depth angle, then Fix the skeleton (move joints, scale, rotate, auto-align, re-track). Undo and Reset cover all of it.
+- **Upload only:** PerfectForm.Ai has no live or in-app camera. Film one set on your phone from the side, then upload it. The Record button is gone from the portal and the coach view.
+- **Three steps:** 1. Upload your video (one set, from the side). 2. PerfectForm.Ai sets itself up to the video: it finds you and detects the movement, the joint and the side. 3. It checks your form and depth on every rep. Picking the movement is optional; you can change it in Configure. The "What to measure" setting is removed. Homepage, PerfectForm.Ai page, free analysis page, FAQ and IG slides explain it this way.
+- **No target angle:** every rep is judged against its movement's full-depth standard, which can be changed in Configure.
+- **Faster coach review:** videos waiting for review come first, with a count on the PerfectForm.Ai tab; recording for a client is folded away; "Mark reviewed" (notes optional); client picker groups Coaching and PerfectForm.Ai members.
+- **Homepage:** new cause-and-effect section (cause → effect → change) on full depth. Site copy now says 7 major movements and recommends filming from the side.
+- **Hinge has one standard:** full depth is the hip at 100° or less. Lifts that stop higher (Romanian and stiff-leg deadlifts, good mornings, hip thrusts, glute bridges) can set the full-depth angle to 110° in Configure.
+- **Angled side view:** a camera slightly off the side reads as "Angled side view" (less exact) instead of "Diagonal".
+- **Demo:** the sample biceps curl analysis is removed, since a curl isn't one of the 7 movements.
+
 ## 1.25.0 — 2026-12-06
 
 **PerfectForm.Ai checks one thing: full depth.**

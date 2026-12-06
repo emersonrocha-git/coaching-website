@@ -5,7 +5,7 @@
   var root = document.getElementById("app");
   var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], leads = [], leadsMissing = false, view = "client", unread = {}, openThread = null;
   var LIVE = ["trialing", "active", "past_due"];
-  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "Form videos"], ["details", "Details"]];
+  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "PerfectForm.Ai"], ["details", "Details"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   async function start() {
@@ -66,7 +66,10 @@
   async function refresh() { await loadClient(); render(); }
 
   function render() {
-    var picker = h("select", { id: "client-picker", "aria-label": "Client" }, clients.map(function (c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.plan === "rig" ? " · RIG" + (LIVE.indexOf(c.sub_status) < 0 ? " (ended)" : "") : "") + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }));
+    function opt(c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.plan === "rig" && LIVE.indexOf(c.sub_status) < 0 ? " (ended)" : "") + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }
+    var coaching = clients.filter(function (c) { return c.plan !== "rig"; }), rigs = clients.filter(function (c) { return c.plan === "rig"; });
+    // coaching clients first; RIG members ($19.99, AI only) in their own group so they don't bury them
+    var picker = h("select", { id: "client-picker", "aria-label": "Client" }, rigs.length ? [h("optgroup", { label: "Coaching" }, coaching.map(opt)), h("optgroup", { label: "PerfectForm.Ai members" }, rigs.map(opt))] : coaching.map(opt));
     picker.addEventListener("change", async function () { window.MSPLoader && MSPLoader.show(); cur = clients.find(function (c) { return c.id === picker.value; }); store("msp-coach-client", cur.id); await loadClient(); render(); window.MSPLoader && MSPLoader.hide(420); });
     var head = h("div", { class: "card" },
       h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" }), detailsLine()),
@@ -93,7 +96,7 @@
     if (cur) {
       if (cur.plan === "rig" && tab === "messages") tab = "history";
       main.appendChild(h("div", { class: "tabs", role: "tablist" }, TABS.filter(function (t) { return !(cur.plan === "rig" && t[0] === "messages"); }).map(function (t) {
-        return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[1]);
+        return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[0] === "form" && toReview() ? t[1] + " (" + toReview() + ")" : t[1]);
       })));
       var panel = h("div", { class: "list" }); main.appendChild(panel);
       (({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab, details: detailsTab })[tab] || logTab)(panel);
@@ -111,7 +114,7 @@
     var first = cur.sub_status === "trialing" && cur.trial_ends_at ? cur.trial_ends_at : null, end = first || cur.period_ends_at;
     var when = end ? (cur.cancel_at_period_end ? "ends " : first ? "first payment " : "renews ") + M.fmtDate(end.slice(0, 10)) : "";
     var btn = h("button", { class: "btn small", type: "button", onclick: async function () {
-      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 RIG subscription is cancelled now (coaching includes RIG). Set up their coaching billing as usual.")) return;
+      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 PerfectForm.Ai subscription is cancelled now (coaching includes PerfectForm.Ai). Set up their coaching billing as usual.")) return;
       btn.disabled = true;
       try {
         if (M.base) throw new Error("Not available in the demo.");
@@ -119,11 +122,11 @@
         var r = await fetch("/api/member-upgrade", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ client_id: cur.id }) });
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) throw new Error(j.error || "Error " + r.status);
-        M.toast(cur.full_name.split(" ")[0] + " is now a coaching client" + (j.canceled ? "; RIG billing cancelled." : "."));
+        M.toast(cur.full_name.split(" ")[0] + " is now a coaching client" + (j.canceled ? "; PerfectForm.Ai billing cancelled." : "."));
         await loadClients(); cur = clients.find(function (c) { return c.id === cur.id; }) || cur; render();
       } catch (ex) { btn.disabled = false; M.toast(ex.message); }
     } }, "Move to coaching");
-    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "RIG" }), " Self-guided member · $19.99/mo · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
+    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "PerfectForm.Ai" }), " Self-guided member · $19.99/mo · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
   }
 
   // The changelog is private: /api/changelog sends it only to the signed-in coach.
@@ -193,7 +196,7 @@
     em = String(em || "").toLowerCase();
     var c = clients.find(function (x) { return String(x.email || "").toLowerCase() === em; });
     if (!c) return null;
-    if (c.plan === "rig") return LIVE.indexOf(c.sub_status) >= 0 ? ["RIG member", true] : ["RIG, ended", false];
+    if (c.plan === "rig") return LIVE.indexOf(c.sub_status) >= 0 ? ["PerfectForm.Ai member", true] : ["PerfectForm.Ai, ended", false];
     return c.active ? ["Coaching client", true] : ["Coaching, inactive", false];
   }
   function leadsView() {
@@ -334,11 +337,17 @@
     return card;
   }
 
+  // Videos waiting for a review (coaching clients only: RIG members get PerfectForm.Ai, no coach review).
+  function toReview() { return cur && cur.plan !== "rig" ? (data.videos || []).filter(function (v) { return v.status !== "reviewed"; }).length : 0; }
+  // Form videos: the ones to review first, then the rest; recording a set for the client is folded away below.
   function formTab(p) {
     var first = cur.full_name.split(" ")[0];
     var u = MSPProfile.units(data.profile, data.logs);
-    p.appendChild(V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Record " + first + "'s set", units: u }));
-    p.appendChild(V.videoSection(sb, data.videos, { coach: true, title: first + "'s form videos", emptyText: "No videos yet. Record a set above, or " + first + " can upload from their portal.", onChange: refresh, units: u, profile: data.profile }));
+    var vids = (data.videos || []).slice().sort(function (a, b) { return (a.status === "reviewed") - (b.status === "reviewed"); });
+    p.appendChild(V.videoSection(sb, vids, { coach: true, title: first + "'s videos" + (toReview() ? " · " + toReview() + " to review" : ""), emptyText: "No videos yet. " + first + " can upload from their portal, or you can upload one below.", onChange: refresh, units: u, profile: data.profile }));
+    p.appendChild(h("details", { class: "card fold" }, h("summary", { text: "Upload a set for " + first }),
+      V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Upload " + first + "'s set", units: u })));
+    V.gloss(p);
   }
 
   // ---------- Client details: height, weight, BMI (with its caveat), dominant side, experience, injuries

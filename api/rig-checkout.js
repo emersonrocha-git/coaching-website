@@ -12,8 +12,8 @@ module.exports = async (req, res) => {
   try {
     const rows = await R.db("GET", "clients?select=plan,active,sub_status,stripe_customer_id&email=eq." + encodeURIComponent(email));
     const c = rows && rows[0];
-    if (c && c.plan === "coaching" && c.active) return R.json(res, 409, { error: "RIG is already included in your coaching membership. Log in to use it.", login: true });
-    if (c && c.plan === "rig" && R.LIVE.includes(c.sub_status)) return R.json(res, 409, { error: "This email already has a RIG membership. Log in to use it.", login: true });
+    if (c && c.plan === "coaching" && c.active) return R.json(res, 409, { error: "PerfectForm.Ai is already included in your coaching membership. Log in to use it.", login: true });
+    if (c && c.plan === "rig" && R.LIVE.includes(c.sub_status)) return R.json(res, 409, { error: "This email already has a PerfectForm.Ai membership. Log in to use it.", login: true });
 
     const params = {
       mode: "subscription",
@@ -24,8 +24,8 @@ module.exports = async (req, res) => {
       payment_method_collection: "always",
       line_items: { 0: process.env.STRIPE_RIG_PRICE_ID
         ? { price: process.env.STRIPE_RIG_PRICE_ID, quantity: 1 }
-        : { quantity: 1, price_data: { currency: "usd", unit_amount: R.PRICE_CENTS, recurring: { interval: "month" }, product_data: { name: "RIG Membership", description: "Self-guided fitness tracking by Emerson Rocha Performance. No coaching included." } } } },
-      subscription_data: { metadata: { product: "rig" }, description: "RIG Membership" },
+        : { quantity: 1, price_data: { currency: "usd", unit_amount: R.PRICE_CENTS, recurring: { interval: "month" }, product_data: { name: "PerfectForm.Ai Membership", description: "Self-guided fitness tracking by Emerson Rocha Performance. No coaching included." } } } },
+      subscription_data: { metadata: { product: "rig" }, description: "PerfectForm.Ai Membership" },
       metadata: { product: "rig" },
       custom_text: { submit: { message: "You'll be charged $19.99 today and every month until you cancel. Cancel any time in your account; access lasts until the end of the paid month." } },
     };
