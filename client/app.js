@@ -28,6 +28,38 @@
     if (!live()) return lapsed();
     if (!tabs().some(function (t) { return t[0] === tab; })) tab = "dashboard";
     await load();
+    if (needsSetup()) return setup();
+    await begin();
+  }
+
+  // New members set their starting point (height, weight, birth date, years training) before anything else,
+  // so progress is measured from day one. Skipped if the client_profiles table isn't set up yet.
+  function needsSetup() { return !data.profileMissing && !MSPProfile.complete(data.profile, data.logs); }
+  function setup() {
+    clear(root).append(M.topbar(isRig() ? "PerfectForm.Ai" : "Client portal", signOut, me.email), h("main", { class: "wrap setup" },
+      MSPProfile.onboard(sb, me.id, { profile: data.profile, logs: data.logs, onDone: async function () {
+        await load();
+        if (needsSetup()) return setup();
+        welcome();
+      } })));
+  }
+  // A short hello between the questionnaire and the workflow, shown once.
+  function welcome() {
+    var items = [["Log", "Every set you lift, with last time's numbers right beside it."],
+      ["Check", "PerfectForm.Ai reads your form from a side-view video, rep by rep."],
+      [isRig() ? "Progress" : "Coach", isRig() ? "Weight, strength and goals, measured from today." : "Emerson builds your program, reviews your form and answers your messages."]];
+    var go = h("button", { class: "btn", type: "button", onclick: async function () { go.disabled = true; tab = "dashboard"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} await begin(); } }, "Enter your workflow");
+    clear(root).append(M.topbar(isRig() ? "PerfectForm.Ai" : "Client portal", signOut, me.email), h("main", { class: "wrap setup" },
+      h("section", { class: "card welcome" },
+        h("p", { class: "eyebrow", text: "Starting point saved" }),
+        h("h1", { class: "ob-hero" }, "Welcome to ", h("span", { class: "shine-text", text: "Emerson Rocha Performance." })),
+        h("p", { class: "ob-lead" }, h("b", { text: "Your digital gym." }), " Every session, weigh-in, form video and goal you log is stored here, so you can always see how far you've come."),
+        h("ul", { class: "welcome-list" }, items.map(function (x) { return h("li", null, h("b", { text: x[0] }), h("span", { text: x[1] })); })),
+        h("div", { class: "actions" }, go))));
+    try { go.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  async function begin() {
     if (!isRig()) {
       await loadUnread();
       MSPMessages.subscribe(sb, "coach", async function (m) {

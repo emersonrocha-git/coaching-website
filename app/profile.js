@@ -10,8 +10,9 @@
   // WHO adult categories (upper bound, label, range)
   var CATS = [[18.5, "Underweight", "below 18.5"], [25, "Normal weight", "18.5 to 24.9"], [30, "Overweight", "25 to 29.9"],
     [35, "Obesity class I", "30 to 34.9"], [40, "Obesity class II", "35 to 39.9"], [Infinity, "Obesity class III", "40 and above"]];
-  var SIDES = [["", "Not set"], ["right", "Right"], ["left", "Left"], ["both", "Both / no preference"]];
-  var LEVELS = [["", "Not set"], ["beginner", "Beginner"], ["intermediate", "Intermediate"], ["advanced", "Advanced"]];
+  var SIDES = [["", "Not set"], ["right", "Right"], ["left", "Left"], ["both", "Both"]];
+  // experience is stored as a level but asked as years of consistent training, so nobody has to guess what "intermediate" means
+  var LEVELS = [["", "Not set"], ["beginner", "Under 1 year"], ["intermediate", "1 to 3 years"], ["advanced", "3+ years"]];
   var SEXES = [["", "Rather not say"], ["female", "Female"], ["male", "Male"], ["other", "Other"]];
 
   function r1(x) { return Math.round(x * 10) / 10; }
@@ -53,7 +54,7 @@
     if (w) out.push(fmtWeight(w.kg, u));
     if (a != null) out.push(a + " yrs");
     if (p.dominant_side === "left" || p.dominant_side === "right") out.push(label(SIDES, p.dominant_side) + "-side dominant");
-    if (p.experience) out.push(label(LEVELS, p.experience));
+    if (p.experience) out.push(label(LEVELS, p.experience) + " training");
     if (p.injuries) out.push("Injuries noted");
     return out.join(" · ");
   }
@@ -165,10 +166,9 @@
       } catch (ex) { saveBtn.disabled = false; M.toast("Couldn't save: " + ex.message); }
     } },
       h("div", { class: "pf-group" }, h("span", { class: "pf-label", text: "Units" }), seg),
-      h("div", { class: "row" }, hBox, h("label", { class: "f" }, "Weight", h("span", { class: "with-unit" }, wIn, wUnit), h("small", { class: "muted pf-hint", text: "A new weight is saved as today's weigh-in." }))),
-      h("div", { class: "row" }, h("label", { class: "f" }, "Birth date", bdIn, ageOut), h("label", { class: "f" }, "Sex (optional)", sexSel)),
-      h("div", { class: "row" }, h("label", { class: "f" }, "Dominant side", sideSel, h("small", { class: "muted pf-hint", text: "The hand or leg you'd naturally lead with." })),
-        h("label", { class: "f" }, "Training experience", expSel, h("small", { class: "muted pf-hint", text: "Consistent training: under 1 year, 1 to 3 years, 3+ years." }))),
+      h("div", { class: "row pair" }, hBox, h("label", { class: "f" }, "Weight", h("span", { class: "with-unit" }, wIn, wUnit))),
+      h("div", { class: "row" }, h("label", { class: "f" }, "Birth date", bdIn, ageOut), h("label", { class: "f" }, "Sex", sexSel)),
+      h("div", { class: "row" }, h("label", { class: "f" }, "Dominant side", sideSel), h("label", { class: "f" }, "Years training", expSel)),
       h("label", { class: "f" }, "Injuries and limitations", inj),
       h("div", { class: "actions" }, saveBtn, p.updated_at ? h("span", { class: "muted mono pf-hint", text: "Updated " + M.fmtDate(String(p.updated_at).slice(0, 10)) }) : null));
 
@@ -232,5 +232,131 @@
     return el;
   }
 
-  window.MSPProfile = { card: card, summary: summary, units: units, bmi: bmi, category: category, age: age, fmtWeight: fmtWeight, fmtHeight: fmtHeight, weighIns: weighIns, CAVEAT: CAVEAT };
+
+  // First-time questionnaire: one question per screen, then opts.onDone(). Height, weight, birth date and
+  // years training are required (the starting point); sex, dominant side and injuries can be skipped.
+  // opts: profile, logs, onDone()
+  function onboard(sb, clientId, opts) {
+    opts = opts || {};
+    var p = opts.profile || {}, all = weighIns(opts.logs), last = all[0] || null;
+    var a = { u: units(opts.profile, opts.logs), cm: p.height_cm != null ? Number(p.height_cm) : null, kg: last ? last.kg : null, kgNew: false,
+      bd: p.birth_date || "", sex: p.sex || "", side: p.dominant_side || "", exp: p.experience || "", inj: p.injuries || "" };
+    var steps = [intro, body, born, years, lead, injuries], i = 0, cur = null, busy = false;
+    var bar = h("i"), prog = h("div", { class: "ob-prog", "aria-hidden": "true" }, bar);
+    var count = h("span", { class: "eyebrow ob-count" });
+    var stage = h("div", { class: "ob-stage" });
+    var back = h("button", { class: "btn ghost", type: "button", onclick: function () { if (i > 0) go(i - 1); } }, "Back");
+    var next = h("button", { class: "btn", type: "submit" });
+    var form = h("form", { class: "card ob", novalidate: true, onsubmit: function (e) { e.preventDefault(); advance(); } },
+      h("div", { class: "ob-top" }, prog, count), stage, h("div", { class: "ob-nav" }, back, next));
+
+    function head(title, sub) { return [h("h1", { class: "ob-q", text: title }), sub ? h("p", { class: "muted ob-sub", text: sub }) : null]; }
+    // big tap targets; picking one moves on by itself when auto is set
+    function choices(list, get, set, auto, cls) {
+      var box = h("div", { class: "ob-choices " + (cls || ""), role: "radiogroup" });
+      list.forEach(function (o) {
+        var b = h("button", { type: "button", role: "radio", class: "ob-choice", "aria-checked": String(get() === o[0]), onclick: function () {
+          set(o[0]); box.querySelectorAll(".ob-choice").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
+          syncNext(); if (auto) setTimeout(function () { if (cur && cur.box === box) advance(); }, 280);
+        } }, h("b", { text: o[1] }), o[2] ? h("small", { text: o[2] }) : null);
+        box.appendChild(b);
+      });
+      return box;
+    }
+
+    function intro() {
+      return { next: "Let's start", el: h("div", null, h("p", { class: "eyebrow", text: "Welcome" }),
+        h("h1", { class: "ob-hero", text: "Let's set your starting point." }),
+        h("p", { class: "ob-lead", text: "Five quick questions, about a minute. Everything you log from here on is measured against today." }),
+        h("p", { class: "muted ob-sub", text: "Only you and Emerson can see your answers." })) };
+    }
+    function body() {
+      var segBtns = {}, hBox = h("div", { class: "ob-fields" });
+      var seg = h("div", { class: "seg", role: "radiogroup", "aria-label": "Units" }, [["imperial", "Imperial", "ft · lb"], ["metric", "Metric", "cm · kg"]].map(function (o) {
+        return (segBtns[o[0]] = h("button", { type: "button", role: "radio", onclick: function () { a.u = o[0]; draw(); } }, h("b", { text: o[1] }), h("small", { text: o[2] })));
+      }));
+      function num(id, label, step, val, on) { var x = h("input", { id: id, type: "number", inputmode: "decimal", step: step, min: "0", "aria-label": label, value: val == null ? "" : val }); x.addEventListener("input", function () { on(M.num(x.value)); }); return x; }
+      function draw() {
+        Object.keys(segBtns).forEach(function (k) { segBtns[k].setAttribute("aria-checked", String(k === a.u)); });
+        clear(hBox);
+        var hgt;
+        if (a.u === "metric") hgt = unitWrap(num("ob-cm", "Height in centimetres", "0.1", a.cm == null ? null : r1(a.cm), function (v) { a.cm = v; }), "cm");
+        else {
+          var f = a.cm == null ? null : ftIn(a.cm), ft = f ? f[0] : null, inch = f ? f[1] : null;
+          function setFt() { a.cm = ft == null && inch == null ? null : ((ft || 0) * 12 + (inch || 0)) * IN; }
+          hgt = h("div", { class: "ftin" }, unitWrap(num("ob-ft", "Height, feet", "1", ft, function (v) { ft = v; setFt(); }), "ft"), unitWrap(num("ob-in", "Height, inches", "0.5", inch, function (v) { inch = v; setFt(); }), "in"));
+        }
+        var w = num("ob-weight", "Weight in " + (a.u === "metric" ? "kilograms" : "pounds"), "0.1", a.kg == null ? null : r1(a.u === "metric" ? a.kg : a.kg / LB), function (v) { a.kg = v == null ? null : a.u === "metric" ? v : v * LB; a.kgNew = true; });
+        hBox.append(h("div", { class: "pf-group" }, h("span", { class: "pf-label", text: "Height" }), hgt), h("label", { class: "f" }, "Weight", unitWrap(w, a.u === "metric" ? "kg" : "lb")));
+      }
+      draw();
+      return { el: h("div", null, head("Your height and weight", "Your weight today becomes your first weigh-in."), seg, hBox), check: function () {
+        if (a.cm == null || a.cm < 50 || a.cm > 260) return a.u === "metric" ? "Add your height in centimetres." : "Add your height in feet and inches.";
+        if (a.kg == null || a.kg < 20 || a.kg > 400) return "Add your weight in " + (a.u === "metric" ? "kg." : "lb.");
+      } };
+    }
+    function born() {
+      var d = h("input", { id: "ob-birth", type: "date", max: M.today(), min: "1900-01-01", value: a.bd, "aria-label": "Birth date" });
+      var out = h("p", { class: "ob-age mono", "aria-live": "polite" });
+      function show() { var y = age(a.bd); out.textContent = y == null ? "" : y < 0 ? "Check the date" : y + " years old"; }
+      d.addEventListener("input", function () { a.bd = d.value; show(); }); show();
+      return { el: h("div", null, head("When were you born?"), d, out,
+        h("div", { class: "pf-group ob-opt" }, h("span", { class: "pf-label", text: "Sex (optional)" }), choices(SEXES.slice(1).concat([["", "Rather not say"]]), function () { return a.sex; }, function (v) { a.sex = v; }, false, "chips"))),
+        check: function () { if (!a.bd || a.bd > M.today() || a.bd < "1900-01-01") return "Add your birth date."; } };
+    }
+    function years() {
+      return { el: h("div", null, head("How long have you trained consistently?"), choices(LEVELS.slice(1).map(function (o, k) { return [o[0], o[1], ["New, or back after a long break", "Regular training, still building", "Years of steady lifting"][k]]; }), function () { return a.exp; }, function (v) { a.exp = v; }, true)),
+        check: function () { if (!a.exp) return "Pick how long you've trained."; } };
+    }
+    function lead() {
+      return { optional: function () { return !a.side; }, el: h("div", null, head("Which side do you lead with?", "The hand or leg you'd naturally use first."),
+        choices(SIDES.slice(1), function () { return a.side; }, function (v) { a.side = v; }, true, "row3")) };
+    }
+    function injuries() {
+      var t = h("textarea", { id: "ob-injuries", maxlength: "2000", placeholder: "e.g. Left knee surgery in 2021, tight lower back" }); t.value = a.inj;
+      t.addEventListener("input", function () { a.inj = t.value; syncNext(); });
+      return { optional: function () { return !a.inj.trim(); }, last: true, el: h("div", null, head("Anything to train around?", "Old injuries, surgeries or pain. Leave it blank if there's nothing."), t) };
+    }
+
+    function syncNext() {
+      if (!cur) return;
+      next.textContent = cur.next || (cur.last ? (cur.optional && cur.optional() ? "Nothing to add, finish" : "Finish") : cur.optional && cur.optional() ? "Skip" : "Next");
+    }
+    function go(n) {
+      i = n; cur = steps[i]();
+      cur.box = cur.el.querySelector(".ob-choices");
+      clear(stage).appendChild(cur.el); cur.el.classList.add("ob-in");
+      bar.style.width = (i / (steps.length - 1) * 100) + "%";
+      count.textContent = i ? i + " of " + (steps.length - 1) : "";
+      back.hidden = i === 0; syncNext();
+      var f = cur.el.querySelector("input:not([type=date]), textarea"); if (f && i) try { f.focus({ preventScroll: true }); } catch (e) {}
+    }
+    function advance() {
+      if (busy || !cur) return;
+      var err = cur.check && cur.check(); if (err) { form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake"); return M.toast(err); }
+      if (i < steps.length - 1) return go(i + 1);
+      finish();
+    }
+    async function finish() {
+      busy = true; next.disabled = back.disabled = true; next.textContent = "Saving";
+      try {
+        M.check(await sb.from("client_profiles").upsert({ client_id: clientId, height_cm: Math.round(a.cm * 100) / 100, birth_date: a.bd, sex: a.sex || null,
+          dominant_side: a.side || null, experience: a.exp, injuries: a.inj.trim() || null, units: a.u, updated_at: new Date().toISOString() }, { onConflict: "client_id" }));
+        if (!last || (a.kgNew && Math.abs(last.kg - a.kg) >= 0.05)) {
+          var unit = a.u === "metric" ? "kg" : "lb", today = M.today();
+          var old = all.filter(function (w) { return w.date === today && onlyWeight(w.raw); });
+          M.check(await sb.from("nutrition_logs").insert({ client_id: clientId, logged_on: today, bodyweight: r1(unit === "kg" ? a.kg : a.kg / LB), bw_unit: unit }));
+          for (var k = 0; k < old.length; k++) M.check(await sb.from("nutrition_logs").delete().eq("id", old[k].id));
+        }
+        opts.onDone && opts.onDone();
+      } catch (ex) { busy = false; next.disabled = back.disabled = false; syncNext(); M.toast("Couldn't save: " + ex.message); }
+    }
+    go(0);
+    return form;
+  }
+
+  // The starting point is set once height, weight, birth date and years training are in.
+  function complete(profile, logs) { var p = profile || {}; return p.height_cm != null && !!p.birth_date && !!p.experience && weighIns(logs).length > 0; }
+
+  window.MSPProfile = { card: card, onboard: onboard, complete: complete, summary: summary, units: units, bmi: bmi, category: category, age: age, fmtWeight: fmtWeight, fmtHeight: fmtHeight, weighIns: weighIns, CAVEAT: CAVEAT };
 })();

@@ -2,6 +2,12 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.26.2 — 2026-12-06
+
+- **iPhone: uploads no longer sit on "Setting up" with nothing happening.** Phones and tablets use the lighter pose model straight away (about 10 MB instead of 30 MB, and no second download after the heavy one turns out too slow). The first time, the model download shows its progress ("Loading PerfectForm.Ai (first time only) · 40%"). Safari is nudged to load the video's picture, and every setup step has a time limit with a clear message instead of waiting forever.
+- **Your starting point.** New members answer five quick questions before anything else, one per screen with a progress bar: height and weight, birth date, years training (tap to pick), which side they lead with and anything to train around (both skippable). Their weight becomes the first weigh-in, so progress is measured from day one. Then a short welcome ("Welcome to Emerson Rocha Performance. Your digital gym.") leads into the workflow. It's asked once; members who already have these details skip it.
+- **Cleaner forms on phones.** Date fields no longer spill over the field next to them on iPhone. Log a session asks the unit once per exercise, so each set is just reps, weight and RPE. Your details lays out one field per line on phones, with shorter choices ("Both", "1 to 3 years") and no extra hint lines.
+
 ## 1.26.1 — 2026-12-06
 
 - **Why the 7 major movements is in the member workflow only:** removed from the homepage and the PerfectForm.Ai page. It stays in the PerfectForm.Ai tab of the portal, above the sample videos.

@@ -57,6 +57,11 @@ input, select, textarea { width: 100%; font: inherit; font-size: 1rem; color: va
 textarea { min-height: 96px; resize: vertical; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--ink); }
 .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 12px; }
+.row > *, .wi-add > * { min-width: 0; }
+/* iPhone Safari gives date fields a fixed width that spills into the next column; let them fit their box */
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-height: 2.9em; text-align: left; }
+input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+@media (max-width: 520px) { .pf-form .row:not(.pair) { grid-template-columns: minmax(0, 1fr); } }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 .9375rem/1 var(--f-text); padding: 12px 16px; border-radius: var(--radius); border: 1.5px solid var(--ink); background: var(--ink); color: var(--on-ink); cursor: pointer; text-decoration: none; }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .btn.ghost:hover { border-color: var(--ink); }
@@ -83,7 +88,10 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--i
 
 /* workout logger (coach) */
 .ex-block { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 10px; background: var(--bg); }
-.set-row { display: grid; grid-template-columns: 28px repeat(4, minmax(0, 1fr)) 36px; gap: 6px; align-items: center; }
+.ex-top { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 8px; }
+.set-row { display: grid; grid-template-columns: 18px repeat(3, minmax(0, 1fr)) 28px; gap: 8px; align-items: center; }
+.x-btn { width: 28px; height: 36px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.25rem; line-height: 1; padding: 0; }
+.x-btn:hover, .x-btn:focus-visible { color: var(--ink); }
 .set-row .n { font-family: var(--f-mono); font-size: .8125rem; color: var(--muted); text-align: center; }
 .set-row input, .set-row select { padding: 9px 8px; }
 .set-head { font-family: var(--f-mono); font-size: .625rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -325,6 +333,45 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 
 /* Client details + BMI (app/profile.js) */
 .profile-card { gap: 18px; }
+/* first-time questionnaire and welcome */
+.setup { max-width: 600px; }
+.ob { display: grid; gap: 22px; min-height: min(560px, 74vh); grid-template-rows: auto 1fr auto; }
+.ob-top { display: flex; align-items: center; gap: 12px; }
+.ob-prog { flex: 1; height: 3px; border-radius: 3px; background: rgb(255 255 255 / .08); overflow: hidden; }
+.ob-prog i { display: block; height: 100%; width: 0; background: var(--silver); border-radius: 3px; transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+.ob-count { min-width: 3.5em; text-align: right; }
+.ob-stage > div { display: grid; gap: 14px; align-content: start; }
+.ob-in { animation: ob-in .42s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ob-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.ob-hero { font-size: clamp(2rem, 1.4rem + 2.6vw, 2.8rem); }
+.ob-q { font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem); }
+.ob-lead { font-size: 1.125rem; margin: 0; }
+.ob-sub { margin: -6px 0 0; }
+.ob-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ob-age { color: var(--muted); margin: -4px 0 0; font-size: .875rem; min-height: 1.2em; }
+.ob-opt { margin-top: 8px; }
+.ob-choices { display: grid; gap: 10px; }
+.ob-choices.row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ob-choices.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ob-choice { display: grid; gap: 3px; text-align: left; padding: 16px 18px; border-radius: 10px; border: 1.5px solid rgb(255 255 255 / .12); background: #0C0C0C; color: var(--ink); font: 600 1.0625rem/1.2 var(--f-text); cursor: pointer; transition: border-color .15s, transform .15s, background .2s; }
+.ob-choice small { font: 400 .875rem/1.3 var(--f-text); color: var(--muted); }
+.ob-choice:hover { border-color: rgb(255 255 255 / .4); }
+.ob-choice:active { transform: scale(.98); }
+.ob-choice[aria-checked="true"] { background: var(--silver); color: #0A0A0A; border-color: transparent; }
+.ob-choice[aria-checked="true"] small { color: #3A3A3A; }
+.row3 .ob-choice, .chips .ob-choice { text-align: center; justify-items: center; }
+.chips .ob-choice { padding: 10px 14px; border-radius: 999px; font-size: .9375rem; }
+.ob-nav { display: flex; justify-content: space-between; gap: 10px; }
+.ob-nav .btn[type=submit] { margin-left: auto; min-width: 9em; }
+.welcome { display: grid; gap: 18px; padding-block: 34px; }
+.welcome > * { animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+.welcome > :nth-child(2) { animation-delay: .1s; } .welcome > :nth-child(3) { animation-delay: .35s; } .welcome > :nth-child(4) { animation-delay: .55s; } .welcome > :nth-child(5) { animation-delay: .8s; }
+.shine-text { background: var(--silver); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.welcome-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.welcome-list li { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.welcome-list b { font: 500 .75rem/1.6 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 420px) { .ob-fields { grid-template-columns: minmax(0, 1fr); } .ob-choice { padding: 14px 16px; } }
+@media (prefers-reduced-motion: reduce) { .ob-in, .welcome > * { animation: none; } .ob-prog i { transition: none; } }
 .pf-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
 @media (max-width: 760px) { .pf-layout { grid-template-columns: minmax(0, 1fr); } .pf-layout .bmi { order: -1; } }
 .pf-form { display: grid; gap: 14px; min-width: 0; }

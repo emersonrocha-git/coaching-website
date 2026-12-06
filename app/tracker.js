@@ -142,13 +142,35 @@ let filesetPromise = null;
 // Recorded videos are read with the heavy model: it holds a straight arm at 170–178° from the front where the
 // full model reads ~160°, and it jitters a third as much. The faster full model is the fallback on slow devices.
 const MODEL = BASE + "/pose_landmarker_heavy.task", MODEL_LIVE = BASE + "/pose_landmarker_full.task";
-async function getLandmarker(mode = "VIDEO", model, poses = 1, minConf = 0.5) {
-  if (!filesetPromise) filesetPromise = FilesetResolver.forVisionTasks(BASE + "/wasm");
-  const fileset = await filesetPromise;
-  const opts = (delegate) => ({ baseOptions: { modelAssetPath: model || MODEL, delegate }, runningMode: mode, numPoses: poses,
+// Phones and tablets: the heavy model is too slow and too big there (30 MB to download, then found too slow and
+// swapped for the full one), so they start with the full model.
+const PHONE = typeof navigator !== "undefined" && (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+// Model files are downloaded once per visit (and kept by the service worker), with progress shown while they load.
+const modelBytes = {};
+function loadModel(url, onLoad) {
+  if (!modelBytes[url]) modelBytes[url] = (async () => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("PerfectForm.Ai couldn't load. Check your connection and try again.");
+    const total = +res.headers.get("content-length") || 0;
+    if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
+    const out = new Uint8Array(total), rd = res.body.getReader(); let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; if (got + value.length > out.length) return new Uint8Array(await new Response(new Blob([out.subarray(0, got), value])).arrayBuffer()); out.set(value, got); got += value.length; onLoad && onLoad(got / total); }
+    return got === total ? out : out.subarray(0, got);
+  })().catch((e) => { delete modelBytes[url]; throw e; });
+  else if (onLoad) onLoad(1);
+  return modelBytes[url];
+}
+// gives up on a step that never finishes (a phone's graphics driver can hang instead of failing)
+const within = (p, ms, msg) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error(msg)), ms); p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); }); });
+async function getLandmarker(mode = "VIDEO", model, poses = 1, minConf = 0.5, onLoad) {
+  if (!filesetPromise) filesetPromise = FilesetResolver.forVisionTasks(BASE + "/wasm").catch((e) => { filesetPromise = null; throw e; });
+  const [fileset, bytes] = await within(Promise.all([filesetPromise, loadModel(model || MODEL, onLoad)]), 180000, "PerfectForm.Ai took too long to load. Check your connection and try again.");
+  const opts = (delegate) => ({ baseOptions: { modelAssetBuffer: bytes, delegate }, runningMode: mode, numPoses: poses,
     minPoseDetectionConfidence: minConf, minPosePresenceConfidence: minConf, minTrackingConfidence: 0.5 });
-  try { return await PoseLandmarker.createFromOptions(fileset, opts("GPU")); }
-  catch (e) { return await PoseLandmarker.createFromOptions(fileset, opts("CPU")); }
+  // the graphics chip first; if that fails or hangs, the processor (slower, but works everywhere)
+  const gpu = PoseLandmarker.createFromOptions(fileset, opts("GPU"));
+  try { return await within(gpu, 20000, "gpu timeout"); }
+  catch (e) { gpu.then((lm) => { try { lm.close(); } catch (x) {} }, () => {}); return await within(PoseLandmarker.createFromOptions(fileset, opts("CPU")), 60000, "PerfectForm.Ai couldn't start on this device. Close other apps and try again."); }
 }
 
 // ------------------------------------------------------------------ geometry + signal helpers
@@ -519,7 +541,7 @@ export function detectMove(t) {
 }
 // Below this confidence the detected movement isn't used: reps are counted and the member picks it in Configure.
 const DETECT_MIN = 0.35;
-let heavyTooSlow = false;
+let heavyTooSlow = PHONE;
 // A person far from the camera can be too small for the pose model to find in the whole picture. This reads
 // quarters of a few frames on their own (overlapping 3 x 3 grid) and returns the part of the picture around
 // the person, sized so they fill about 60% of its height, or null when nobody is found or zooming wouldn't help.
@@ -554,7 +576,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   const inv = inverted(cfg, exercise);
   const url = URL.createObjectURL(file);
   const video = document.createElement("video");
-  video.muted = true; video.playsInline = true; video.preload = "auto"; video.src = url;
+  video.muted = true; video.playsInline = true; video.preload = "auto"; video.setAttribute("playsinline", ""); video.setAttribute("muted", ""); video.src = url;
   // keep the phone screen on while it works: if the screen locks, the browser pauses the analysis
   // (the browser lets go of it whenever the page is hidden, so it's asked for again when the page comes back)
   let wake = null, done = false;
@@ -563,9 +585,13 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
   try {
     await new Promise((res, rej) => {
       const to = setTimeout(() => rej(new Error("The video didn't load. Try again, or export it as an MP4.")), 30000);
-      video.onloadeddata = () => { clearTimeout(to); res(); };
+      let kick = null;
+      const ok = () => { clearTimeout(to); clearTimeout(kick); try { video.pause(); } catch (e) {} res(); };
+      video.onloadeddata = ok; video.oncanplay = ok;
+      // iPhones load only the video's header until it plays: a muted play and pause makes Safari load the picture
+      video.onloadedmetadata = () => { kick = setTimeout(() => { try { const p = video.play(); if (p) p.then(() => video.pause(), () => {}); } catch (e) {} }, 1500); };
       video.onerror = () => {
-        clearTimeout(to);
+        clearTimeout(to); clearTimeout(kick);
         // iPhones record in HEVC (H.265) by default, which some browsers can't play even though the file is an MP4
         const hevc = video.error && video.error.code === 4 && (/^video\/(mp4|quicktime)$/i.test(file.type || "") || /\.(mp4|mov|m4v)$/i.test(file.name || ""));
         rej(new Error(hevc ? "This browser can't play this video. It's probably in HEVC, the iPhone default. Open this page in Safari, or set iPhone Settings > Camera > Formats to Most Compatible and film again." : "This video format can't be read in this browser. Try an MP4."));
@@ -579,13 +605,15 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     // takes over 150 ms a frame, the full model is used instead so analysis doesn't take minutes
     // (once found too slow on this device, later videos in the same visit start with the full model)
     let model = opts.model || (heavyTooSlow ? MODEL_LIVE : MODEL), lm;
-    try { lm = await getLandmarker("VIDEO", model, 2); }
-    catch (e) { if (opts.model) throw e; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2); } // model file unavailable
+    // the model is downloaded the first time (about 10 MB on a phone), with progress shown
+    const loading = (f) => onProgress && onProgress(0, f >= 1 ? "Starting PerfectForm.Ai" : "Loading PerfectForm.Ai (first time only) · " + Math.round(f * 100) + "%");
+    try { lm = await getLandmarker("VIDEO", model, 2, 0.5, loading); }
+    catch (e) { if (opts.model || model === MODEL_LIVE) throw e; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2, 0.5, loading); } // model file unavailable
     // every pass closes its landmarker, even when reading fails partway (browsers allow only a few at once)
     const pass = async (fn) => { try { return await fn(); } finally { try { lm.close(); } catch (e) {} } };
     let read = await pass(() => readFrames(video, lm, duration, fps, 1, onProgress, (opts.model || model === MODEL_LIVE) ? 0 : 150, inv));
     if (read.slow) {
-      heavyTooSlow = true; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2);
+      heavyTooSlow = true; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2, 0.5, loading);
       read = await pass(() => readFrames(video, lm, duration, fps, 1, onProgress, 0, inv));
     }
     // a set done upside down (pike or handstand push-ups): when the frames show the hips well above the
