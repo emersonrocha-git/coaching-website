@@ -4,7 +4,8 @@
 // angle wedge, the full-depth guide, and the app's HUD and rep banner, all inside the SVG).
 // The MP4s in /img/demo/ are rendered from this file (one loop at 30 fps). No dependencies, no external assets.
 //
-//   drawDemo(svg, key, t, { rig })      draws the frame at time t (seconds, deterministic, loops every DEMO_DURATION)
+//   drawDemo(svg, key, t, { rig, ghost }) draws the frame at time t (seconds, deterministic, loops every DEMO_DURATION);
+//                                       ghost: light figure, no background (laid over a client's video)
 //   mountDemo(container, key, { rig, autoplay }) -> { setRig, play, pause, destroy }
 
 const NS = "http://www.w3.org/2000/svg", RAD = Math.PI / 180;
@@ -19,6 +20,9 @@ export const DEMO_STILL_T = 1.35; // DOWN + HOLD / 2
 /* ---------- look (homepage figure) ---------- */
 const FLESH = "#383838", FLESH_O = "#595959", FAR = "#2B2B2B", FAR_O = "#444444";
 const PLATE = "#3A3A3A", PLATE_O = "#5C5C5C", HUB = "#1A1A1A", STEEL = "#6A6A6A";
+// ghost: the light see-through figure laid over a client's video (outline white, so it shows on dark and bright video)
+const GHOST = { [FLESH]: "#D6D6D6", [FLESH_O]: "#FFFFFF", [FAR]: "#A3A3A3", [FAR_O]: "#EDEDED", [PLATE]: "#BDBDBD", [PLATE_O]: "#FFFFFF",
+  [HUB]: "#7A7A7A", [STEEL]: "#E5E5E5", "#2C2C2C": "#A3A3A3", "#8A8A8A": "#FFFFFF" };
 const DIM = "#5E5E5E", MONO = "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
 const SOFT = { fill: "rgba(255,255,255,.07)", stroke: "#A8A8A8", sw: 1.2, dash: "3 3" };
 const STRONG = { fill: "rgba(255,255,255,.17)", stroke: "#FFFFFF", sw: 1.5, dash: "none" };
@@ -201,15 +205,22 @@ function info(key) { // per movement: the angle at the bottom of each rep, when 
   return (cache[key] = { bottoms, cross, past, k, cx });
 }
 export function demoBottoms(key) { return info(key).bottoms.slice(); }
+// The measured joints [p, joint, q] and their angle at time t, in the drawing's coordinates (viewBox 0 0 360 450),
+// plus the floor line's height: used to line the sample up over a client's own video (app/align.js).
+export function demoTri(key, t) {
+  const m = MOVES[key], inf = info(key), ph = phase(t), pose = m.pose(ph.d, m.bottoms[ph.rep - 1]);
+  const Z = (p) => [180 + inf.k * (p[0] - inf.cx), m.floorY + inf.k * (p[1] - 5)];
+  return { tri: pose.tri.map(Z), angle: ang3(...pose.tri), floorY: m.floorY };
+}
 
 /* ---------- SVG drawing: a pool of elements per svg, one <g> per layer so z-order stays fixed ---------- */
 const LAYERS = ["bg", "back", "farO", "far", "bodyO", "body", "equip", "dim", "guide", "hotO", "hot", "joints", "labels", "hud"];
 const states = new WeakMap();
 let uid = 0;
-function setup(svg, key, rig) {
+function setup(svg, key, rig, ghost) {
   while (svg.firstChild) svg.removeChild(svg.firstChild);
   svg.setAttribute("viewBox", "0 0 360 450");
-  const id = "pfd" + (++uid), st = { key, rig, layers: {}, pool: {}, used: {} };
+  const id = "pfd" + (++uid), st = { key, rig, ghost, layers: {}, pool: {}, used: {} };
   const defs = document.createElementNS(NS, "defs");
   defs.innerHTML =
     `<radialGradient id="${id}g" cx="50%" cy="28%" r="70%" fx="50%" fy="28%" gradientTransform="translate(.5 .28) scale(1.2 .8) translate(-.5 -.28)">` +
@@ -218,7 +229,7 @@ function setup(svg, key, rig) {
   svg.appendChild(defs);
   LAYERS.forEach((k) => { const g = document.createElementNS(NS, "g"); svg.appendChild(g); st.layers[k] = g; });
   const bg = (fill) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("width", 360); r.setAttribute("height", 450); r.setAttribute("fill", fill); st.layers.bg.appendChild(r); };
-  bg(`url(#${id}g)`); bg(`url(#${id}p)`);
+  if (!ghost) { bg(`url(#${id}g)`); bg(`url(#${id}p)`); }
   states.set(svg, st); return st;
 }
 function mkE(st) {
@@ -236,27 +247,27 @@ const textW = (s, fs, ls) => s.length * (fs * .602 + ls); // monospace advance
 
 export function drawDemo(svg, key, t, opts = {}) {
   const m = MOVES[key]; if (!m) throw new Error("move-demo: unknown key " + key);
-  const rig = !!opts.rig;
-  let st = states.get(svg); if (!st || st.key !== key || st.rig !== rig) st = setup(svg, key, rig);
+  const rig = !!opts.rig, ghost = !!opts.ghost, C = ghost ? (c) => GHOST[c] || c : (c) => c;
+  let st = states.get(svg); if (!st || st.key !== key || st.rig !== rig || st.ghost !== ghost) st = setup(svg, key, rig, ghost);
   st.used = {}; const E = mkE(st), inf = info(key), ph = phase(t), b = m.bottoms[ph.rep - 1], pose = m.pose(ph.d, b);
   const Z = (p) => [180 + inf.k * (p[0] - inf.cx), m.floorY + inf.k * (p[1] - 5)], k = inf.k;
 
   // floor and equipment behind the body
-  E("floor", "back", "line", Object.assign(ln([40, m.floorY], [320, m.floorY]), { stroke: "#3A3A3A", "stroke-width": 1, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
-  (pose.back || []).forEach((e, i) => E("bk" + i, "back", "line", Object.assign(ln(Z(e.p), Z(e.q)), { stroke: e.c, "stroke-width": r1(e.w * k), "stroke-linecap": "round" })));
+  E("floor", "back", "line", Object.assign(ln([40, m.floorY], [320, m.floorY]), { stroke: ghost ? "#FFFFFF" : "#3A3A3A", "stroke-width": ghost ? 2 : 1, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
+  (pose.back || []).forEach((e, i) => E("bk" + i, "back", "line", Object.assign(ln(Z(e.p), Z(e.q)), { stroke: C(e.c), "stroke-width": r1(e.w * k), "stroke-linecap": "round" })));
   // the athlete: outline pass then fill pass so only the silhouette edge shows
   const limb = (pre, lo, lf, co, cf, f) => {
     const p = Z(f[1]), q = Z(f[2]), w = f[3] * k;
-    E(pre + "o" + f[0], lo, "line", Object.assign(ln(p, q), { stroke: co, "stroke-width": r1(w + 3), "stroke-linecap": "round" }));
-    E(pre + "f" + f[0], lf, "line", Object.assign(ln(p, q), { stroke: cf, "stroke-width": r1(w), "stroke-linecap": "round" }));
+    E(pre + "o" + f[0], lo, "line", Object.assign(ln(p, q), { stroke: C(co), "stroke-width": r1(w + 3), "stroke-linecap": "round" }));
+    E(pre + "f" + f[0], lf, "line", Object.assign(ln(p, q), { stroke: C(cf), "stroke-width": r1(w), "stroke-linecap": "round" }));
   };
   (pose.far || []).forEach((f) => limb("r", "farO", "far", FAR_O, FAR, f));
   pose.flesh.forEach((f) => limb("b", "bodyO", "body", FLESH_O, FLESH, f));
   const hd = Z(pose.head);
-  E("ho", "bodyO", "circle", { cx: r1(hd[0]), cy: r1(hd[1]), r: r1(HR * k + 1.5), fill: FLESH_O });
-  E("hf", "body", "circle", { cx: r1(hd[0]), cy: r1(hd[1]), r: r1(HR * k), fill: FLESH });
+  E("ho", "bodyO", "circle", { cx: r1(hd[0]), cy: r1(hd[1]), r: r1(HR * k + 1.5), fill: C(FLESH_O) });
+  E("hf", "body", "circle", { cx: r1(hd[0]), cy: r1(hd[1]), r: r1(HR * k), fill: C(FLESH) });
   (pose.equip || []).forEach((e, i) => {
-    if (e.t === "c") { const c = Z(e.c); E("eq" + i, "equip", "circle", { cx: r1(c[0]), cy: r1(c[1]), r: r1(e.r * k), fill: e.fill, stroke: e.stroke, "stroke-width": e.sw }); }
+    if (e.t === "c") { const c = Z(e.c); E("eq" + i, "equip", "circle", { cx: r1(c[0]), cy: r1(c[1]), r: r1(e.r * k), fill: C(e.fill), stroke: C(e.stroke), "stroke-width": e.sw }); }
   });
 
   if (rig) {

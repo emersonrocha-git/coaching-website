@@ -137,7 +137,11 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* status chip for background uploads */
-.status-chip { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(68px + env(safe-area-inset-bottom, 0px)); z-index: 40; width: min(420px, calc(100% - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; font-weight: 600; font-size: .875rem; box-shadow: 0 12px 32px -12px rgb(0 0 0 / .35); }
+/* progress for background work: pinned to the very bottom edge of the screen (above the iPhone home bar) */
+.status-chip { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 40; width: min(560px, 100%); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 8px; font-weight: 600; font-size: .875rem; box-shadow: 0 -12px 32px -12px rgb(0 0 0 / .6); }
+/* while it shows, toasts sit above it and the page can scroll clear of it */
+body:has(.status-chip:not([hidden])) .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+body:has(.status-chip:not([hidden])) { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 
 .capture-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 420px) { .capture-actions { grid-template-columns: minmax(0, 1fr); } }
@@ -215,6 +219,7 @@ body { background:
 .topbar { background: rgb(10 10 10 / .78); }
 .card, .workout, .workout summary, .workout .body, .status-chip { background: var(--sheen); border-color: var(--line); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 24px 48px -24px rgb(0 0 0 / .9); }
 .workout summary, .workout .body { box-shadow: none; }
+.status-chip { box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 -12px 32px -12px rgb(0 0 0 / .6); } /* pinned to the bottom: the shadow goes up */
 .btn { background: var(--silver); color: #0A0A0A; border-color: transparent; box-shadow: inset 0 1px 0 #fff, 0 10px 24px -14px rgb(255 255 255 / .35); }
 .btn.ghost { background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / .01)); color: var(--ink); border-color: rgb(255 255 255 / .16); box-shadow: none; }
 .btn.ghost:hover { border-color: rgb(255 255 255 / .38); }
@@ -537,3 +542,86 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 #gloss-tip b { font-weight: 600; color: #FFFFFF; }
 @keyframes gloss-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #gloss-tip { animation: none; } }
+
+/* ---------- form check: 4 steps (guidelines, upload, line up, assess) ---------- */
+.pf-steps { list-style: none; margin: 4px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; counter-reset: none; }
+.pf-steps li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: .75rem; color: var(--muted); min-width: 0; }
+.pf-steps li b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid rgb(255 255 255 / .18); font: 600 .75rem/1 var(--f-mono); color: var(--muted); }
+.pf-steps li span { overflow-wrap: anywhere; }
+.pf-steps li.now { color: var(--ink); font-weight: 600; }
+.pf-steps li.now b { background: var(--silver); color: #0A0A0A; border-color: transparent; }
+.pf-steps li.done b { border-color: rgb(255 255 255 / .5); color: var(--ink); }
+.pf-before { display: grid; gap: 14px; padding: 18px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .16); background: linear-gradient(150deg, #222 0%, #161616 60%, #121212 100%); }
+.pf-before h3 { margin: 0; font-size: 1.0625rem; }
+.pf-rules { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: rule; }
+.pf-rules li { counter-increment: rule; display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px; align-items: start; }
+.pf-rules li::before { content: counter(rule); grid-row: span 2; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgb(255 255 255 / .08); font: 600 .75rem/1 var(--f-mono); color: var(--ink); }
+.pf-rules li b { font-size: .9375rem; }
+.pf-rules li span { color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.pf-before .consent { margin: 0; }
+/* coaching clients: the coach review on top of PerfectForm.Ai, with its switch */
+.pf-review { display: grid; gap: 8px; padding: 14px; border-radius: 10px; border: 1.5px solid rgb(255 255 255 / .55); background: rgb(255 255 255 / .04); }
+.pf-review p { margin: 0; }
+.pf-review-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pf-review-h b { font-size: 1rem; }
+.pf-review.off { border-color: var(--line); }
+.pf-review.compact { padding: 12px; border-width: 1px; }
+.pf-switch { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; width: fit-content; min-height: 44px; }
+.pf-switch input { appearance: none; -webkit-appearance: none; flex: none; width: 44px; height: 26px; margin: 0; padding: 0; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); position: relative; cursor: pointer; transition: background .15s, border-color .15s; }
+.pf-switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: var(--muted); transition: transform .15s, background .15s; }
+.pf-switch input:checked { background: var(--silver); border-color: transparent; }
+.pf-switch input:checked::after { transform: translateX(18px); background: #0A0A0A; }
+.pf-switch input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.pf-switch input:disabled { opacity: .6; }
+.pf-done { margin-top: 16px; }
+.pf-manual { margin: 0 0 8px; }
+/* line-up: the client's video with the sample figure over it */
+.al { display: grid; gap: 12px; min-width: 0; }
+.al .eyebrow { margin: 0; }
+.al-moves { display: flex; flex-wrap: wrap; gap: 6px; }
+.al-moves button { padding: 8px 12px; border-radius: 999px; border: 1.5px solid rgb(255 255 255 / .14); background: transparent; color: var(--ink); font: 600 .8125rem/1.1 var(--f-text); cursor: pointer; }
+.al-moves button[aria-checked="true"] { background: var(--silver); color: #0A0A0A; border-color: transparent; }
+.al-help { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.al-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 0 auto; max-width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+.al-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
+.al-over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.al-stage.edit .al-over { touch-action: none; cursor: grab; }
+.al-stage.edit .al-over:active { cursor: grabbing; }
+.al-ghost { opacity: .5; }
+.al-msg { position: absolute; inset: auto 12px 12px; margin: 0; padding: 10px 12px; border-radius: 8px; background: rgb(0 0 0 / .8); font-size: .8125rem; }
+.al-ctrl { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.al-ctrl .btn { padding: 8px 12px; min-width: 40px; }
+.al-ctrl .al-play { min-width: 64px; }
+.al-ctrl input[type=range] { width: 100%; min-width: 0; padding: 0; accent-color: #D9D9D9; }
+.al-time { font-size: .75rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) { .al-ctrl { grid-template-columns: auto auto minmax(0, 1fr) auto; } .al-time { display: none; } }
+.al-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.al-size { display: flex; align-items: center; gap: 8px; flex: 1 1 180px; min-width: 0; }
+.al-size input { flex: 1; min-width: 0; padding: 0; accent-color: #D9D9D9; }
+.al-assess { justify-self: start; padding: 14px 22px; }
+.al-result { display: grid; gap: 8px; padding: 16px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .16); background: linear-gradient(150deg, #222 0%, #161616 60%, #121212 100%); }
+.al-result p { margin: 0; }
+.al-angle { font-size: 1.125rem; }
+.al-angle b { font-family: var(--f-mono); font-size: 1.375rem; }
+.al-verdict { justify-self: start; padding: 4px 10px; border-radius: 4px; font: 600 .8125rem/1.3 var(--f-mono); letter-spacing: .04em; }
+.al-verdict.ok { background: var(--silver); color: #0A0A0A; }
+.al-verdict.short { border: 1px solid rgb(255 255 255 / .3); }
+.al-std, .al-ai-note { font-size: .8125rem; }
+.al-note { font-size: .8125rem; color: var(--ink); padding: 8px 10px; border-radius: 6px; background: rgb(255 255 255 / .06); }
+.al-result h4 { margin: 8px 0 0; font-size: .9375rem; }
+.al-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.al-checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; font-size: .875rem; }
+.al-checks input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: #D9D9D9; }
+.al-result .actions { margin-top: 6px; }
+
+/* PerfectForm.Ai program builder (app/program.js): the questions reuse the first-time questionnaire's look */
+.ob-choices.row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.row4 .ob-choice { text-align: center; justify-items: center; font-size: 1.375rem; padding: 18px 8px; }
+.pg-unit { margin: -4px 0 0; text-align: center; }
+.pg-uses { margin: 4px 0 0; font-size: .875rem; }
+.pg-ob { min-height: min(520px, 70vh); }
+.pg-wait { display: grid; gap: 12px; justify-items: start; align-content: start; }
+.pg-wait .loader-mark { width: 44px; height: 44px; }
+.pg-head .actions, .pg-intro .actions { margin-top: 2px; }
+.pg-fine { font-size: .8125rem; margin: 0; }
+.rt-ai-note { font-size: .875rem; margin: -4px 0 0; }

@@ -1,0 +1,72 @@
+// PerfectForm.Ai program builder. POST {answers: {goal, days, minutes, equipment, notes}} with the member's token.
+// Claude writes a program from the answers plus the member's profile (experience, age, injuries), built on the
+// 7 major movements. It's checked (api/_program.js), then saved as the member's routines, one per training day,
+// replacing the last program it built. Coaching clients' programs show up in Emerson's Routines tab to adjust.
+// Needs ANTHROPIC_API_KEY (Vercel environment variable). Up to 3 programs per member per 24 hours; with
+// supabase/program.sql run, failed attempts count too (6 in 24 hours) and parallel requests can't slip past.
+const R = require("./_rig");
+const P = require("./_program");
+
+const MODEL = "claude-opus-5-5";
+const MAX_TRIES = 6; // build attempts in 24 hours, failed ones included (supabase/program.sql)
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// one build at a time per member on this instance (take_program_build is the real lock)
+const busy = new Map();
+const LIMIT = {
+  built: "You've built " + P.PER_DAY + " programs in the last 24 hours. Try again tomorrow.",
+  tries: "Too many tries in the last 24 hours. Try again tomorrow.",
+};
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return R.json(res, 405, { error: "Use POST." });
+  const token = R.bearer(req);
+  if (!token) return R.json(res, 401, { error: "Sign in again to build a program." });
+  let answers;
+  try { answers = P.cleanAnswers(R.readBody(req).answers); } catch (e) { return R.json(res, 400, { error: e.public }); }
+  let id = null, mine = false, build = null;
+  try {
+    // Asked as the member: my_client_id() is their client id only while the membership is live (active, and for
+    // $19.99 members a trialing, active or past-due subscription) and they've passed the authenticator step.
+    if ((await R.asUser(token, "POST", "rpc/is_coach", {})) === true) return R.json(res, 403, { error: "The program builder is for members." });
+    const cid = await R.asUser(token, "POST", "rpc/my_client_id", {});
+    if (typeof cid !== "string" || !UUID.test(cid)) return R.json(res, 403, { error: "Sign in to your membership to build a program." });
+    id = cid;
+    if (busy.has(id) && Date.now() - busy.get(id) < 300000) return R.json(res, 429, { error: "Your program is already being built." });
+    busy.set(id, Date.now()); mine = true;
+    const key = process.env.ANTHROPIC_API_KEY;
+    if (!key) return R.json(res, 503, { error: "The program builder isn't switched on yet." });
+    const profile = ((await R.asUser(token, "GET", "client_profiles?select=birth_date,sex,experience,injuries&client_id=eq." + id)) || [])[0] || {};
+    const routines = await R.asUser(token, "GET", "routines?select=id,body,position&client_id=eq." + id);
+    if (!Array.isArray(routines)) throw P.fail(502, "Couldn't build the program. Try again in a minute.");
+    const now = Date.now(), at = new Date(now).toISOString();
+    const hist = P.recent(routines.filter((r) => P.meta(r.body)), now);
+    if (hist.length >= P.PER_DAY) return R.json(res, 429, { error: LIMIT.built });
+    // count this attempt before Claude is asked (until supabase/program.sql is run, only saved programs count)
+    try { build = await R.db("POST", "rpc/take_program_build", { p_client: id, p_max_ok: P.PER_DAY, p_max_tries: MAX_TRIES }); }
+    catch (e) { if (e.status !== 404) throw e; build = null; console.warn("program: run supabase/program.sql so failed builds count toward the daily limit"); }
+    if (build && !build.id) return R.json(res, 429, { error: LIMIT[build.reason] || LIMIT.tries });
+    let program;
+    try { program = await P.generate(answers, profile, { key, model: MODEL, today: at.slice(0, 10) }); }
+    catch (e) {
+      // Claude was busy and wrote nothing, so the attempt isn't billed: give it back
+      if (e.code === 503 && build && build.id) await R.db("DELETE", "program_builds?id=eq." + build.id, null, { Prefer: "return=minimal" }).catch(() => {});
+      throw e;
+    }
+    // after the routines Emerson wrote; the new program goes in before the old one is removed
+    const start = routines.filter((r) => !P.meta(r.body)).reduce((m, r) => Math.max(m, Number(r.position) || 0), -1) + 1;
+    const saved = await R.db("POST", "routines", P.toRoutines(program, answers, { clientId: id, at, start, hist: hist.concat([at]) }));
+    if (build && build.id) await R.db("PATCH", "program_builds?id=eq." + build.id, { ok: true }, { Prefer: "return=minimal" }).catch((e) => console.error("program: mark ok", e.message));
+    // Remove the programs it built before this one. Read again now: a routine Emerson saved while this one was
+    // being written is his now (no longer marked as built by PerfectForm.Ai) and stays, and so does a newer build.
+    const mineNow = new Set((Array.isArray(saved) ? saved : []).map((r) => r.id));
+    const old = (await R.db("GET", "routines?select=id,body&client_id=eq." + id)).filter((r) => {
+      const m = P.meta(r.body);
+      return m && UUID.test(r.id) && !mineNow.has(r.id) && !(Date.parse(m.at) >= now);
+    });
+    if (old.length) await R.db("DELETE", "routines?client_id=eq." + id + "&id=in.(" + old.map((r) => r.id).join(",") + ")&body=like." + encodeURIComponent('*"src":"ai"*'), null, { Prefer: "return=minimal" });
+    R.json(res, 200, { ok: true, days: Array.isArray(saved) ? saved.length : program.days.length });
+  } catch (e) {
+    console.error("program", e.message);
+    R.json(res, e.public ? e.code : 500, { error: e.public || "Couldn't build the program. Try again in a minute." });
+  } finally { if (mine) busy.delete(id); }
+};

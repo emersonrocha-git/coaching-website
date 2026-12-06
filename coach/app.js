@@ -256,7 +256,9 @@
 
   function routinesTab(p) {
     data.routines.concat([{ id: null, name: "", body: "" }]).forEach(function (r) {
+      var ai = r.id ? MSPRoutines.aiMeta(r.body) : null;
       p.appendChild(MSPRoutines.editor({ routine: r, workouts: data.workouts,
+        note: ai ? "Built by PerfectForm.Ai from " + cur.full_name.split(" ")[0] + "'s answers" + (MSPRoutines.aiSummary(ai.q) ? ": " + MSPRoutines.aiSummary(ai.q) : "") + (ai.q && ai.q.notes ? ". In their words: \u201c" + ai.q.notes + "\u201d" : "") + ". Save a change and it becomes your routine." : "",
         onSave: async function (name, body) {
           if (r.id) M.check(await sb.from("routines").update({ name: name, body: body, updated_at: new Date().toISOString() }).eq("id", r.id));
           else M.check(await sb.from("routines").insert({ client_id: cur.id, name: name, body: body, position: data.routines.length }));
@@ -335,13 +337,14 @@
   }
 
   // Videos waiting for a review (coaching clients only: RIG members get PerfectForm.Ai, no coach review).
-  function toReview() { return cur && cur.plan !== "rig" ? (data.videos || []).filter(function (v) { return v.status !== "reviewed"; }).length : 0; }
+  // A client can turn the review off for a video (tracking.coach_review === false); those aren't counted.
+  function toReview() { return cur && cur.plan !== "rig" ? (data.videos || []).filter(function (v) { return v.status !== "reviewed" && !(v.tracking && v.tracking.coach_review === false); }).length : 0; }
   // Form videos: the ones to review first, then the rest; recording a set for the client is folded away below.
   function formTab(p) {
     var first = cur.full_name.split(" ")[0];
     var u = MSPProfile.units(data.profile, data.logs);
     var vids = (data.videos || []).slice().sort(function (a, b) { return (a.status === "reviewed") - (b.status === "reviewed"); });
-    p.appendChild(V.videoSection(sb, vids, { coach: true, title: first + "'s videos" + (toReview() ? " · " + toReview() + " to review" : ""), emptyText: "No videos yet. " + first + " can upload from their portal, or you can upload one below.", onChange: refresh, units: u, profile: data.profile }));
+    p.appendChild(V.videoSection(sb, vids, { coach: true, who: first + "'s", clientName: first, review: cur.plan !== "rig", title: first + "'s videos" + (toReview() ? " · " + toReview() + " to review" : ""), emptyText: "No videos yet. " + first + " can upload from their portal, or you can upload one below.", onChange: refresh, units: u, profile: data.profile }));
     p.appendChild(h("details", { class: "card fold" }, h("summary", { text: "Upload a set for " + first }),
       V.videoUploader(sb, cur.id, refresh, { clientName: first, title: "Upload " + first + "'s set", units: u })));
     V.gloss(p);

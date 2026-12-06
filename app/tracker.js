@@ -147,24 +147,52 @@ const MODEL = BASE + "/pose_landmarker_heavy.task", MODEL_LIVE = BASE + "/pose_l
 const PHONE = typeof navigator !== "undefined" && (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
 // Model files are downloaded once per visit (and kept by the service worker), with progress shown while they load.
 const modelBytes = {};
+// The live site sends these files compressed, without their size, so progress is measured against the real sizes.
+const SIZES = { "pose_landmarker_full.task": 9398198, "pose_landmarker_heavy.task": 30664242, "vision_wasm_internal.wasm": 9423986, "vision_wasm_nosimd_internal.wasm": 9294247 };
+const sizeOf = (res, url) => +res.headers.get("content-length") || SIZES[String(url).split("/").pop()] || 0;
 function loadModel(url, onLoad) {
   if (!modelBytes[url]) modelBytes[url] = (async () => {
     const res = await fetch(url);
     if (!res.ok) throw new Error("PerfectForm.Ai couldn't load. Check your connection and try again.");
-    const total = +res.headers.get("content-length") || 0;
+    const total = sizeOf(res, url);
     if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
-    const out = new Uint8Array(total), rd = res.body.getReader(); let got = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; if (got + value.length > out.length) return new Uint8Array(await new Response(new Blob([out.subarray(0, got), value])).arrayBuffer()); out.set(value, got); got += value.length; onLoad && onLoad(got / total); }
-    return got === total ? out : out.subarray(0, got);
+    let out = new Uint8Array(total); const rd = res.body.getReader(); let got = 0;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      // a file bigger than its listed size (a newer model): the buffer grows, nothing is cut off
+      if (got + value.length > out.length) { const n = new Uint8Array(Math.max(got + value.length, Math.ceil(out.length * 1.5))); n.set(out.subarray(0, got)); out = n; }
+      out.set(value, got); got += value.length; onLoad && onLoad(Math.min(1, got / total));
+    }
+    return got === out.length ? out : out.subarray(0, got);
   })().catch((e) => { delete modelBytes[url]; throw e; });
   else if (onLoad) onLoad(1);
   return modelBytes[url];
 }
 // gives up on a step that never finishes (a phone's graphics driver can hang instead of failing)
 const within = (p, ms, msg) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error(msg)), ms); p.then((v) => { clearTimeout(t); res(v); }, (e) => { clearTimeout(t); rej(e); }); });
+// The engine file (about 9 MB) is fetched once ahead of the engine with progress shown; the engine then reads it
+// from the browser's cache. Without this the first-time download showed no change on screen.
+const warmed = {};
+function warm(url, onLoad) {
+  if (!warmed[url]) warmed[url] = (async () => {
+    const res = await fetch(url);
+    if (!res.ok || !res.body) return;
+    const total = sizeOf(res, url), rd = res.body.getReader(); let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; if (total) onLoad && onLoad(Math.min(1, got / total)); }
+  })().catch(() => { delete warmed[url]; }); // the engine fetches it itself if this fails
+  else onLoad && onLoad(1);
+  return warmed[url];
+}
 async function getLandmarker(mode = "VIDEO", model, poses = 1, minConf = 0.5, onLoad) {
   if (!filesetPromise) filesetPromise = FilesetResolver.forVisionTasks(BASE + "/wasm").catch((e) => { filesetPromise = null; throw e; });
-  const [fileset, bytes] = await within(Promise.all([filesetPromise, loadModel(model || MODEL, onLoad)]), 180000, "PerfectForm.Ai took too long to load. Check your connection and try again.");
+  // one progress figure for both downloads (engine and model are about the same size on a phone)
+  // (a file already loaded this visit reports done at once, which isn't shown: a second video doesn't flash
+  // "Loading (first time only) · 50%". Anything reported later is a real download.)
+  let fm = 0, fw = 0, setup = true, shown = false;
+  const both = () => { if (!setup) shown = true; const t = Math.min(1, (fm + fw) / 2); if (onLoad && (shown || t >= 1)) onLoad(t); };
+  const engine = filesetPromise.then((fs) => warm(fs.wasmBinaryPath, (f) => { fw = f; both(); }).then(() => { fw = 1; both(); return fs; }));
+  const modelP = loadModel(model || MODEL, (f) => { fm = f; both(); }); setup = false;
+  const [fileset, bytes] = await within(Promise.all([engine, modelP]), 180000, "PerfectForm.Ai took too long to load. Check your connection and try again.");
   const opts = (delegate) => ({ baseOptions: { modelAssetBuffer: bytes, delegate }, runningMode: mode, numPoses: poses,
     minPoseDetectionConfidence: minConf, minPosePresenceConfidence: minConf, minTrackingConfidence: 0.5 });
   // the graphics chip first; if that fails or hangs, the processor (slower, but works everywhere)
@@ -589,7 +617,7 @@ export function discard(video) { if (!video) return; try { video.pause(); video.
 function tapToStart(onTap) {
   const b = document.createElement("button");
   b.type = "button"; b.textContent = "Tap to start PerfectForm.Ai"; b.className = "pf-tap";
-  b.style.cssText = "position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:2147483000;padding:16px 24px;border-radius:999px;border:0;background:linear-gradient(180deg,#F7F7F7,#B9B9B9);color:#0A0A0A;font:600 1rem/1 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap";
+  b.style.cssText = "position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:2147483000;padding:16px 24px;border-radius:999px;border:0;background:linear-gradient(180deg,#F7F7F7,#B9B9B9);color:#0A0A0A;font:600 1rem/1 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap";
   b.addEventListener("click", () => { onTap(); b.remove(); });
   document.body.appendChild(b);
   return b;
@@ -636,7 +664,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     // (once found too slow on this device, later videos in the same visit start with the full model)
     let model = opts.model || (heavyTooSlow ? MODEL_LIVE : MODEL), lm;
     // the model is downloaded the first time (about 10 MB on a phone), with progress shown
-    const loading = (f) => onProgress && onProgress(0, f >= 1 ? "Starting PerfectForm.Ai" : "Loading PerfectForm.Ai (first time only) · " + Math.round(f * 100) + "%");
+    const loading = (f) => onProgress && onProgress(f >= 1 ? 0 : f, f >= 1 ? "Starting PerfectForm.Ai" : "Loading PerfectForm.Ai (first time only) · " + Math.round(f * 100) + "%");
     try { lm = await getLandmarker("VIDEO", model, 2, 0.5, loading); }
     catch (e) { if (opts.model || model === MODEL_LIVE) throw e; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2, 0.5, loading); } // model file unavailable
     // every pass closes its landmarker, even when reading fails partway (browsers allow only a few at once)

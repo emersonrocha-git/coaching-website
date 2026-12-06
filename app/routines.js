@@ -31,6 +31,21 @@
     var items = r.items.filter(function (x) { return x.name.trim(); }).map(function (x) { return { name: x.name.trim(), sets: x.sets, reps: String(x.reps || "").trim(), load: String(x.load || "").trim(), rest: x.rest, note: String(x.note || "").trim() }; });
     return TAG + JSON.stringify({ items: items, notes: (r.notes || "").trim() });
   }
+  // A routine from the PerfectForm.Ai program builder (api/program.js) carries src "ai", when it was built (at)
+  // and the questionnaire answers (q). Saving it in the builder drops these, so a coach's edit makes it a normal routine.
+  function aiMeta(body) {
+    var b = String(body || "");
+    if (b.indexOf(TAG) !== 0) return null;
+    try { var o = JSON.parse(b.slice(TAG.length)); return o && o.src === "ai" ? { at: o.at || "", q: o.q || {}, demo: !!o.demo } : null; } catch (e) { return null; }
+  }
+  function isAI(rt) { return !!aiMeta(rt && rt.body); }
+  var GOAL_TXT = { muscle: "Build muscle", strength: "Get stronger", fat: "Lose fat", health: "Fit and healthy" };
+  var EQUIP_TXT = { gym: "Full gym", dumbbells: "Dumbbells at home", bodyweight: "Bodyweight only" };
+  // "Build muscle · 3 days a week · 45 min · Full gym"
+  function aiSummary(q) {
+    q = q || {};
+    return [GOAL_TXT[q.goal], q.days ? q.days + " days a week" : "", q.minutes ? q.minutes + " min" : "", EQUIP_TXT[q.equipment]].filter(Boolean).join(" · ");
+  }
   function lowReps(reps) { var m = String(reps || "").match(/\d+/); return m ? Number(m[0]) : null; }
   function highReps(reps) { var m = String(reps || "").match(/\d+/g); return m ? Number(m[m.length - 1]) : null; }
   // heavier sets need longer rest
@@ -159,6 +174,7 @@
       try { await opts.onSave(name.value.trim(), serialize(r)); } catch (ex) { M.toast(ex.message); } finally { saveBtn.disabled = false; }
     } }, dl,
       h("div", { class: "card-head" }, h("h2", { text: rt.id ? rt.name : "New routine" }), sum),
+      opts.note ? h("p", { class: "muted rt-ai-note", text: opts.note }) : null,
       h("label", { class: "f" }, "Name", name),
       r.legacy ? h("p", { class: "muted", text: "Written before the builder: the text is kept in the notes below. Add the exercises to make it a plan." }) : null,
       splits, list, h("div", { class: "actions" }, add),
@@ -185,5 +201,6 @@
       items.length && opts.onStart ? h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: function () { opts.onStart(rt.name, r); } }, "Start this routine")) : null);
   }
 
-  window.MSPRoutines = { parse: parse, serialize: serialize, editor: editor, view: view, toDraft: toDraft, startDraft: startDraft, suggest: suggest, restFor: restFor, summary: summary, SPLITS: SPLITS };
+  window.MSPRoutines = { parse: parse, serialize: serialize, editor: editor, view: view, toDraft: toDraft, startDraft: startDraft, suggest: suggest, restFor: restFor, summary: summary, SPLITS: SPLITS, TAG: TAG,
+    aiMeta: aiMeta, isAI: isAI, aiSummary: aiSummary, GOAL_TXT: GOAL_TXT, EQUIP_TXT: EQUIP_TXT };
 })();

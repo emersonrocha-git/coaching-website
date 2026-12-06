@@ -2,6 +2,14 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`).
 
+## 1.26.4 — 2026-12-06
+
+- **Form check in 4 steps.** 1. Filming guidelines right before the upload: from the side, well lit, the whole body in frame, and trimmed so the video starts at the first rep. 2. Upload. 3. Line up the sample: the sample figure goes over the video, and you drag its 3 joints onto your own. 4. Assess form: the angle at those joints against full depth. The automatic tracking is now an optional extra ("Check with PerfectForm.Ai") instead of the first step. The progress bar sits at the very bottom of the screen.
+- **Coach review on coaching plans.** Every video gets an extra expert assessment: Emerson reviews it within 24 hours of upload and adds cues for the next session. Clients can turn coach review off for a video when they upload it, or later from the video, and the coach's To review list skips those. Said on the homepage and in the FAQ too.
+- **Program builder.** Everyone has a Routines tab, $19.99 members included, with 5 quick questions: goal, days a week, minutes a session, equipment and anything to add. PerfectForm.Ai (Anthropic's Claude) writes a program built around the 7 major movements, using the training experience, age and injuries from the member's details. Every program is checked before it's saved: the right number of days, exercises from Emerson's list only, sensible sets and reps, and each session cut to fit the time picked without dropping a movement where it can. Coaching clients' programs show in the coach's Routines tab, labelled with their answers; a change Emerson saves makes that day his routine. Up to 3 programs and 6 tries a day per member. A build carries on if the member switches tabs, and if the connection drops the page checks whether the program was saved. To switch it on: `ANTHROPIC_API_KEY` in Vercel and `supabase/program.sql` (see the README).
+- **Line-up fixes from a review.** The right angle when a portrait video's line-up is reopened. A late upload or automatic check no longer wipes a newer line-up. A video that was never lined up shows no reading. Save asks for the dots to be placed first. A failed upload can be retried. One automatic check at a time. iPhone: a picked video shows its first frame instead of black.
+- **Privacy:** the program builder is described (what is sent to Anthropic, and that name and email are not).
+
 ## 1.26.3 — 2026-12-06
 
 - **iPhone: videos open for analysis.** Safari won't start a video by itself (always in Low Power Mode), so PerfectForm.Ai now opens the video on the same tap that picks it. If the phone still holds it back after a few seconds, a "Tap to start PerfectForm.Ai" button appears; one tap carries on. The progress line says "Opening the video" straight away, and if a video can't be read the message says why.

@@ -66,6 +66,9 @@
   "functions": {
     "api/changelog.js": {
       "includeFiles": "CHANGELOG.md"
+    },
+    "api/program.js": {
+      "maxDuration": 300
     }
   },
   "redirects": [

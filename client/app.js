@@ -9,7 +9,7 @@
   try { tab = localStorage.getItem("msp-client-tab") || tab; } catch (e) {}
 
   var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["habits", "Habits"], ["form", "PerfectForm.Ai"], ["formula", "The Formula"], ["account", "Account"]];
-  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["form", "PerfectForm.Ai"], ["formula", "The Formula"], ["account", "Account"]];
+  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["routines", "Routines"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["form", "PerfectForm.Ai"], ["formula", "The Formula"], ["account", "Account"]];
   var LIVE = ["trialing", "active", "past_due"];
   function isRig() { return me.plan === "rig"; }
   function live() { return !isRig() || LIVE.indexOf(me.sub_status) >= 0; }
@@ -135,12 +135,20 @@
       onDelete: async function (w) { if (!confirmIt("Delete the " + M.fmtDate(w.performed_on) + " session?")) return; try { M.check(await sb.from("workouts").delete().eq("id", w.id)); M.toast("Session deleted"); await load(); render(); } catch (ex) { M.toast(ex.message); } } })));
   }
 
+  // Emerson's routines first (coaching), then the program PerfectForm.Ai built from the member's answers.
   function routinesTab(p) {
-    if (!data.routines.length) return p.appendChild(h("div", { class: "empty", text: "Emerson will add routines for the days you train on your own." }));
-    data.routines.forEach(function (r) { p.appendChild(MSPRoutines.view(r, { workouts: data.workouts, onStart: function (name, parsed) {
+    function onStart(name, parsed) {
       if (!MSPRoutines.startDraft("msp-draft-self-" + me.id, name, parsed)) return;
       tab = "log"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); M.toast("Routine loaded. Fill in what you actually did.");
-    } })); });
+    }
+    // isAI is missing only from an old cached routines.js in the first visit after a release: show plain routines then
+    var isAI = MSPRoutines.isAI || function () { return false; };
+    var own = data.routines.filter(function (r) { return !isAI(r); }), ai = data.routines.filter(isAI);
+    if (!isRig() && !own.length) p.appendChild(h("div", { class: "empty", text: "Emerson will add routines for the days you train on your own." }));
+    own.forEach(function (r) { p.appendChild(MSPRoutines.view(r, { workouts: data.workouts, onStart: onStart })); });
+    if (window.MSPProgram && MSPRoutines.aiSummary) p.appendChild(MSPProgram.section(sb, { clientId: me.id, routines: ai, workouts: data.workouts, profile: data.profile, coaching: !isRig(), onStart: onStart,
+      // the build can finish while another tab is open: refresh the data, and redraw only if Routines is showing
+      onBuilt: async function () { await load(); if (tab === "routines") render(); } }));
   }
 
   function nutritionTab(p) {
@@ -387,8 +395,8 @@
 
   function formTab(p) {
     var u = MSPProfile.units(data.profile, data.logs);
-    p.appendChild(V.videoUploader(sb, me.id, async function () { await load(); render(); }, { units: u }));
-    p.appendChild(V.videoSection(sb, data.videos, { units: u, profile: data.profile, title: "Your videos", emptyText: "Track your first set above." + (isRig() ? " PerfectForm.Ai checks every rep for full depth. (Coach reviews are part of personalized coaching.)" : ""), onChange: async function () { await load(); render(); } }));
+    p.appendChild(V.videoUploader(sb, me.id, async function () { await load(); render(); }, { units: u, review: !isRig() }));
+    p.appendChild(V.videoSection(sb, data.videos, { units: u, profile: data.profile, review: !isRig(), title: "Your videos", emptyText: "Track your first set above." + (isRig() ? " PerfectForm.Ai checks every rep for full depth. (Coach reviews are part of personalized coaching.)" : ""), onChange: async function () { await load(); render(); } }));
     V.gloss(p);
   }
 
