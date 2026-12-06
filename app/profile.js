@@ -52,7 +52,7 @@
     var p = profile || {}, u = units(profile, logs), w = weighIns(logs)[0], a = age(p.birth_date), out = [];
     if (p.height_cm != null) out.push(fmtHeight(Number(p.height_cm), u));
     if (w) out.push(fmtWeight(w.kg, u));
-    if (a != null) out.push(a + " yrs");
+    if (a) out.push(a + " yrs"); // a birth date within the last year gives 0: not an age worth showing
     if (p.dominant_side === "left" || p.dominant_side === "right") out.push(label(SIDES, p.dominant_side) + "-side dominant");
     if (p.experience) out.push(label(LEVELS, p.experience) + " training");
     if (p.injuries) out.push("Injuries noted");

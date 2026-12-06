@@ -1,12 +1,16 @@
-// PerfectForm.Ai movement guide, rendered: for one of the 7 movements, the side-view sample video without and
-// with the PerfectForm.Ai overlay (played in sync), the optimal flexion point at the top of a side checklist, how to get into
-// position and how to film it. Used next to the exercise picker (member upload, free analysis) and, with tabs
-// for all 7, on the PerfectForm.Ai page. No dependencies; styles are the .mg-* rules in app/styles.css (and
-// copied into perfectform.html, which doesn't load that stylesheet).
-import { GUIDE, GUIDE_ORDER } from "./move-guide.js";
+// FormTrackCheck.Ai movement guide, rendered: for one sample (one of the 7 major movements, or one of the exercises
+// built on them), the side-view sample video without and with the FormTrackCheck.Ai overlay (played in sync, at the
+// speed the member picks), the optimal flexion point at the top of a side checklist, how to get into position and
+// how to film it. Used in step 1 of a member's upload, with a picker for every sample, and folded under the
+// movement picker of the free analysis (the homepage shows one sample video and nothing else). Also the two pieces
+// every sample shares: the grouped picker (samplePicker) and the speed slider (speedControl). No dependencies;
+// styles are the .mg-* and .sp-* rules in app/styles.css.
+import { SAMPLE_GROUPS, sampleOf } from "./move-guide.js";
 
 const VIDEO_DIR = "/img/demo/";
 const DRIFT = 0.12; // seconds the rig video may drift from the plain one before it's pulled back
+const REP = 3; // seconds one rep of a sample takes at 1× (DEMO_REP in app/move-demo.js)
+export const SPEED = { min: 0.5, max: 3, step: 0.05 };
 let uid = 0;
 
 function el(tag, attrs, ...kids) {
@@ -36,16 +40,100 @@ const ICON = {
   check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 
-// Full-depth angle for a movement: the resolved exercise's own angle when given (cfg.full from resolveExercise,
-// e.g. 110° for an RDL), else the movement's standard.
+// Full-depth angle for a sample: the resolved exercise's own angle when given (cfg.full from resolveExercise),
+// else the sample's standard (its movement's, or its own: a Romanian deadlift is a hinge checked at 110°).
 function angleOf(key, full) {
-  const g = GUIDE[key]; const n = Number(full);
+  const g = sampleOf(key); const n = Number(full);
   return isFinite(n) && n > 0 ? Math.round(n) : g.angle;
 }
 // "Knee 90° or less". full: optional resolved full-depth angle (cfg.full).
 export function flexionText(key, full) {
-  const g = GUIDE[key]; if (!g) return "";
+  const g = sampleOf(key); if (!g) return "";
   return g.joint + " " + angleOf(key, full) + "° " + g.dir;
+}
+
+/* ---------- speed: one slider for every sample ---------- */
+export const clampSpeed = (v) => { v = Number(v); return isFinite(v) && v > 0 ? Math.min(SPEED.max, Math.max(SPEED.min, Math.round(v * 100) / 100)) : 1; };
+// "1.25× · 2.4 s a rep": the speed, and how long one rep of the sample then takes (to match it to your own tempo)
+export const speedText = (v) => String(Math.round(v * 100) / 100) + "× · " + (REP / v).toFixed(1) + " s a rep";
+// A labelled slider from 0.5× to 3×. opts: value, label, onInput(speed). Returns { el, set(speed), value() }.
+// Its name and reading are kept together (.sp-speed-top), on one line above a full-width slider.
+export function speedControl(opts = {}) {
+  const id = "sps" + (++uid);
+  const input = el("input", { type: "range", id, min: SPEED.min, max: SPEED.max, step: SPEED.step });
+  const out = el("output", { class: "sp-speed-v", for: id });
+  const set = (v) => { v = clampSpeed(v); input.value = String(v); out.textContent = speedText(v); input.setAttribute("aria-valuetext", String(v) + " times, " + (REP / v).toFixed(1) + " seconds a rep"); return v; };
+  input.addEventListener("input", () => { const v = set(input.value); if (opts.onInput) opts.onInput(v); });
+  set(opts.value || 1);
+  return { el: el("div", { class: "sp-speed" }, el("div", { class: "sp-speed-top" }, el("label", { class: "sp-speed-k", for: id, text: opts.label || "Speed" }), out), input), set, value: () => clampSpeed(input.value) };
+}
+// The sample videos on a page share one speed: set on one card, it carries to the next sample that's opened.
+let RATE = 1; const rateSubs = new Set();
+function setRate(v) { RATE = clampSpeed(v); rateSubs.forEach((f) => f(RATE)); }
+
+/* ---------- the picker: the 7 major movements, then more exercises by Push, Pull, Hinge and Squat ---------- */
+// The 7 are always in view under "The 7 major movements (recommended to master these first)". The other exercises
+// sit under 4 groups, one open at a time. Every sample is a radio button with data-move = its key.
+// opts: value (start key), onPick(key) (a tap, also on the one already picked), tab (the guide's numbered tab look),
+// majorClass (extra class on the row of the 7), label, disabled. Returns { el, select(key), value() }.
+export function samplePicker(opts = {}) {
+  const id = "sp" + (++uid), tab = !!opts.tab, off = !!opts.disabled;
+  const btns = new Map(); let cur = null, open = null;
+  const mk = (k, n) => {
+    const b = el("button", { type: "button", role: "radio", class: tab ? "mg-tab" : null, "data-move": k, "aria-checked": "false", tabindex: "-1", disabled: off },
+      tab && n ? el("span", { class: "mg-tab-n", text: String(n).padStart(2, "0") }) : null, el("span", { text: sampleOf(k).name }));
+    b.addEventListener("click", () => { select(k); if (opts.onPick) opts.onPick(k); });
+    btns.set(k, b); return b;
+  };
+  const mkRow = (keys, attrs, cls, numbered) => {
+    const r = el("div", Object.assign({ class: "sp-chips" + (tab ? " mg-tabs" : "") + (cls ? " " + cls : ""), role: "radiogroup" }, attrs), keys.map((k, i) => mk(k, numbered ? i + 1 : 0)));
+    // arrow keys move through the row and pick, as with radio buttons; Home and End jump to its ends
+    r.addEventListener("keydown", (e) => {
+      const list = [...r.querySelectorAll("button")], i = list.indexOf(document.activeElement); if (i < 0) return;
+      let j = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % list.length;
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + list.length) % list.length;
+      else if (e.key === "Home") j = 0; else if (e.key === "End") j = list.length - 1;
+      if (j == null) return;
+      e.preventDefault(); list[j].focus(); list[j].click();
+    });
+    return r;
+  };
+  const major = SAMPLE_GROUPS[0], rest = SAMPLE_GROUPS.slice(1);
+  const majorH = el("p", { class: "sp-h", id: id + "-m" }, el("b", { text: major.name }), " ", el("span", { class: "sp-note", text: "(" + major.note + ")" }));
+  const majorRow = mkRow(major.keys, { "aria-labelledby": id + "-m" }, opts.majorClass, true);
+  const cats = rest.map((g) => {
+    const row = mkRow(g.keys, { id: id + "-" + g.id, "aria-label": g.name + " exercises", hidden: true });
+    const btn = el("button", { type: "button", class: "sp-cat", "data-cat": g.id, "aria-expanded": "false", "aria-controls": id + "-" + g.id, disabled: off }, g.name);
+    btn.addEventListener("click", () => setOpen(open === g.id ? null : g.id));
+    return { id: g.id, keys: g.keys, row, btn };
+  });
+  const rows = [majorRow, ...cats.map((c) => c.row)];
+  function setOpen(c) {
+    open = c;
+    cats.forEach((x) => { const on = x.id === c; x.row.hidden = !on; x.btn.setAttribute("aria-expanded", on ? "true" : "false"); });
+  }
+  function select(k) {
+    if (!btns.has(k)) return;
+    cur = k;
+    btns.forEach((b, key) => b.setAttribute("aria-checked", key === k ? "true" : "false"));
+    // one tab stop per row: the picked one, or the row's first
+    rows.forEach((r) => { const list = [...r.querySelectorAll("button")], on = list.find((b) => b.getAttribute("aria-checked") === "true") || list[0]; list.forEach((b) => { b.tabIndex = b === on ? 0 : -1; }); });
+    const c = cats.find((x) => x.keys.includes(k));
+    cats.forEach((x) => x.btn.classList.toggle("on", x === c)); // the group that holds the picked exercise
+    if (c && open !== c.id) setOpen(c.id);
+    // keep it in view in a scrolling row (phones) without scrolling the page
+    const b = btns.get(k), r = b.parentNode, br = b.getBoundingClientRect(), rr = r.getBoundingClientRect();
+    if (rr.width > 0) { if (br.left < rr.left) r.scrollLeft -= rr.left - br.left + 8; else if (br.right > rr.right) r.scrollLeft += br.right - rr.right + 8; }
+  }
+  const root = el("div", { class: "sp" + (tab ? " sp-tabs" : ""), role: "group", "aria-label": opts.label || "Pick the sample" },
+    el("div", { class: "sp-major" }, majorH, majorRow),
+    el("div", { class: "sp-more" },
+      el("div", { class: "sp-cats", role: "group", "aria-labelledby": id + "-x" }, el("p", { class: "sp-h", id: id + "-x" }, el("b", { text: "More exercises" })), cats.map((c) => c.btn)),
+      cats.map((c) => c.row)));
+  if (opts.open && cats.some((c) => c.id === opts.open)) setOpen(opts.open);
+  select(sampleOf(opts.value) ? opts.value : major.keys[0]);
+  return { el: root, select, value: () => cur };
 }
 
 // Two videos of the same 9 s loop, kept in step. They load only when on screen, pause off screen or in a hidden
@@ -57,8 +145,8 @@ function syncedPair(key, name) {
       disablepictureinpicture: true, disableremoteplayback: true, width: 720, height: 900,
       poster: VIDEO_DIR + key + (rig ? "-rig" : "") + ".jpg",
       "aria-label": rig
-        ? name + " sample, side view, with PerfectForm.Ai: the measured joint angle on every rep and the line it has to reach."
-        : name + " sample, side view, without PerfectForm.Ai: the movement as it looks on camera.",
+        ? name + " sample, side view, with FormTrackCheck.Ai: the measured joint angle on every rep and the line it has to reach."
+        : name + " sample, side view, without FormTrackCheck.Ai: the movement as it looks on camera.",
     });
     v.muted = true; v.playsInline = true; v.loop = true;
     v.dataset.src = VIDEO_DIR + key + (rig ? "-rig" : "") + ".mp4";
@@ -66,7 +154,7 @@ function syncedPair(key, name) {
   };
   const a = mk(false), b = mk(true), vids = [a, b];
   // userPaused: paused by the member, or held by reduced motion until they tap play. userChose: they tapped.
-  let loaded = false, inView = false, userPaused = reducedMotion(), userChose = false, starting = false, destroyed = false;
+  let loaded = false, inView = false, userPaused = reducedMotion(), userChose = false, starting = false, destroyed = false, rate = 1;
 
   const btn = el("button", { type: "button", class: "mg-play" });
   const btnLabel = el("span");
@@ -77,10 +165,13 @@ function syncedPair(key, name) {
     btnLabel.textContent = playing ? "Pause" : "Play";
     btn.setAttribute("aria-label", (playing ? "Pause" : "Play") + " both " + name + " sample videos");
   }
+  // both videos at the picked speed (a video goes back to its default speed when it loads, so that is set too)
+  function setSpeed(v) { rate = v; vids.forEach((x) => { try { x.defaultPlaybackRate = v; x.playbackRate = v; } catch (e) {} }); }
 
   function load() {
     if (loaded) return; loaded = true;
     vids.forEach((v) => { v.preload = "metadata"; v.src = v.dataset.src; });
+    setSpeed(rate);
   }
   const ready = (v) => v.readyState >= 3 ? Promise.resolve() : new Promise((res) => {
     const done = () => { v.removeEventListener("canplay", done); v.removeEventListener("error", done); res(); };
@@ -95,6 +186,7 @@ function syncedPair(key, name) {
     starting = false;
     if (destroyed || userPaused || !inView || document.hidden) return paint();
     if (Math.abs(b.currentTime - a.currentTime) > DRIFT) b.currentTime = a.currentTime;
+    vids.forEach((v) => { if (v.playbackRate !== rate) { try { v.playbackRate = rate; } catch (e) {} } });
     await Promise.all(vids.map((v) => v.play().catch(() => {})));
     paint();
   }
@@ -144,7 +236,7 @@ function syncedPair(key, name) {
   }
   paint();
   return {
-    a, b, btn, observe,
+    a, b, btn, observe, setSpeed,
     destroy() {
       destroyed = true; if (io) io.disconnect(); document.removeEventListener("visibilitychange", onVis); offRM();
       vids.forEach((v) => { v.pause(); });
@@ -152,11 +244,11 @@ function syncedPair(key, name) {
   };
 }
 
-// Render the guide card for one movement into container. opts.level: heading level for the movement name (2-4,
-// default 3). opts.full: the resolved exercise's full-depth angle (cfg.full), shown instead of the movement's
-// standard (an RDL is a hinge checked at 110°). Returns { el, key, setFull(full), destroy() }.
+// Render the guide card for one sample into container. opts.level: heading level for its name (2-4, default 3).
+// opts.full: the resolved exercise's full-depth angle (cfg.full), shown instead of the sample's standard.
+// Returns { el, key, setFull(full), destroy() }.
 export function renderGuide(container, key, opts = {}) {
-  const g = GUIDE[key];
+  const g = sampleOf(key);
   if (!g) throw new Error("No movement guide for " + key);
   const id = "mg" + (++uid);
   const lv = Math.min(5, Math.max(2, opts.level || 3));
@@ -171,9 +263,13 @@ export function renderGuide(container, key, opts = {}) {
   const fig = (v, label, cls) => el("figure", { class: "mg-clip " + cls },
     el("figcaption", { class: "mg-tag", text: label }), el("div", { class: "mg-frame" }, v));
   const compare = el("div", { class: "mg-compare" },
-    fig(pair.a, "Without PerfectForm.Ai", "is-plain"), fig(pair.b, "With PerfectForm.Ai", "is-rig"));
-  const controls = el("div", { class: "mg-controls" }, pair.btn,
-    el("p", { class: "mg-cap", text: "Film your set like this: from the side, with your whole body in view. Right: what PerfectForm.Ai then shows." }));
+    fig(pair.a, "Without FormTrackCheck.Ai", "is-plain"), fig(pair.b, "With FormTrackCheck.Ai", "is-rig"));
+  // speed: both videos together, so the sample can be set to the tempo of your own reps
+  const speed = speedControl({ value: RATE, onInput: setRate });
+  const onRate = (v) => { speed.set(v); pair.setSpeed(v); };
+  rateSubs.add(onRate); pair.setSpeed(RATE);
+  const controls = el("div", { class: "mg-controls" }, pair.btn, speed.el);
+  const cap = el("p", { class: "mg-cap", text: "Film your set like this: from the side, with your whole body in view. Right: what FormTrackCheck.Ai then shows. Set the speed to the tempo of your own reps." });
 
   const steps = el("ol", { class: "mg-steps" }, g.setup.map((s) => el("li", null, el("span", { text: s }))));
   const setup = el("div", { class: "mg-setup" },
@@ -193,7 +289,9 @@ export function renderGuide(container, key, opts = {}) {
         el("span", { class: "mg-flex-d", text: g.flexion })),
       checks),
     g.variant ? el("p", { class: "mg-note", text: g.variant }) : null,
-    el("p", { class: "mg-eg" }, el("span", { class: "mg-eg-k", text: "Sets you up for: " }), g.examples.join(", ") + ". Same position, same muscles: your " + g.muscles + "."));
+    g.major
+      ? el("p", { class: "mg-eg" }, el("span", { class: "mg-eg-k", text: "Sets you up for: " }), g.examples.join(", ") + ". Same position, same muscles: your " + g.muscles + ".")
+      : el("p", { class: "mg-eg" }, el("span", { class: "mg-eg-k", text: "Built on: " }), g.of + ", one of the 7 major movements. Master that one first. Same muscles: your " + g.muscles + "."));
 
   const card = el("article", { class: "mg", "data-move": key, "aria-labelledby": id + "-t" },
     el("header", { class: "mg-head" },
@@ -201,21 +299,21 @@ export function renderGuide(container, key, opts = {}) {
       el("h" + lv, { id: id + "-t", class: "mg-title", text: g.name }),
       el("p", { class: "mg-std" }, "Optimal flexion point: ", stdB)),
     el("div", { class: "mg-body" },
-      el("div", { class: "mg-media" }, compare, controls), aside, setup));
+      el("div", { class: "mg-media" }, compare, controls, cap), aside, setup));
   setFull(opts.full);
   container.append(card);
   pair.observe(compare);
-  return { el: card, key, setFull, destroy() { pair.destroy(); card.remove(); } };
+  return { el: card, key, setFull, destroy() { rateSubs.delete(onRate); pair.destroy(); card.remove(); } };
 }
 
-// Show the guide for one movement at a time in container, keeping guides already built (so switching back
+// Show the guide for one sample at a time in container, keeping guides already built (so switching back
 // doesn't reload the videos). show(key, full) with a falsy or unknown key hides them all; full is the resolved
 // exercise's full-depth angle (cfg.full), optional. Returns { show, current, destroy }.
 export function guideSwitcher(container, opts = {}) {
   const built = new Map(); let cur = null;
   return {
     show(key, full) {
-      if (key && !GUIDE[key]) key = null;
+      if (key && !sampleOf(key)) key = null;
       cur = key || null;
       if (key && !built.has(key)) built.set(key, renderGuide(container, key, Object.assign({}, opts, { full })));
       else if (key) built.get(key).setFull(full);
@@ -227,43 +325,20 @@ export function guideSwitcher(container, opts = {}) {
   };
 }
 
-// All 7 as accessible tabs (showcase page). Arrow keys move between tabs; Home/End jump to the ends.
+// Every sample behind the grouped picker (step 1 of an upload): the 7 major movements, then
+// more exercises by Push, Pull, Hinge and Squat. opts: start (a sample key), level, label.
 export function renderGuideTabs(container, opts = {}) {
   const id = "mgt" + (++uid);
-  const list = el("div", { class: "mg-tabs", role: "tablist", "aria-label": opts.label || "The 7 movements" });
-  const panel = el("div", { class: "mg-panel", role: "tabpanel", id: id + "-panel", tabindex: "0" });
+  const panel = el("div", { class: "mg-panel", role: "region", id: id + "-panel" });
   const sw = guideSwitcher(panel, { level: opts.level || 3 });
-  const tabs = GUIDE_ORDER.map((k, i) => {
-    const g = GUIDE[k];
-    const t = el("button", { type: "button", role: "tab", class: "mg-tab", id: id + "-" + k, "aria-controls": id + "-panel", "aria-selected": "false", tabindex: "-1", "data-move": k },
-      el("span", { class: "mg-tab-n", text: String(i + 1).padStart(2, "0") }), el("span", { text: g.name }));
-    t.addEventListener("click", () => select(k, false));
-    return t;
-  });
-  list.append(...tabs);
-  function select(k, focus) {
-    tabs.forEach((t) => { const on = t.dataset.move === k; t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1; });
-    const t = tabs.find((x) => x.dataset.move === k);
-    panel.setAttribute("aria-labelledby", t.id);
-    sw.show(k);
-    if (focus) t.focus();
-    // keep the selected tab visible in the scrolling row (phones) without scrolling the page
-    const l = list, tl = t.offsetLeft, tr = tl + t.offsetWidth;
-    if (tl < l.scrollLeft) l.scrollLeft = tl - 8; else if (tr > l.scrollLeft + l.clientWidth) l.scrollLeft = tr - l.clientWidth + 8;
-  }
-  list.addEventListener("keydown", (e) => {
-    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
-    let j = null;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") j = (i + 1) % tabs.length;
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") j = (i - 1 + tabs.length) % tabs.length;
-    else if (e.key === "Home") j = 0; else if (e.key === "End") j = tabs.length - 1;
-    if (j == null) return;
-    e.preventDefault(); select(tabs[j].dataset.move, true);
-  });
-  const wrap = el("div", { class: "mg-tabbed" }, list, panel);
+  const show = (k) => { sw.show(k); panel.setAttribute("aria-label", sampleOf(k).name + ": sample videos and form checklist"); };
+  const start = sampleOf(opts.start) ? opts.start : SAMPLE_GROUPS[0].keys[0];
+  // the first group of more exercises starts open, so it's plain there is more than the 7
+  const picker = samplePicker({ tab: true, value: start, onPick: show, label: opts.label || "Pick a sample", open: SAMPLE_GROUPS[1] && SAMPLE_GROUPS[1].id });
+  const wrap = el("div", { class: "mg-tabbed" }, picker.el, panel);
   container.append(wrap);
-  select(opts.start && GUIDE[opts.start] ? opts.start : GUIDE_ORDER[0], false);
-  return { el: wrap, select: (k) => select(k, false), destroy() { sw.destroy(); wrap.remove(); } };
+  show(start);
+  return { el: wrap, select: (k) => { if (sampleOf(k)) { picker.select(k); show(k); } }, destroy() { sw.destroy(); wrap.remove(); } };
 }
 
 // The guide next to an exercise picker: a disclosure "How to film a <Movement> + form checklist" that follows
@@ -289,7 +364,7 @@ export function guideFold(opts = {}) {
       const k = sw.show(key, full);
       fold.hidden = !k;
       if (k) {
-        summary.textContent = "How to film a " + GUIDE[k].name + " + form checklist";
+        summary.textContent = "How to film a " + sampleOf(k).name + " + form checklist";
         try { if (localStorage.getItem(FOLD_KEY) == null) localStorage.setItem(FOLD_KEY, "seen"); } catch (e) {}
       }
       return k;

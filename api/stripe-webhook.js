@@ -31,14 +31,14 @@ function welcome(first) {
   const login = R.SITE + "/login/";
   const lines = [
     "Hi " + R.esc(first) + ",",
-    "Welcome to <b>PerfectForm.Ai</b>. Your membership is active.",
+    "Welcome to <b>FormTrackCheck.Ai</b>. Your membership is active.",
     "Create your login with this email address, then set up your authenticator app. That's it: you can log workouts, track goals and habits, and use the AI form tracker straight away.",
-    "PerfectForm.Ai is $19.99/month. Your first month was charged today, and it renews on the same date each month until you cancel.",
+    "FormTrackCheck.Ai is $19.99/month. Your first month was charged today, and it renews on the same date each month until you cancel.",
     ["Manage or cancel any time from your account (Account → Manage membership). If you cancel, you keep access until the end of the month you've paid for.", "color:#A6A6A6;font-size:14px"],
-    ["PerfectForm.Ai is self-guided: it doesn't include coaching, personalized programming or consultations. Want Emerson in your corner? Apply for personalized coaching on the website; PerfectForm.Ai comes included.", "color:#A6A6A6;font-size:14px"],
+    ["FormTrackCheck.Ai is self-guided: it doesn't include coaching, personalized programming or consultations. Want Emerson in your corner? Apply for personalized coaching on the website; FormTrackCheck.Ai comes included.", "color:#A6A6A6;font-size:14px"],
   ];
   return {
-    subject: "Welcome to PerfectForm.Ai",
+    subject: "Welcome to FormTrackCheck.Ai",
     html: R.emailShell(lines, ["Create your login", login]),
     text: lines.map((l) => (Array.isArray(l) ? l[0] : l).replace(/<[^>]+>/g, "")).join("\n\n") + "\n\nCreate your login: " + login,
   };

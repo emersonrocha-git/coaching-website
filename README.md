@@ -129,15 +129,15 @@ While the Vercel env var `SITE_ACCESS_KEY` is set, `middleware.js` shows everyon
 Open `https://emersonrochaperformance.com/?access=<SITE_ACCESS_KEY>` once on each device/browser to see the real site (lasts a year; `?access=off` signs that browser out).
 To launch publicly: Vercel → mr-shoulders → Settings → Environment Variables → delete `SITE_ACCESS_KEY` → Deployments → Redeploy.
 
-## PerfectForm.Ai membership ($19.99/month)
+## FormTrackCheck.Ai membership ($19.99/month)
 
-The PerfectForm.Ai membership is the self-guided membership: logging, goals, habits and the AI form tracker. It used to be called RIG; the name is gone from everything people see, but the code still uses `rig` internally (the `plan = 'rig'` value, `api/rig-*` routes, `rig_demos`, `/rig/try`, `.rig-*` classes and Stripe metadata `product: "rig"`), so leave those as they are. It's $19.99/month for everyone, billed from the day they join and every month until they cancel. There's no free trial. Members cancel from Account → Manage membership and keep access until the end of the month they've paid for. Personalized coaching is a separate product with its own prices.
+The FormTrackCheck.Ai membership is the self-guided membership: logging, goals, habits and the AI form tracker. It used to be called RIG; the name is gone from everything people see, but the code still uses `rig` internally (the `plan = 'rig'` value, `api/rig-*` routes, `rig_demos`, `/rig/try`, `.rig-*` classes and Stripe metadata `product: "rig"`), so leave those as they are. It's $19.99/month for everyone, billed from the day they join and every month until they cancel. There's no free trial. Members cancel from Account → Manage membership and keep access until the end of the month they've paid for. Personalized coaching is a separate product with its own prices.
 
 Flow: email in the homepage `#rig` section → `api/rig-checkout` → Stripe Checkout (charges $19.99 that day) → Stripe calls `api/stripe-webhook` → a `clients` row with `plan = 'rig'` is created and a welcome email is sent → the member creates their login with the same email. Access lasts while the Stripe subscription is active or past_due (enforced in the database by `my_client_id()`; `trialing` still counts, but only old test data has it).
 
 ### Free analysis (instead of a trial)
 
-Anyone can try one PerfectForm.Ai exercise analysis before joining, at emersonrochaperformance.com/rig/try (`rig/try.html`):
+Anyone can try one FormTrackCheck.Ai exercise analysis before joining, at emersonrochaperformance.com/rig/try (`rig/try.html`):
 
 - They enter their email first. `api/rig-demo` checks it: members are sent to log in, everyone else gets one free analysis per email.
 - The analysis runs on their own device. The video is never uploaded.
@@ -155,7 +155,7 @@ Until `STRIPE_SECRET_KEY` is set, joining answers "Memberships open soon". The f
 
 The webhook path is exempt from private mode; it only accepts requests signed with `STRIPE_WEBHOOK_SECRET`. `api/rig-demo` is blocked in private mode like the rest of the API, so /rig/try only works in browsers that have unlocked the site.
 
-Moving a PerfectForm.Ai member to coaching: Coach dashboard → pick them → Move to coaching (cancels their $19.99 subscription right away; data stays). The rest of the month they paid for isn't refunded automatically; refund it from Stripe if you want to.
+Moving a FormTrackCheck.Ai member to coaching: Coach dashboard → pick them → Move to coaching (cancels their $19.99 subscription right away; data stays). The rest of the month they paid for isn't refunded automatically; refund it from Stripe if you want to.
 
 ## Client details and BMI
 
@@ -163,7 +163,7 @@ Coach dashboard → **Details** tab, and the member's **Account** tab: height (c
 
 Setup, once: run `supabase/profile.sql` in the Supabase SQL editor (after `schema.sql` and `rig.sql`; it's also in `setup-all-in-one.sql`). Until it's run, the Details card can't save but everything else keeps working, and videos save without the weight.
 
-## Program builder (PerfectForm.Ai)
+## Program builder (FormTrackCheck.Ai)
 
 Members and coaching clients answer 5 quick questions in the portal's **Routines** tab (goal, days a week, minutes a session, equipment, anything to add). `api/program.js` sends the answers, with their training experience, age, sex and injuries from the Details card (never their name or email), to Anthropic's Claude (Opus 5.5). Claude writes a program built on the 7 major movements from the exercise list in `api/_program.js`. Every program is checked before it's saved: the right number of days, listed exercises only, sane sets and reps, and each session trimmed to the time they picked. It's saved as their routines, one per training day, and replaces the last program the builder wrote. Emerson's own routines are never touched. For coaching clients the program shows up in the coach dashboard's **Routines** tab, labelled with their answers; save a change and it becomes your routine. A build takes a minute or two and costs a few cents on your Anthropic account.
 

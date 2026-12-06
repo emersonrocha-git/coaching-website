@@ -1,7 +1,9 @@
-// PerfectForm.Ai movement guide: for each of the 7 movements, the muscles it works, the optimal flexion point (the full-depth standard
+// FormTrackCheck.Ai movement guide: for each of the 7 movements, the muscles it works, the optimal flexion point (the full-depth standard
 // the rig grades every rep against, the same numbers as MOVES in app/tracker.js), a side checklist, how to get
 // into position, and how to film it. Sample videos (illustrated, side view) live in /img/demo/<key>.mp4 (no rig)
 // and /img/demo/<key>-rig.mp4 (with the rig). Plain data: safe to import anywhere (no MediaPipe).
+// Below the 7: more exercises with a sample of their own (MORE), each read like its movement, and the groups every
+// sample picker shows them in (SAMPLE_GROUPS): the 7 major movements first, then Push, Pull, Hinge and Squat.
 export const GUIDE_ORDER = ["squat", "hinge", "lunge", "hpush", "vpush", "hpull", "vpull"];
 
 export const GUIDE = {
@@ -154,13 +156,309 @@ export const GUIDE = {
   },
 };
 
-// Why these 7: shown only in the portal PerfectForm.Ai tab (and the IG carousel).
+// More exercises with a side-view sample. Each one is read like its movement (move): the same joint and the same
+// standard, unless angle says otherwise (hinges that stop higher are checked at 110°, as in app/tracker.js).
+export const MORE = {
+  bench: {
+    name: "Bench press", move: "hpush",
+    flexion: "Full depth is the elbow at 90° or less at the bottom. The bar touches your lower chest.",
+    checklist: [
+      "Flexion point: elbow at 90° or less",
+      "Shoulder blades pulled back and down",
+      "Feet flat, hips on the bench",
+      "Elbows about 45° from the body, wrists over the elbows",
+      "Arms straight at the top of every rep",
+    ],
+    setup: [
+      "Lie with your eyes under the bar and your feet flat on the floor.",
+      "Pull your shoulder blades back and down. Keep them there.",
+      "Hold the bar slightly wider than your shoulders. Lift it out over your shoulders.",
+      "Lower under control to your lower chest, elbows about 45° from your body.",
+      "Press back up until your arms are straight.",
+    ],
+    film: "Side view only: camera at bench height, with your whole body, the bar and both hands in frame.",
+  },
+  incline: {
+    name: "Incline dumbbell press", move: "hpush",
+    flexion: "Full depth is the elbow at 90° or less at the bottom. The dumbbells come down level with your chest.",
+    checklist: [
+      "Flexion point: elbow at 90° or less",
+      "Bench set at 30–45°",
+      "Shoulder blades back, hips on the seat",
+      "Wrists stacked over the elbows",
+      "Arms straight at the top of every rep",
+    ],
+    setup: [
+      "Set the bench to 30–45°. Sit back with your feet flat.",
+      "Start with the dumbbells over your shoulders, arms straight.",
+      "Pull your shoulder blades back and down.",
+      "Lower under control until the dumbbells are level with your chest, elbows at 90° or less.",
+      "Press straight up until your arms are straight.",
+    ],
+    film: "Side view only: camera at chest height, with your whole body and the dumbbells at the top in frame.",
+  },
+  dbpress: {
+    name: "Dumbbell shoulder press", move: "vpush",
+    flexion: "Full depth is the elbow at 90° or less at the bottom. The dumbbells come back down to shoulder level.",
+    checklist: [
+      "Flexion point: elbow at 90° or less",
+      "Forearms vertical, wrists over the elbows",
+      "Ribs down, back against the pad",
+      "Dumbbells move straight up",
+      "Arms straight overhead at the top",
+    ],
+    setup: [
+      "Sit tall with your back against the pad and your feet flat.",
+      "Start with the dumbbells at shoulder level, forearms vertical.",
+      "Press straight up until your arms are straight.",
+      "Lower under control until the dumbbells are back at shoulder level, elbows at 90° or less.",
+    ],
+    film: "Side view only: camera at chest height, with your whole body and the dumbbells at the top in frame.",
+  },
+  dip: {
+    name: "Dip", move: "hpush",
+    flexion: "Full depth is the elbow at 90° or less at the bottom. Your shoulders drop to elbow level.",
+    checklist: [
+      "Flexion point: elbow at 90° or less",
+      "Shoulders down, away from the ears",
+      "Slight forward lean, elbows pointing back",
+      "No swinging",
+      "Arms straight at the top of every rep",
+    ],
+    setup: [
+      "Hold the bars and step or jump up. Start with your arms straight.",
+      "Pull your shoulders down. Lean forward slightly and bend your knees.",
+      "Lower under control with your elbows pointing back.",
+      "Go down until your shoulders are level with your elbows.",
+      "Press back up until your arms are straight.",
+    ],
+    film: "Side view only: far enough back to keep your head, your hands on the bars and your feet in frame.",
+  },
+  pulldown: {
+    name: "Lat pulldown", move: "vpull",
+    flexion: "Full extension is the elbow at 170° or more at the top. Let the bar rise until your arms are fully straight, then pull again.",
+    checklist: [
+      "Flexion point: arms straight, elbow at 170° or more",
+      "Shoulders set down before pulling",
+      "Chest up, slight lean back, no swinging",
+      "Bar to the upper chest",
+      "Arms all the way up between reps",
+    ],
+    setup: [
+      "Sit with your thighs under the pad and your feet flat.",
+      "Hold the bar a little wider than your shoulders, arms straight.",
+      "Pull your shoulders down, away from your ears.",
+      "Pull your elbows down toward your ribs until the bar reaches your upper chest.",
+      "Let the bar rise under control until your arms are fully straight, elbows at 170° or more.",
+    ],
+    film: "Side view only: far enough back to keep the bar at the top and your feet in frame.",
+  },
+  cablerow: {
+    name: "Seated cable row", move: "hpull",
+    flexion: "Full extension is the elbow at 170° or more at the start of every rep. Let your arms go fully straight and your shoulder blades reach forward. Then row again.",
+    checklist: [
+      "Flexion point: arms straight, elbow at 170° or more",
+      "Sit tall, back flat",
+      "Pull the elbows back along the body",
+      "Squeeze the shoulder blades at the end",
+      "No leaning back to move the weight",
+    ],
+    setup: [
+      "Sit tall with your feet on the plate and your knees slightly bent.",
+      "Hold the handle with your arms straight. Let your shoulder blades reach forward.",
+      "Pull the handle to your lower ribs, elbows close to your sides.",
+      "Squeeze your shoulder blades together for a moment.",
+      "Return under control until your arms are fully straight, elbows at 170° or more.",
+    ],
+    film: "Side view only: camera at chest height, with your whole body, the handle and your feet in frame.",
+  },
+  dbrow: {
+    name: "One-arm dumbbell row", move: "hpull",
+    flexion: "Full extension is the elbow at 170° or more at the bottom. Lower the dumbbell until your arm is fully straight and your shoulder blade reaches down. Then row again.",
+    checklist: [
+      "Flexion point: arm straight, elbow at 170° or more",
+      "Back flat, level with the floor",
+      "Pull the elbow back along the body",
+      "No twisting to lift the weight",
+      "Lower all the way between reps",
+    ],
+    setup: [
+      "Put one knee and the same-side hand on a bench. Keep your back flat.",
+      "Hold the dumbbell in your other hand, arm straight down.",
+      "Pull your elbow back along your side until the dumbbell reaches your hip.",
+      "Keep your hips and shoulders square. No twisting.",
+      "Lower under control until your arm is fully straight, elbow at 170° or more.",
+    ],
+    film: "Side view only: your working arm nearer the camera, with your whole body and the dumbbell in frame.",
+  },
+  invrow: {
+    name: "Inverted row", move: "hpull",
+    flexion: "Full extension is the elbow at 170° or more at the bottom. Lower until your arms are fully straight. Then row again.",
+    checklist: [
+      "Flexion point: arms straight, elbow at 170° or more",
+      "Body in one straight line, heels to head",
+      "Glutes squeezed, hips don't sag",
+      "Chest to the bar",
+      "Lower all the way between reps",
+    ],
+    setup: [
+      "Set a bar at about hip height. Lie under it and hold it a little wider than your shoulders.",
+      "Straighten your body, heels on the floor. Squeeze your glutes.",
+      "Pull your chest to the bar, elbows back along your sides.",
+      "Lower under control until your arms are fully straight, elbows at 170° or more.",
+    ],
+    film: "Side view only: camera at the height of the bar, with your whole body and both hands in frame.",
+  },
+  rdl: {
+    name: "Romanian deadlift", move: "hinge", angle: 110,
+    flexion: "Full depth is the hip at 110° or less. Your hips push back until your hamstrings are fully stretched, with the bar just below your knees. Your back stays flat.",
+    checklist: [
+      "Flexion point: hip at 110° or less",
+      "Back stays flat from hips to head",
+      "Bar stays close to the legs",
+      "Knees slightly bent, hips push back",
+      "Stand tall at the top, no leaning back",
+    ],
+    setup: [
+      "Stand tall holding the bar at your hips, feet hip-width apart.",
+      "Bend your knees slightly and keep them there.",
+      "Take a big breath and brace. Push your hips straight back.",
+      "Slide the bar down your thighs. Keep your back flat.",
+      "Lower until your hamstrings are fully stretched, bar just below your knees. Stop before your back rounds.",
+      "Push your hips forward to stand tall.",
+    ],
+    film: "Side view only: camera at hip height, with the bar, your back and your feet all in frame.",
+  },
+  hipthrust: {
+    name: "Hip thrust", move: "hinge", angle: 110, muscles: "glutes and hamstrings",
+    flexion: "Full depth is the hip at 110° or less at the bottom. Lower your hips toward the floor under control. Then drive up until your hips are level with your knees and shoulders.",
+    checklist: [
+      "Flexion point: hip at 110° or less at the bottom",
+      "Shoulder blades on the bench",
+      "Feet flat, shins vertical at the top",
+      "Chin tucked, ribs down",
+      "Hips level with the knees at the top",
+    ],
+    setup: [
+      "Sit on the floor with your upper back against a bench and the bar over your hips.",
+      "Plant your feet about hip-width apart, knees bent.",
+      "Tuck your chin and brace.",
+      "Drive through your heels. Lift your hips until your body is level from shoulders to knees, shins vertical.",
+      "Squeeze your glutes for a moment at the top.",
+      "Lower your hips under control, then go again.",
+    ],
+    film: "Side view only: camera at bench height, with your whole body, the bar and your feet in frame.",
+  },
+  goodmorning: {
+    name: "Good morning", move: "hinge", angle: 110,
+    flexion: "Full depth is the hip at 110° or less. Your hips push back until your hamstrings are fully stretched. Your back stays flat.",
+    checklist: [
+      "Flexion point: hip at 110° or less",
+      "Back stays flat from hips to head",
+      "Bar stays on the upper back",
+      "Knees slightly bent, hips push back",
+      "Stand tall at the top",
+    ],
+    setup: [
+      "Rest the bar on your upper back, as for a squat. Stand with your feet hip-width apart.",
+      "Bend your knees slightly and keep them there.",
+      "Brace. Push your hips straight back and let your torso tip forward.",
+      "Lower until your hamstrings are fully stretched. Keep your back flat.",
+      "Push your hips forward to stand tall.",
+    ],
+    film: "Side view only: camera at hip height, with your whole body and your feet in frame.",
+  },
+  goblet: {
+    name: "Goblet squat", move: "squat",
+    flexion: "Full depth is the knee at 90° or less. Your hip crease drops level with the top of your knee. Your elbows come down between your knees.",
+    checklist: [
+      "Flexion point: knee at 90° or less on every rep",
+      "Weight held close to the chest",
+      "Heels stay flat",
+      "Chest up, back flat",
+      "Stand all the way up between reps",
+    ],
+    setup: [
+      "Hold a dumbbell or kettlebell against your chest, elbows pointing down.",
+      "Stand with your feet about shoulder-width apart, toes turned out slightly.",
+      "Brace. Sit down between your heels.",
+      "Keep your chest up and the weight close.",
+      "Lower until your thighs are parallel to the floor, or slightly below.",
+      "Push through the middle of your foot and stand tall.",
+    ],
+    film: "Side view only: camera at hip height, 2–3 m away, with your whole body and your feet in frame.",
+  },
+  fsquat: {
+    name: "Front squat", move: "squat",
+    flexion: "Full depth is the knee at 90° or less. Your hip crease drops level with the top of your knee. Your elbows stay high.",
+    checklist: [
+      "Flexion point: knee at 90° or less on every rep",
+      "Elbows high, bar on the shoulders",
+      "Heels stay flat",
+      "Torso upright, core braced",
+      "Stand all the way up between reps",
+    ],
+    setup: [
+      "Rest the bar on the front of your shoulders, close to your neck. Lift your elbows high.",
+      "Step back. Feet about shoulder-width apart, toes turned out slightly.",
+      "Brace. Bend at the hips and knees at the same time.",
+      "Keep your elbows up and your torso upright.",
+      "Lower until your thighs are parallel to the floor, or slightly below.",
+      "Push through the middle of your foot and stand tall.",
+    ],
+    film: "Side view only: camera at hip height, 2–3 m away, with your whole body and your feet in frame.",
+  },
+  bulgarian: {
+    name: "Bulgarian split squat", move: "lunge",
+    flexion: "Full depth is the front knee at 90° or less. Your front thigh is parallel to the floor. Your back knee drops toward the floor.",
+    checklist: [
+      "Flexion point: front knee at 90° or less",
+      "Front heel stays down",
+      "Torso tall, slight forward lean",
+      "Back knee drops straight down",
+      "Front knee in line with the toes",
+    ],
+    setup: [
+      "Stand about two steps in front of a bench. Rest the top of your back foot on it.",
+      "Keep your weight through your whole front foot.",
+      "Bend your front knee and lower straight down.",
+      "Keep your front knee in line with your toes.",
+      "Lower until your front thigh is parallel to the floor.",
+      "Push through your front foot to come back up. Do all reps on one leg, then switch.",
+    ],
+    film: "Side view only: camera at hip height, with your working (front) leg nearer the camera and both feet in frame.",
+  },
+};
+
+// How every sample picker groups them: the 7 major movements on their own, then the rest by Push, Pull, Hinge, Squat.
+export const SAMPLE_GROUPS = [
+  { id: "major", name: "The 7 major movements", note: "recommended to master these first", keys: GUIDE_ORDER },
+  { id: "push", name: "Push", keys: ["bench", "incline", "dbpress", "dip"] },
+  { id: "pull", name: "Pull", keys: ["pulldown", "cablerow", "dbrow", "invrow"] },
+  { id: "hinge", name: "Hinge", keys: ["rdl", "hipthrust", "goodmorning"] },
+  { id: "squat", name: "Squat", keys: ["goblet", "fsquat", "bulgarian"] },
+];
+export const SAMPLE_KEYS = SAMPLE_GROUPS.flatMap((g) => g.keys);
+const GROUP_OF = {}; SAMPLE_GROUPS.forEach((g) => g.keys.forEach((k) => { GROUP_OF[k] = g; }));
+const built = {};
+// Everything a sample needs, by key (one of the 7, or one of MORE): its movement's joint, direction and muscles,
+// with its own name, standard, checklist, setup and filming tip. major: one of the 7. group: where pickers list it.
+export function sampleOf(key) {
+  if (built[key]) return built[key];
+  if (GUIDE[key]) return (built[key] = Object.assign({}, GUIDE[key], { key, move: key, major: true, group: "major" }));
+  const x = MORE[key], base = x && GUIDE[x.move];
+  if (!base || !GROUP_OF[key]) return null;
+  return (built[key] = Object.assign({ joint: base.joint, angle: base.angle, dir: base.dir, open: !!base.open, muscles: base.muscles }, x,
+    { key, major: false, group: GROUP_OF[key].id, groupName: GROUP_OF[key].name, of: base.name }));
+}
+
+// Why these 7: shown only in the portal FormTrackCheck.Ai tab (and the IG carousel).
 export const WHY = {
   title: "Why the 7 major movements, from the side",
   lede: "Master the form on the 7 major movements and you unlock the fundamentals of every other exercise. They're your gateway to all of it.",
   points: [
     ["The 7 major movements", "They're the fundamentals. They're compound movements: each one works several muscles at once. The position you learn in each one prepares you for other exercises for the same muscles. Train them well, and in the long run you build a well-rounded physique."],
-    ["The side view", "From the side, PerfectForm.Ai can track the joints that show if you get the full stimulus. Lower body: hips, knees and ankles. Upper body: shoulders, elbows and wrists. Every movement: your torso."],
+    ["The side view", "From the side, FormTrackCheck.Ai can track the joints that show if you get the full stimulus. Lower body: hips, knees and ankles. Upper body: shoulders, elbows and wrists. Every movement: your torso."],
     ["Full depth and full extension", "Lower to full depth and finish at full extension on every rep. This gives the muscle its full stimulus through your full range of motion (ROM). If you cut a rep short, you lose part of that stimulus."],
   ],
 };

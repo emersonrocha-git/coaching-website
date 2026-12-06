@@ -1,8 +1,8 @@
 // Gym terms with a short, plain definition. glossify(root) underlines the first use of each term in a card or section
 // (dotted, subtle) and shows the definition on hover, focus or tap, in one shared tooltip (#gloss-tip).
 // glossObserve(root) does the same for content that is added later (the movement guide, the member tab).
-// No dependencies. Styles: the .term / #gloss-tip rules in app/styles.css (copied into index.html and
-// perfectform.html, which don't load that stylesheet).
+// No dependencies. Styles: the .term / #gloss-tip rules in app/styles.css (copied into index.html, which doesn't
+// load that stylesheet).
 
 // Term (shown in bold in the tooltip) → definition. One sentence, general audience.
 export const GLOSSARY = {

@@ -387,7 +387,7 @@ end $$;
 grant select, insert, update, delete on public.client_profiles to authenticated;
 
 -- ---------------------------------------------------------------- RIG free analysis (same as rig-demo.sql)
--- One PerfectForm.Ai exercise analysis per email before subscribing (/rig/try). api/rig-demo.js writes here
+-- One FormTrackCheck.Ai exercise analysis per email before subscribing (/rig/try). api/rig-demo.js writes here
 -- with the service key; emails are lower-cased and trimmed. The analysis runs on the visitor's own
 -- device, so no video is stored. Only the coach can read these rows (Table Editor -> rig_demos).
 create table if not exists public.rig_demos (
@@ -412,7 +412,7 @@ grant select, insert, update, delete on public.rig_demos to authenticated;
 grant select, insert, update, delete on public.rig_demos to service_role;
 
 -- ---------------------------------------------------------------- program builder (supabase/program.sql)
--- One row per PerfectForm.Ai program build attempt, written by api/program.js with the service key, so the
+-- One row per FormTrackCheck.Ai program build attempt, written by api/program.js with the service key, so the
 -- daily limit also counts failed builds and parallel requests can't slip past it. Only the coach can read them.
 create table if not exists public.program_builds (
   id          uuid primary key default gen_random_uuid(),

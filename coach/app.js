@@ -5,7 +5,7 @@
   var root = document.getElementById("app");
   var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], leads = [], leadsMissing = false, view = "client", unread = {}, openThread = null;
   var LIVE = ["trialing", "active", "past_due"];
-  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "PerfectForm.Ai"], ["details", "Details"]];
+  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "FormTrackCheck.Ai"], ["details", "Details"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   async function start() {
@@ -33,7 +33,7 @@
   }
   function totalUnread() { return Object.keys(unread).reduce(function (n, k) { return n + unread[k]; }, 0); }
   function updateBadges() {
-    var b = document.getElementById("inbox-btn"); if (b) b.textContent = view === "msgs" ? "Back to clients" : "Messages" + (totalUnread() ? " (" + totalUnread() + " new)" : "");
+    var b = document.getElementById("inbox-btn"); if (b) setTile(b, totalUnread());
     var t = document.querySelector('.tab[data-tab="messages"]'); if (t && cur) t.textContent = "Messages" + (unread[cur.id] ? " (" + unread[cur.id] + ")" : "");
     document.title = (totalUnread() ? "(" + totalUnread() + ") " : "") + "Coach Dashboard · Emerson Rocha Performance";
   }
@@ -65,28 +65,57 @@
   }
   async function refresh() { await loadClient(); render(); }
 
+  // One of the coach's inboxes on the top card: what it is, how many, and what the number counts ("new", "this
+  // week"). It opens that list; the open one shows pressed, and a second tap goes back to the clients.
+  // spoken: the fuller name a screen reader says, where the label on the tile is short.
+  var CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  function tile(id, key, label, n, sub, open, spoken) {
+    var b = h("button", { id: id, class: "inbox-tile", type: "button", "data-name": spoken || label, "data-sub": sub, "aria-pressed": String(view === key), onclick: open },
+      h("span", { text: label }), h("b"), h("small", { text: sub }));
+    return setTile(b, n);
+  }
+  function setTile(b, n) {
+    b.querySelector("b").textContent = String(n); b.classList.toggle("zero", !n);
+    b.setAttribute("aria-label", b.getAttribute("data-name") + ": " + n + " " + b.getAttribute("data-sub"));
+    return b;
+  }
+  // What the client list says after a name, shown for the client that is open
+  function flags() {
+    if (!cur) return null;
+    var f = []; if (!cur.user_id) f.push("Not signed in yet"); if (!cur.active) f.push("Inactive");
+    return f.length ? h("p", { class: "client-flags" }, f.map(function (t) { return h("span", { class: "pill", text: t }); })) : null;
+  }
+
   function render() {
     function opt(c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.plan === "rig" && LIVE.indexOf(c.sub_status) < 0 ? " (ended)" : "") + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }
     var coaching = clients.filter(function (c) { return c.plan !== "rig"; }), rigs = clients.filter(function (c) { return c.plan === "rig"; });
     // coaching clients first; RIG members ($19.99, AI only) in their own group so they don't bury them
-    var picker = h("select", { id: "client-picker", "aria-label": "Client" }, rigs.length ? [h("optgroup", { label: "Coaching" }, coaching.map(opt)), h("optgroup", { label: "PerfectForm.Ai members" }, rigs.map(opt))] : coaching.map(opt));
+    var picker = h("select", { id: "client-picker", "aria-label": "Switch client" }, rigs.length ? [h("optgroup", { label: "Coaching" }, coaching.map(opt)), h("optgroup", { label: "FormTrackCheck.Ai members" }, rigs.map(opt))] : coaching.map(opt));
     picker.addEventListener("change", async function () { window.MSPLoader && MSPLoader.show(); cur = clients.find(function (c) { return c.id === picker.value; }); store("msp-coach-client", cur.id); await loadClient(); render(); window.MSPLoader && MSPLoader.hide(420); });
-    var head = h("div", { class: "card" },
-      h("div", { class: "card-head" }, h("div", null, h("p", { class: "eyebrow", text: "Coach dashboard" }), h("h1", { text: cur ? cur.full_name : "Add your first client" }), detailsLine()),
-        h("span", { class: "muted mono", text: clients.length + " client" + (clients.length === 1 ? "" : "s") })),
-      clients.length ? h("label", { class: "f" }, "Client", picker) : null, cur && cur.plan === "rig" ? rigCard() : null, addClientForm());
+    // Top card. First the coach's three inboxes, each a count that opens its list. Then the open client: how many
+    // there are, Switch and Add, the name and their details, directly above that client's tabs. With a list open the
+    // client part steps aside and "Back to clients" brings it back.
+    function go(v, before) { return async function () { window.MSPLoader && MSPLoader.flash(); if (before && view !== v) await before(); view = view === v ? "client" : v; render(); }; }
     var newCount = apps.filter(function (x) { return x.status === "new"; }).length;
     var weekLeads = leads.filter(function (l) { return Date.now() - new Date(l.created_at).getTime() < 7 * 864e5; }).length;
-    head.appendChild(h("div", { class: "actions" },
-      h("button", { class: "btn" + (view === "apps" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "apps" ? "client" : "apps"; render(); } },
-        view === "apps" ? "Back to clients" : "Applications" + (newCount ? " (" + newCount + " new)" : "")),
-      h("button", { id: "leads-btn", class: "btn" + (view === "leads" ? "" : " ghost"), type: "button", onclick: async function () { window.MSPLoader && MSPLoader.flash(); if (view !== "leads") await loadLeads(); view = view === "leads" ? "client" : "leads"; render(); } },
-        view === "leads" ? "Back to clients" : "Free analysis leads" + (weekLeads ? " (" + weekLeads + " this week)" : "")),
-      h("button", { id: "inbox-btn", class: "btn" + (view === "msgs" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "msgs" ? "client" : "msgs"; render(); } },
-        view === "msgs" ? "Back to clients" : "Messages" + (totalUnread() ? " (" + totalUnread() + " new)" : "")),
-      h("button", { class: "btn" + (view === "changelog" ? "" : " ghost"), type: "button", onclick: function () { window.MSPLoader && MSPLoader.flash(); view = view === "changelog" ? "client" : "changelog"; render(); } },
-        view === "changelog" ? "Back to clients" : "Changelog"),
-      MSPMessages.notifyButton()));
+    var atClients = view === "client", add = atClients ? addClientForm() : null;
+    var notif = MSPMessages.notifyButton(); if (notif) notif.classList.add("dash-notify"); // offered once, under the counts
+    var head = h("div", { class: "card dash" },
+      h("div", { class: "dash-row" }, h("p", { class: "eyebrow", text: "Coach dashboard" }),
+        atClients ? h("button", { class: "btn ghost small", type: "button", onclick: go("changelog") }, "Changelog")
+          : h("button", { class: "btn small", type: "button", onclick: go(view) }, "Back to clients")),
+      h("div", { class: "inbox" },
+        tile(null, "apps", "Applications", newCount, "new", go("apps")),
+        tile("leads-btn", "leads", "Leads", weekLeads, "this week", go("leads", loadLeads), "Free analysis leads"),
+        tile("inbox-btn", "msgs", "Messages", totalUnread(), "new", go("msgs"))),
+      notif,
+      atClients ? h("div", { class: "dash-client" },
+        h("div", { class: "dash-row" }, h("p", { class: "eyebrow", text: clients.length ? clients.length + " client" + (clients.length === 1 ? "" : "s") : "Clients" }),
+          clients.length ? h("div", { class: "dash-tools" },
+            clients.length > 1 ? h("label", { class: "btn ghost small client-switch" }, "Switch", h("span", { class: "chev", "aria-hidden": "true", html: CHEV }), picker) : null,
+            add.btn) : null),
+        h("h1", { text: cur ? cur.full_name : "Add your first client" }),
+        flags(), detailsLine(), cur && cur.plan === "rig" ? rigCard() : null, add.form) : null);
     var main = h("main", { class: "wrap" }, head);
     openThread = null;
     if (view === "apps") { main.appendChild(appsView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
@@ -114,7 +143,7 @@
     var first = cur.sub_status === "trialing" && cur.trial_ends_at ? cur.trial_ends_at : null, end = first || cur.period_ends_at;
     var when = end ? (cur.cancel_at_period_end ? "ends " : first ? "first payment " : "renews ") + M.fmtDate(end.slice(0, 10)) : "";
     var btn = h("button", { class: "btn small", type: "button", onclick: async function () {
-      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 PerfectForm.Ai subscription is cancelled now (coaching includes PerfectForm.Ai). Set up their coaching billing as usual.")) return;
+      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 FormTrackCheck.Ai subscription is cancelled now (coaching includes FormTrackCheck.Ai). Set up their coaching billing as usual.")) return;
       btn.disabled = true;
       try {
         if (M.base) throw new Error("Not available in the demo.");
@@ -122,11 +151,11 @@
         var r = await fetch("/api/member-upgrade", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ client_id: cur.id }) });
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) throw new Error(j.error || "Error " + r.status);
-        M.toast(cur.full_name.split(" ")[0] + " is now a coaching client" + (j.canceled ? "; PerfectForm.Ai billing cancelled." : "."));
+        M.toast(cur.full_name.split(" ")[0] + " is now a coaching client" + (j.canceled ? "; FormTrackCheck.Ai billing cancelled." : "."));
         await loadClients(); cur = clients.find(function (c) { return c.id === cur.id; }) || cur; render();
       } catch (ex) { btn.disabled = false; M.toast(ex.message); }
     } }, "Move to coaching");
-    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "PerfectForm.Ai" }), " Self-guided member · $19.99/mo · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
+    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "FormTrackCheck.Ai" }), " Self-guided member · $19.99/mo · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
   }
 
   // The changelog is private: /api/changelog sends it only to the signed-in coach.
@@ -190,20 +219,20 @@
     return card;
   }
 
-  // ---------- Free analysis leads: emails entered at /rig/try for one free PerfectForm.Ai analysis (rig_demos).
+  // ---------- Free analysis leads: emails entered at /rig/try for one free FormTrackCheck.Ai analysis (rig_demos).
   // The video never leaves their device, so all that's saved is the email, the dates and the exercise.
   function memberStatus(em) {
     em = String(em || "").toLowerCase();
     var c = clients.find(function (x) { return String(x.email || "").toLowerCase() === em; });
     if (!c) return null;
-    if (c.plan === "rig") return LIVE.indexOf(c.sub_status) >= 0 ? ["PerfectForm.Ai member", true] : ["PerfectForm.Ai, ended", false];
+    if (c.plan === "rig") return LIVE.indexOf(c.sub_status) >= 0 ? ["FormTrackCheck.Ai member", true] : ["FormTrackCheck.Ai, ended", false];
     return c.active ? ["Coaching client", true] : ["Coaching, inactive", false];
   }
   function leadsView() {
     var joined = leads.filter(function (l) { var m = memberStatus(l.email); return m && m[1]; }).length;
     var card = h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Free analysis leads" }),
         h("span", { class: "muted mono", text: leads.length + " total · " + joined + " joined" })),
-      h("p", { class: "muted", text: "People who entered their email on the free analysis page (/rig/try) to run PerfectForm.Ai once. The video stays on their device, so only the email, the dates and the exercise are saved. The page tells them the email is kept so it stays one free analysis per email." }));
+      h("p", { class: "muted", text: "People who entered their email on the free analysis page (/rig/try) to run FormTrackCheck.Ai once. The video stays on their device, so only the email, the dates and the exercise are saved. The page tells them the email is kept so it stays one free analysis per email." }));
     if (leadsMissing) { card.appendChild(h("p", { class: "trial-note", role: "status", text: "Free analysis leads need supabase/rig-demo.sql. Run it once in the Supabase SQL editor and they show up here." })); return card; }
     if (!leads.length) { card.appendChild(h("div", { class: "empty", text: "No free analyses yet. They show up here as soon as someone enters their email on the free analysis page." })); return card; }
     // one row per lead: email, then requested / used (+ exercise); membership on the right
@@ -217,10 +246,10 @@
     return card;
   }
 
+  // The button that opens the add-a-client form, and the form. Open from the start while there are no clients.
   function addClientForm() {
     var name = h("input", { id: "new-name", placeholder: "Full name", autocomplete: "off" }), mail = h("input", { id: "new-email", type: "email", placeholder: "client@email.com", autocomplete: "off" });
-    var det = h("details", { open: !clients.length }, h("summary", { class: "muted", style: "cursor:pointer;font-weight:600" }, "Add a client"),
-      h("form", { class: "list", style: "margin-top:12px", onsubmit: async function (e) {
+    var form = h("form", { class: "list add-client", hidden: clients.length > 0, onsubmit: async function (e) {
         e.preventDefault();
         var em = mail.value.trim().toLowerCase();
         if (!name.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return M.toast("Enter a name and a valid email.");
@@ -231,8 +260,11 @@
         } catch (ex) { M.toast(/duplicate/.test(ex.message) ? "That email is already a client." : ex.message); }
       } }, h("div", { class: "row" }, h("label", { class: "f" }, "Name", name), h("label", { class: "f" }, "Email", mail)),
         h("p", { class: "muted", text: "They create their login at emersonrochaperformance.com/login with this email (password + authenticator app). You can log sessions for them right away." }),
-        h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Add client"))));
-    return det;
+        h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Add client")));
+    var btn = h("button", { class: "btn ghost small", type: "button", "aria-expanded": "false", onclick: function () {
+      form.hidden = !form.hidden; btn.setAttribute("aria-expanded", String(!form.hidden)); if (!form.hidden) name.focus();
+    } }, "Add a client");
+    return { btn: btn, form: form };
   }
 
   // ---------- Log workout (shared form in app/views.js)
@@ -258,7 +290,7 @@
     data.routines.concat([{ id: null, name: "", body: "" }]).forEach(function (r) {
       var ai = r.id ? MSPRoutines.aiMeta(r.body) : null;
       p.appendChild(MSPRoutines.editor({ routine: r, workouts: data.workouts,
-        note: ai ? "Built by PerfectForm.Ai from " + cur.full_name.split(" ")[0] + "'s answers" + (MSPRoutines.aiSummary(ai.q) ? ": " + MSPRoutines.aiSummary(ai.q) : "") + (ai.q && ai.q.notes ? ". In their words: \u201c" + ai.q.notes + "\u201d" : "") + ". Save a change and it becomes your routine." : "",
+        note: ai ? "Built by FormTrackCheck.Ai from " + cur.full_name.split(" ")[0] + "'s answers" + (MSPRoutines.aiSummary(ai.q) ? ": " + MSPRoutines.aiSummary(ai.q) : "") + (ai.q && ai.q.notes ? ". In their words: \u201c" + ai.q.notes + "\u201d" : "") + ". Save a change and it becomes your routine." : "",
         onSave: async function (name, body) {
           if (r.id) M.check(await sb.from("routines").update({ name: name, body: body, updated_at: new Date().toISOString() }).eq("id", r.id));
           else M.check(await sb.from("routines").insert({ client_id: cur.id, name: name, body: body, position: data.routines.length }));
@@ -336,7 +368,7 @@
     return card;
   }
 
-  // Videos waiting for a review (coaching clients only: RIG members get PerfectForm.Ai, no coach review).
+  // Videos waiting for a review (coaching clients only: RIG members get FormTrackCheck.Ai, no coach review).
   // A client can turn the review off for a video (tracking.coach_review === false); those aren't counted.
   function toReview() { return cur && cur.plan !== "rig" ? (data.videos || []).filter(function (v) { return v.status !== "reviewed" && !(v.tracking && v.tracking.coach_review === false); }).length : 0; }
   // Form videos: the ones to review first, then the rest; recording a set for the client is folded away below.
@@ -360,7 +392,7 @@
   function detailsLine() {
     if (!cur || !data.logs) return null;
     var line = MSPProfile.summary(data.profile, data.logs);
-    return h("p", { class: "muted pf-summary" }, line ? line + " · " : "No client details yet. ", h("button", { class: "linkish", type: "button", onclick: function () { tab = "details"; store("msp-coach-tab", tab); view = "client"; render(); } }, line ? "Details" : "Add them"));
+    return h("p", { class: "muted pf-summary" }, line ? line.split(" · ").reduce(function (a, t) { return a.concat(h("span", { text: t + " ·" }), " "); }, []) : "No client details yet. ", h("button", { class: "linkish", type: "button", onclick: function () { tab = "details"; store("msp-coach-tab", tab); view = "client"; render(); } }, line ? "Details" : "Add them"));
   }
 
   start();

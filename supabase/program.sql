@@ -1,4 +1,4 @@
--- PerfectForm.Ai program builder: one row per build attempt, so the daily limit also counts builds that
+-- FormTrackCheck.Ai program builder: one row per build attempt, so the daily limit also counts builds that
 -- failed after Claude was called, and two requests at the same moment can't both get past it.
 -- Run after schema.sql and rig.sql. Safe to run again. Also included in setup-all-in-one.sql.
 --

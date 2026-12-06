@@ -1,4 +1,5 @@
-// PerfectForm.Ai sample videos: an illustrated side view of each of the 7 movements, drawn in SVG in the same style
+// FormTrackCheck.Ai sample videos: an illustrated side view of each of the 7 movements, and of more exercises that
+// follow them (grouped by Push, Pull, Hinge and Squat in app/move-guide.js), drawn in SVG in the same style
 // as the homepage cause-and-effect figure. Every loop is 3 reps that reach (or pass) the optimal flexion point from
 // app/move-guide.js. Drawn twice: without the rig (just the athlete) and with the rig (measured bones, joints, the
 // angle wedge, the full-depth guide, and the app's HUD and rep banner, all inside the SVG).
@@ -9,11 +10,12 @@
 //   mountDemo(container, key, { rig, autoplay }) -> { setRig, play, pause, destroy }
 
 const NS = "http://www.w3.org/2000/svg", RAD = Math.PI / 180;
-export const DEMO_KEYS = ["squat", "hinge", "lunge", "hpush", "vpush", "hpull", "vpull"];
+export const DEMO_MAJOR = ["squat", "hinge", "lunge", "hpush", "vpush", "hpull", "vpull"];
 
 // tempo of every rep: down to the flexion point, pause there, back up, short rest at the top
 const DOWN = 1.2, HOLD = .3, UP = 1.0, REST = .5, REP = DOWN + HOLD + UP + REST, REPS = 3;
 export const DEMO_DURATION = REP * REPS; // 9 s per loop
+export const DEMO_REP = REP; // seconds per rep at normal speed
 // the flexion-point frame of rep 1 (middle of the pause at the bottom): used for posters and reduced motion
 export const DEMO_STILL_T = 1.35; // DOWN + HOLD / 2
 
@@ -66,7 +68,23 @@ function body(o) { // standard near-side body
   return f;
 }
 
-const NAMES = { squat: "Squat", hinge: "Deadlift", lunge: "Lunge", hpush: "Push-up", vpush: "Overhead press", hpull: "Bent-over row", vpull: "Pull-up" };
+// equipment. A dumbbell seen from the side (handle along angle a); end-on it's a small plate().
+function dumbbell(c, a) {
+  const p = pol(c, a, 13), q = pol(c, a + 180, 13), head = (x) => ({ t: "c", c: x, r: 9, fill: PLATE, stroke: PLATE_O, sw: 1.5 });
+  return [{ t: "l", p, q, w: 5, c: STEEL }, head(p), head(q)];
+}
+// a bench or box behind the athlete: a pad with its top at height top, from x0 to x1, on legs
+function bench(x0, x1, top, legs) {
+  const y = top + 7;
+  return [...(legs || [x0 + 16, x1 - 16]).map((x) => ({ t: "l", p: [x, y], q: [x, 2], w: 7, c: "#2C2C2C" })), { t: "l", p: [x0 + 7, y], q: [x1 - 7, y], w: 14, c: PLATE }];
+}
+const grip = (c) => ({ t: "c", c, r: 5.5, fill: STEEL, stroke: "#8A8A8A", sw: 1.2 }); // a bar or handle seen end-on
+const cable = (p, q) => ({ t: "l", p, q, w: 2.2, c: "#8A8A8A" });
+
+const NAMES = { squat: "Squat", hinge: "Deadlift", lunge: "Lunge", hpush: "Push-up", vpush: "Overhead press", hpull: "Bent-over row", vpull: "Pull-up",
+  bench: "Bench press", incline: "Incline dumbbell press", dbpress: "Dumbbell shoulder press", dip: "Dip", pulldown: "Lat pulldown", cablerow: "Seated cable row",
+  dbrow: "One-arm dumbbell row", invrow: "Inverted row", rdl: "Romanian deadlift", hipthrust: "Hip thrust", goodmorning: "Good morning", goblet: "Goblet squat",
+  fsquat: "Front squat", bulgarian: "Bulgarian split squat" };
 const MOVES = {
   squat: {
     joint: "Knee", std: 90, open: false, guide: "parallel", bottoms: [62, 60, 64], floorY: 392,
@@ -169,7 +187,199 @@ const MOVES = {
       };
     },
   },
+
+  /* ----- more exercises, each read like its movement (same joint, same standard; hinges that stop higher: 110°) ----- */
+  bench: { // barbell bench press: the forearm stays vertical, the bar comes down to the lower chest
+    joint: "Elbow", std: 90, open: false, guide: "ghost", bottoms: [50, 48, 52], floorY: 392,
+    // elbows about 45° from the body, so the upper arm reads shorter from the side at the bottom
+    pose(d, b) {
+      const H = [-60, -89], S = [32, -89], A = [-150, 0], K = ik(H, A, TH, SH, 1), hd = pol(S, -6, NK);
+      const Eb = [S[0] - 50 * sin(b), S[1] + 50 * cos(b)], W = lerpP(add(S, [-2, -117]), add(Eb, [0, -FA]), d);
+      const El = ik(S, W, lerp(UA, 50, d), FA, -1);
+      return {
+        back: bench(-94, 86, -70),
+        flesh: body({ A, heel: add(A, [7, 1]), toe: add(A, [-29, 2]), K, H, S, hd, El, W }), head: hd,
+        equip: plate(W, 28), tri: [S, El, W], dim: [[H, S], [K, H], [A, K]], dimJ: [H, K, A],
+      };
+    },
+  },
+  incline: { // incline dumbbell press: back on a 40° bench, the dumbbells go straight up over the shoulders
+    joint: "Elbow", std: 90, open: false, guide: "ghost", bottoms: [58, 56, 60], floorY: 392,
+    pose(d, b) {
+      const H = [-50, -84], S = pol(H, -40, TO), A = [-138, 0], K = ik(H, A, TH, SH, 1), hd = pol(S, -46, NK);
+      const Eb = [S[0] - 44 * sin(b), S[1] + 44 * cos(b)], W = lerpP(add(S, [0, -117]), add(Eb, [0, -FA]), d);
+      const El = ik(S, W, lerp(UA, 44, d), FA, -1), P0 = pol(pol(H, 50, 27), 140, 4), P1 = pol(pol(S, 50, 27), -40, 40);
+      return {
+        back: [{ t: "l", p: [P1[0] - 12, P1[1] + 16], q: [P1[0] - 12, 2], w: 7, c: "#2C2C2C" }, { t: "l", p: [-92, -52], q: [-92, 2], w: 7, c: "#2C2C2C" },
+          { t: "l", p: P0, q: P1, w: 14, c: PLATE }, { t: "l", p: [-106, -58], q: [-44, -58], w: 14, c: PLATE }],
+        flesh: body({ A, heel: add(A, [7, 1]), toe: add(A, [-29, 2]), K, H, S, hd, El, W }), head: hd,
+        equip: plate(W, 13), tri: [S, El, W], dim: [[H, S], [K, H], [A, K]], dimJ: [H, K, A],
+      };
+    },
+  },
+  dbpress: { // seated dumbbell shoulder press, back against the pad: elbows out to the side, so the upper arm reads short
+    joint: "Elbow", std: 90, open: false, guide: "ghost", bottoms: [46, 44, 48], floorY: 392, noCap: true,
+    pose(d, b) {
+      const H = [0, -82], K = [80, -78], A = [82, 0], S = [-2, -174], hd = pol(S, -88, NK);
+      const Eb = [S[0] + 36 * sin(b), S[1] + 36 * cos(b)], El = lerpP(add(S, [2, -UA]), Eb, d), W = pol(El, -90 - lerp(5, 0, d), FA);
+      return {
+        back: [{ t: "l", p: [-24, -50], q: [-24, 2], w: 7, c: "#2C2C2C" }, { t: "l", p: [44, -50], q: [44, 2], w: 7, c: "#2C2C2C" },
+          { t: "l", p: [-32, -72], q: [-32, -196], w: 12, c: PLATE }, { t: "l", p: [-30, -57], q: [50, -57], w: 14, c: PLATE }],
+        flesh: body({ A, heel: [75, 1], toe: [111, 2], K, H, S, hd, El, W }), head: hd,
+        equip: plate(W, 13), tri: [S, El, W], dim: [[A, K], [K, H], [H, S]], dimJ: [A, K, H],
+      };
+    },
+  },
+  dip: { // parallel-bar dip: the forearm stays over the hand, the shoulders drop to elbow level
+    joint: "Elbow", std: 90, open: false, guide: "ghost", bottoms: [78, 75, 80], floorY: 392,
+    pose(d, b) {
+      const W = [0, -170], f = lerp(3, 14, d), a = lerp(172, b, d), El = pol(W, -90 - f, FA), S = pol(El, 90 - f - a, UA);
+      const l = lerp(8, 26, d), H = pol(S, 90 + l, TO), K = pol(H, 84, TH), A = pol(K, 150, SH), T = pol(A, 172, 22), hd = pol(S, -90 + lerp(4, 16, d), NK);
+      return {
+        back: [{ t: "l", p: [72, -160], q: [72, 2], w: 10, c: "#2C2C2C" }, { t: "l", p: [-46, -163], q: [86, -163], w: 7, c: PLATE }],
+        flesh: [["foot", A, T, WD.foot], ...body({ A, K, H, S, hd, El, W }), ["hand", W, add(W, [9, 0]), 9]], head: hd,
+        equip: [], tri: [S, El, W], dim: [[S, H], [H, K], [K, A]], dimJ: [H, K, A],
+      };
+    },
+  },
+  pulldown: { // lat pulldown: thighs under the pad, the bar goes from arms straight overhead down to the upper chest
+    joint: "Elbow", std: 170, open: true, guide: "ghost", bottoms: [175, 177, 174], floorY: 392,
+    pose(d, b) {
+      const H = [0, -82], K = [80, -78], A = [78, 0];
+      const at = (x) => { const l = lerp(14, 3, x), S = pol(H, -90 - l, TO); return { l, S, W: lerpP(add(S, [24, -8]), pol(S, -83, reach(b)), x) }; };
+      const { l, S, W } = at(d), e = at(1), e1 = dir(e.W, ik(e.S, e.W, UA, FA, 1)), hd = pol(S, -90 - l * .5 - lerp(8, 0, d), NK);
+      // wide grip: the forearm stays close to the cable's line, the elbows travel out and down (so the upper arm reads shorter mid-rep)
+      const El = pol(W, lerp(96, e1, d) - 17 * sin(180 * d), FA);
+      return {
+        back: [{ t: "l", p: [122, -344], q: [122, 2], w: 11, c: "#2C2C2C" }, { t: "l", p: [8, 2], q: [122, 2], w: 6, c: "#2C2C2C" }, { t: "l", p: [8, -50], q: [8, 2], w: 8, c: "#2C2C2C" },
+          { t: "l", p: [14, -342], q: [122, -342], w: 7, c: PLATE }, { t: "l", p: [62, -106], q: [122, -106], w: 5, c: PLATE }, cable(W, [18, -338]),
+          { t: "l", p: [-30, -57], q: [44, -57], w: 14, c: PLATE }],
+        flesh: body({ A, heel: [71, 1], toe: [107, 2], K, H, S, hd, El, W }), head: hd,
+        equip: [{ t: "c", c: [62, -106], r: 10, fill: PLATE, stroke: PLATE_O, sw: 1.5 }, grip(W)],
+        tri: [S, El, W], dim: [[S, H], [H, K], [K, A]], dimJ: [H, K, A],
+      };
+    },
+  },
+  cablerow: { // seated cable row: feet on the plate, the handle goes from arms straight to the lower ribs
+    joint: "Elbow", std: 170, open: true, guide: "ghost", bottoms: [175, 176, 174], floorY: 372,
+    pose(d, b) {
+      const H = [0, -48], A = [146, -36], K = ik(H, A, TH, SH, -1), l = lerp(-6, 9, d), S = pol(H, -90 + l, TO), hd = pol(S, -90 + l * .5, NK);
+      const W = lerpP(add(H, [30, -48]), pol(S, 20, reach(b)), d), El = ik(S, W, UA, FA, 1);
+      return {
+        back: [{ t: "l", p: [192, -150], q: [192, 2], w: 12, c: "#2C2C2C" }, { t: "l", p: [164, -40], q: [164, 2], w: 7, c: "#2C2C2C" }, cable(W, [188, -100]),
+          { t: "l", p: [158, -18], q: [172, -74], w: 7, c: PLATE }, ...bench(-36, 62, -30)],
+        flesh: body({ A, heel: add(A, [-2, 8]), toe: add(A, [12, -30]), K, H, S, hd, El, W }), head: hd,
+        equip: [grip(W)], tri: [S, El, W], dim: [[S, H], [H, K], [K, A]], dimJ: [H, K, A],
+      };
+    },
+  },
+  dbrow: { // one-arm dumbbell row: far knee and hand on the bench, back level, the near arm rows
+    joint: "Elbow", std: 170, open: true, guide: "ghost", bottoms: [175, 177, 174], floorY: 392,
+    pose(d, b) {
+      const A = [0, 0], K = [8, -77.6], H = [-10, -155.5], S = pol(H, -8, TO), hd = pol(S, -14, NK);
+      const W = lerpP(add(S, [-34, 30]), pol(S, 92, reach(b)), d), El = ik(S, W, UA, FA, 1);
+      const Kf = add(H, [43, 67.5]), Af = add(Kf, [-77.5, 6]), Ef = add(S, [3, 44]), Wf = add(S, [6, 86]);
+      return {
+        back: bench(-62, 114, -76),
+        far: [["fthigh", H, Kf, WD.thigh], ["fshin", Kf, Af, WD.shin], ["ffoot", Af, add(Af, [-20, 8]), WD.foot], ["fua", S, Ef, WD.ua], ["ffa", Ef, Wf, WD.fa]],
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W }), head: hd,
+        equip: dumbbell(W, 0), tri: [S, El, W], dim: [[S, H], [H, K], [K, A]], dimJ: [H, K, A],
+      };
+    },
+  },
+  invrow: { // inverted row under a bar at hip height: body one straight line, pivoting on the heels
+    joint: "Elbow", std: 170, open: true, guide: "ghost", bottoms: [175, 177, 174], floorY: 340,
+    pose(d, b) {
+      const B = [0, -160], A = [-201.8, -8], L = SH + TH + TO, TOP = 30.3, Sof = (th) => pol(A, -th, L);
+      let lo = 0, hi = TOP; // the body angle where the arms are straight (elbow at b)
+      for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (dist(Sof(m), B) > reach(b)) lo = m; else hi = m; }
+      const th = lerp(TOP, (lo + hi) / 2, d), K = pol(A, -th, SH), H = pol(K, -th, TH), S = pol(H, -th, TO), hd = pol(S, -th - 14, NK);
+      const El = ik(S, B, lerp(34, UA, d), FA, -1); // wide grip: the upper arm reads short when the chest is at the bar
+      return {
+        back: [{ t: "l", p: [120, -196], q: [120, 2], w: 11, c: "#2C2C2C" }, { t: "l", p: B, q: [120, -160], w: 6, c: PLATE }],
+        flesh: [["foot", add(A, [-3, 9]), pol(A, -100, 24), WD.foot], ...body({ A, K, H, S, hd, El, W: B }), ["hand", B, B, 13]], head: hd,
+        equip: [grip(B)], tri: [S, El, B], dim: [[A, K], [K, H], [H, S]], dimJ: [A, K, H],
+      };
+    },
+  },
+  rdl: { // Romanian deadlift: knees soft, hips straight back, the bar slides down the thighs to just below the knees
+    joint: "Hip", std: 110, open: false, guide: "ghost", labelSide: -1, bottoms: [-70, -66, -73], floorY: 392,
+    pose(d, yb) {
+      const A = [0, 0], BX = 10, s = lerp(1, -5, d), K = [SH * sin(s), -SH * cos(s)];
+      const y = lerp(-132, yb, d), sx = lerp(-6, 26, d), W = [BX, y], S = [BX + sx, y - Math.sqrt((UA + FA) ** 2 - sx * sx)];
+      const H = ik(K, S, TH, TO, -1), El = lerpP(S, W, UA / (UA + FA)), hd = pol(S, dir(H, S) - 6, NK);
+      return {
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W }), head: hd,
+        equip: plate(W, 32), tri: [K, H, S], dim: [[K, A], [S, El], [El, W]], dimJ: [A, El, W],
+      };
+    },
+  },
+  hipthrust: { // upper back on a bench, bar over the hips: the hips drop toward the floor, then drive up level with the knees
+    joint: "Hip", std: 110, open: false, guide: "ghost", bottoms: [40, 42, 39], floorY: 340,
+    pose(d, b) {
+      const A = [0, 0], S = [-172, -78], H = pol(S, lerp(1, b, d), TO), K = ik(A, H, SH, TH, 1);
+      const hd = pol(S, 180 + lerp(12, 34, d), NK), B = add(H, [6, -24]), El = add(lerpP(S, B, UA / (UA + FA)), [0, 8]);
+      return {
+        back: bench(-262, -150, -58),
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W: B }), head: hd,
+        equip: plate(B, 32), tri: [K, H, S], dim: [[K, A], [S, El], [El, B]], dimJ: [A, El, B],
+      };
+    },
+  },
+  goodmorning: { // bar on the upper back, knees soft, hips straight back until the torso is close to level
+    joint: "Hip", std: 110, open: false, guide: "ghost", labelSide: -1, bottoms: [66, 68, 64], floorY: 392,
+    pose(d, lb) {
+      const A = [0, 0], s = lerp(2, -6, d), { K, H } = leg(A, s, lerp(174, 156, d));
+      const l = lerp(5, lb, d), S = [H[0] + TO * sin(l), H[1] - TO * cos(l)], ta = dir(H, S), hd = pol(S, ta - 8, NK);
+      const B = pol(pol(S, ta + 180, 9), ta - 90, 16), El = pol(S, ta - 136, 44);
+      return {
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W: B }), head: hd,
+        equip: plate(B, 25), tri: [K, H, S], dim: [[K, A], [S, El], [El, B]], dimJ: [A, El, B],
+      };
+    },
+  },
+  goblet: { // goblet squat: the weight held at the chest keeps the torso more upright
+    joint: "Knee", std: 90, open: false, guide: "parallel", bottoms: [62, 60, 64], floorY: 392,
+    pose(d, b) {
+      const A = [0, 0], s = lerp(3, 28, d), { K, H } = leg(A, s, lerp(172, b, d));
+      const l = lerp(4, 24, d), S = [H[0] + TO * sin(l), H[1] - TO * cos(l)], hd = pol(S, -90 + l * .4, NK), ta = dir(H, S);
+      const W = pol(pol(S, ta + 180, 10), ta + 90, 28), El = pol(S, ta + 158, 50);
+      return {
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W }), head: hd,
+        equip: plate(W, 15), tri: [H, K, A], dim: [[S, H], [S, El], [El, W]], dimJ: [S, El, W],
+      };
+    },
+  },
+  fsquat: { // front squat: bar on the front of the shoulders, elbows high, torso upright
+    joint: "Knee", std: 90, open: false, guide: "parallel", bottoms: [62, 60, 64], floorY: 392,
+    pose(d, b) {
+      const A = [0, 0], s = lerp(3, 30, d), { K, H } = leg(A, s, lerp(172, b, d));
+      const Hb = leg(A, 30, b).H, lb = Math.asin(clamp(-Hb[0] / TO, 0, .95)) / RAD, l = lerp(4, lb, d);
+      const S = [H[0] + TO * sin(l), H[1] - TO * cos(l)], hd = pol(S, -90 + l * .4, NK), ta = dir(H, S);
+      const B = pol(pol(S, ta + 180, 6), ta + 90, 15), El = pol(S, ta + 102, 52);
+      return {
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W: B }), head: hd,
+        equip: plate(B, 27), tri: [H, K, A], dim: [[S, H], [S, El], [El, B]], dimJ: [S, El, B],
+      };
+    },
+  },
+  bulgarian: { // rear foot up on a bench, front foot planted: the hips drop straight down
+    joint: "Front knee", std: 90, open: false, guide: "parallel", bottoms: [82, 79, 81], floorY: 392,
+    pose(d, b) {
+      const A = [0, 0], Hb = leg(A, 88 - b, b).H, H = lerpP([-50, -146], Hb, d), K = ik(A, H, SH, TH, 1);
+      const Ab = [-178, -77], Tb = [-202, -73], Kb = ik(H, Ab, TH, SH, -1);
+      const l = lerp(4, 14, d), S = [H[0] + TO * sin(l), H[1] - TO * cos(l)], hd = pol(S, -90 + l * .6, NK);
+      const W = add(S, [lerp(2, 6, d), 114]), El = ik(S, W, UA, FA, 1);
+      return {
+        back: bench(-250, -162, -66),
+        far: [["bthigh", H, Kb, WD.thigh], ["bshin", Kb, Ab, WD.shin], ["bfoot", Ab, Tb, WD.foot]],
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W }), head: hd,
+        equip: dumbbell(W, 0), tri: [H, K, A], dim: [[S, H], [H, Kb], [Kb, Ab], [S, El], [El, W]], dimJ: [S, Kb, Ab, El],
+      };
+    },
+  },
 };
+export const DEMO_KEYS = Object.keys(MOVES);
 
 /* ---------- timeline ---------- */
 const ease = (x) => (1 - Math.cos(Math.PI * clamp(x, 0, 1))) / 2;
@@ -197,8 +407,8 @@ function info(key) { // per movement: the angle at the bottom of each rep, when 
     const p = m.pose(i / 10, b), pts = [];
     p.flesh.forEach((f) => { pts.push([f[1], f[3] / 2], [f[2], f[3] / 2]); });
     pts.push([p.head, HR]);
-    (p.equip || []).forEach((e) => { if (e.t === "c") pts.push([e.c, e.r]); });
-    (p.back || []).forEach((e) => { pts.push([e.p, e.w / 2], [e.q, e.w / 2]); });
+    (p.far || []).forEach((f) => { pts.push([f[1], f[3] / 2], [f[2], f[3] / 2]); });
+    (p.equip || []).concat(p.back || []).forEach((e) => { if (e.t === "c") pts.push([e.c, e.r]); else pts.push([e.p, e.w / 2], [e.q, e.w / 2]); });
     pts.forEach(([q, r]) => { x0 = Math.min(x0, q[0] - r); x1 = Math.max(x1, q[0] + r); y0 = Math.min(y0, q[1] - r); });
   }
   const top = 62, k = Math.min(1.12, 312 / (x1 - x0), (m.floorY - top) / (5 - y0)), cx = (x0 + x1) / 2;
@@ -206,11 +416,12 @@ function info(key) { // per movement: the angle at the bottom of each rep, when 
 }
 export function demoBottoms(key) { return info(key).bottoms.slice(); }
 // The measured joints [p, joint, q] and their angle at time t, in the drawing's coordinates (viewBox 0 0 360 450),
-// plus the floor line's height: used to line the sample up over a client's own video (app/align.js).
+// plus the floor line's height and how far into the rep the sample is (d: 0 at the top .. 1 at the flexion point):
+// used to line the sample up over a client's own video (app/align.js).
 export function demoTri(key, t) {
   const m = MOVES[key], inf = info(key), ph = phase(t), pose = m.pose(ph.d, m.bottoms[ph.rep - 1]);
   const Z = (p) => [180 + inf.k * (p[0] - inf.cx), m.floorY + inf.k * (p[1] - 5)];
-  return { tri: pose.tri.map(Z), angle: ang3(...pose.tri), floorY: m.floorY };
+  return { tri: pose.tri.map(Z), angle: ang3(...pose.tri), floorY: m.floorY, d: ph.d };
 }
 
 /* ---------- SVG drawing: a pool of elements per svg, one <g> per layer so z-order stays fixed ---------- */
@@ -254,7 +465,11 @@ export function drawDemo(svg, key, t, opts = {}) {
 
   // floor and equipment behind the body
   E("floor", "back", "line", Object.assign(ln([40, m.floorY], [320, m.floorY]), { stroke: ghost ? "#FFFFFF" : "#3A3A3A", "stroke-width": ghost ? 2 : 1, "stroke-dasharray": "2 6", "stroke-linecap": "round" }));
-  (pose.back || []).forEach((e, i) => E("bk" + i, "back", "line", Object.assign(ln(Z(e.p), Z(e.q)), { stroke: C(e.c), "stroke-width": r1(e.w * k), "stroke-linecap": "round" })));
+  const gear = (pre, layer) => (e, i) => {
+    if (e.t === "c") { const c = Z(e.c); E(pre + i, layer, "circle", { cx: r1(c[0]), cy: r1(c[1]), r: r1(e.r * k), fill: C(e.fill), stroke: C(e.stroke), "stroke-width": e.sw }); }
+    else E(pre + i, layer, "line", Object.assign(ln(Z(e.p), Z(e.q)), { stroke: C(e.c), "stroke-width": r1(e.w * k), "stroke-linecap": "round" }));
+  };
+  (pose.back || []).forEach(gear("bk", "back"));
   // the athlete: outline pass then fill pass so only the silhouette edge shows
   const limb = (pre, lo, lf, co, cf, f) => {
     const p = Z(f[1]), q = Z(f[2]), w = f[3] * k;
@@ -266,9 +481,7 @@ export function drawDemo(svg, key, t, opts = {}) {
   const hd = Z(pose.head);
   E("ho", "bodyO", "circle", { cx: r1(hd[0]), cy: r1(hd[1]), r: r1(HR * k + 1.5), fill: C(FLESH_O) });
   E("hf", "body", "circle", { cx: r1(hd[0]), cy: r1(hd[1]), r: r1(HR * k), fill: C(FLESH) });
-  (pose.equip || []).forEach((e, i) => {
-    if (e.t === "c") { const c = Z(e.c); E("eq" + i, "equip", "circle", { cx: r1(c[0]), cy: r1(c[1]), r: r1(e.r * k), fill: C(e.fill), stroke: C(e.stroke), "stroke-width": e.sw }); }
-  });
+  (pose.equip || []).forEach(gear("eq", "equip"));
 
   if (rig) {
     const [p0, J0, q0] = pose.tri, p = Z(p0), J = Z(J0), q = Z(q0), a = ang3(p0, J0, q0), past = inf.past(a);
@@ -369,7 +582,7 @@ export function mountDemo(container, key, { rig = false, autoplay = true } = {})
   let reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   let t = reduce ? DEMO_STILL_T : 0, raf = 0, last = null, playing = autoplay && !reduce, inView = true, alive = true;
   const g = MOVES[key], b = info(key).bottoms, name = NAMES[key];
-  const aria = () => svg.setAttribute("aria-label", `${name} sample video, side view, ${rig ? "with PerfectForm.Ai tracking" : "without PerfectForm.Ai"}: 3 reps reaching the flexion point (${g.joint.toLowerCase()} ${g.open ? "at " + g.std + "° or more" : "at " + g.std + "° or less"}; reps at ${b.join("°, ")}°).`);
+  const aria = () => svg.setAttribute("aria-label", `${name} sample video, side view, ${rig ? "with FormTrackCheck.Ai tracking" : "without FormTrackCheck.Ai"}: 3 reps reaching the flexion point (${g.joint.toLowerCase()} ${g.open ? "at " + g.std + "° or more" : "at " + g.std + "° or less"}; reps at ${b.join("°, ")}°).`);
   const draw = () => drawDemo(svg, key, t, { rig });
   const tick = (ts) => { raf = 0; if (last != null) t = (t + Math.min(.1, (ts - last) / 1000)) % DEMO_DURATION; last = ts; draw(); loop(); };
   const loop = () => { if (alive && playing && inView && !document.hidden && !raf) raf = requestAnimationFrame(tick); };

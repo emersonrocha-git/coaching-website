@@ -11,14 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
-<title>Emerson Rocha Performance + PerfectForm.Ai</title>
-<meta name="msp-version" content="1.26.4">
-<meta name="description" content="Emerson Rocha Performance + PerfectForm.Ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by PerfectForm.Ai, which measures the joint angles on every rep of your videos.">
+<title>Emerson Rocha Performance + FormTrackCheck.Ai</title>
+<meta name="msp-version" content="1.26.5">
+<meta name="description" content="Emerson Rocha Performance + FormTrackCheck.Ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.Ai, which measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://emersonrochaperformance.com/">
-<meta property="og:title" content="Emerson Rocha Performance + PerfectForm.Ai: coaching with AI form analysis">
-<meta property="og:description" content="1:1 fitness and mindset coaching with Emerson Rocha, backed by PerfectForm.Ai, which measures every rep of your videos before a coach review.">
+<meta property="og:title" content="Emerson Rocha Performance + FormTrackCheck.Ai: coaching with AI form analysis">
+<meta property="og:description" content="1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.Ai, which measures every rep of your videos before a coach review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
@@ -112,11 +112,15 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .bar .btn { padding: 11px 16px; font-size: .9375rem; }
 .bar-actions { display: flex; gap: 8px; flex: none; }
 .logo-name { white-space: nowrap; }
-@media (max-width: 420px) { .bar .btn { padding: 9px 11px; font-size: .8125rem; } .bar .wrap { gap: 8px; } .logo { gap: 7px; } .logo-mark { width: 28px; height: 28px; } .logo-name { font-size: .9375rem; } .logo-sub { font-size: .5rem; letter-spacing: .26em; } }
-/* the longer brand name: "+ PerfectForm.Ai" moves to its own line on phones */
-@media (max-width: 520px) { .logo-sub .logo-ai { display: block; margin-top: 4px; letter-spacing: .2em; } }
-@media (max-width: 380px) { .bar-actions { gap: 5px; } .logo-mark { width: 24px !important; height: 24px !important; } .logo { gap: 6px !important; } .logo-name { font-size: .8125rem !important; } .logo-sub { letter-spacing: .2em !important; } .bar .btn { padding: 8px 9px !important; } }
-@media (max-width: 1060px) { .nav { display: none; } }
+/* The header has to hold the logo, its two lines and both buttons at every width. Each step below is where the
+   one above stops fitting (the name FormTrackCheck.Ai is 17 letters). */
+@media (max-width: 480px) { .bar .btn { padding: 9px 11px; font-size: .8125rem; } .bar .wrap { gap: 8px; } .logo { gap: 7px; } .logo-mark { width: 28px; height: 28px; } .logo-name { font-size: .9375rem; } .logo-sub { font-size: .5rem; letter-spacing: .26em; } }
+/* "+ FormTrackCheck.Ai" on its own line until there is room for it beside "Performance" */
+@media (max-width: 640px) { .logo-sub .logo-ai { display: block; margin-top: 4px; letter-spacing: .2em; } }
+@media (max-width: 380px) { .bar-actions { gap: 5px; } .logo-mark { width: 24px !important; height: 24px !important; } .logo { gap: 6px !important; } .logo-name { font-size: .8125rem !important; } .logo-sub { letter-spacing: .2em !important; } .logo-sub .logo-ai { letter-spacing: .1em; } .bar .btn { padding: 8px 9px !important; } }
+@media (max-width: 350px) { .logo-sub .logo-ai { letter-spacing: .03em; } }
+@media (max-width: 340px) { .bar .wrap { padding-left: 12px; padding-right: 12px; gap: 6px; } .logo-name { font-size: .75rem !important; } .logo-sub { font-size: .4375rem; } .bar .btn { padding: 8px 7px !important; } }
+@media (max-width: 1100px) { .nav { display: none; } } /* the menu shows once it fits between the logo and the buttons */
 
 /* Hero */
 .hero { padding-block: 0 clamp(56px, 8vw, 104px); }
@@ -194,9 +198,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 
 /* Steps */
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; counter-reset: step; border-top: 2px solid var(--ink); }
-#formai .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { #formai .steps { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .steps { grid-template-columns: minmax(0, 1fr); } }
 .step { padding: 20px 20px 8px 0; display: grid; gap: 10px; align-content: start; }
 .step .n { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 2.25rem; color: var(--body); line-height: 1; }
@@ -235,42 +237,35 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .plan .btn { width: 100%; }
 .plans-note { margin-top: 20px; font-size: var(--step--1); color: var(--muted); }
 
-/* RIG standalone membership */
-.rig { position: relative; overflow: hidden; }
-.rig::before { content: ""; position: absolute; inset: -20% -10% auto auto; width: 60%; aspect-ratio: 1; background: radial-gradient(closest-side, rgb(255 255 255 / .06), transparent); pointer-events: none; }
-.rig .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 64px); align-items: start; position: relative; }
-@media (max-width: 920px) { .rig .wrap { grid-template-columns: minmax(0, 1fr); } }
-.rig-mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: var(--step--1); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.rig-mark b { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: 1rem; letter-spacing: .04em; text-transform: none; color: var(--ink); padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 4px; }
-.rig h2 { margin: 14px 0 16px; }
-.rig-features { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; font-size: .9375rem; }
-@media (max-width: 520px) { .rig-features { grid-template-columns: minmax(0, 1fr); } }
-.rig-features li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
-.rig-features svg { width: 16px; height: 16px; margin-top: 4px; color: var(--mind); }
-.rig-buy { display: grid; gap: 18px; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+/* FormTrackCheck.Ai: one showcase, all features, purchase */
+.pf { border-block: 1px solid var(--line); }
+.pf-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr) minmax(0, 350px); gap: clamp(24px, 3.5vw, 48px); align-items: start; }
+@media (max-width: 1080px) { .pf-grid { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); } .pf-grid .rig-buy { grid-column: 1 / -1; width: 100%; max-width: 560px; justify-self: center; } }
+@media (max-width: 720px) { .pf-grid { grid-template-columns: minmax(0, 1fr); } }
+.player { position: relative; border-radius: 10px; overflow: hidden; background: #000; aspect-ratio: 4 / 5; max-width: 100%; max-height: 82vh; justify-self: center; width: 100%; }
+@media (max-width: 720px) { .player { max-width: 420px; } }
+.player video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.player-wrap { margin: 0; display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.player-wrap figcaption { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); text-align: center; }
+.pf-list { display: grid; gap: 16px; min-width: 0; }
+.pf-list h3 { font-family: var(--f-mono); font-weight: 500; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-stretch: 100%; }
+.pf-features { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; font-size: .9375rem; color: var(--muted); }
+.pf-features li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
+.pf-features svg { width: 16px; height: 16px; margin-top: 4px; color: var(--mind); }
+.pf-features b { color: var(--ink); font-weight: 600; }
+.rig-buy { display: grid; gap: 18px; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
 .rig-buy .price b { font-size: 3rem; }
 .rig-billing { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
-.rig-try { display: grid; gap: 8px; }
-.rig-try .btn { width: 100%; }
-.rig-try p { font-size: .875rem; color: var(--muted); text-align: center; text-wrap: balance; }
 .rig-alt { font-size: .875rem; color: var(--muted); }
-.rig-more { margin-top: 18px; font-size: .9375rem; }
-.rig-more a { color: var(--ink); text-underline-offset: 3px; }
-.form-more { justify-self: start; }
 .rig-alt a { color: var(--ink); }
-.rig .rig-form { display: grid; gap: 10px; padding: 0; background: none; border-radius: 0; }
+.rig-form { display: grid; gap: 10px; padding: 0; background: none; border-radius: 0; }
 .rig-form label { font-size: .875rem; font-weight: 600; }
 .rig-form input { width: 100%; font: inherit; font-size: 1rem; padding: 13px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 .rig-form input:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-.rig-form .btn, .rig-buy > .btn { width: 100%; }
+.rig-form .btn { width: 100%; }
 .rig-msg { font-size: .875rem; color: var(--muted); }
 .rig-msg.err { color: #ff8a80; }
 .rig-terms { font-size: .8125rem; color: var(--muted); line-height: 1.5; }
-.rig-vs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
-@media (max-width: 520px) { .rig-vs { grid-template-columns: minmax(0, 1fr); } }
-.rig-vs div { padding: 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
-.rig-vs h3 { font-size: 1rem; font-stretch: 112%; margin-bottom: 6px; }
-.rig-vs p { margin: 0; font-size: .875rem; color: var(--muted); }
 
 /* Coach */
 .coach .wrap { display: grid; gap: clamp(36px, 5vw, 56px); }
@@ -285,9 +280,15 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .ba-row figure:last-child figcaption { background: var(--ink); color: var(--bg); }
 .ba-tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); }
 .ba-note { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); }
-.coach-cols { display: grid; gap: 20px; }
-@media (min-width: 960px) { .coach-cols { display: block; columns: 2; column-gap: clamp(32px, 4vw, 56px); } .coach-cols p { break-inside: avoid; margin-bottom: 20px; max-width: none; } }
-.coach-copy { display: grid; gap: 20px; min-width: 0; }
+.coach-copy { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 72px); align-items: start; min-width: 0; }
+@media (max-width: 900px) { .coach-copy { grid-template-columns: minmax(0, 1fr); } }
+.coach-about, .coach-why { display: grid; gap: 20px; min-width: 0; align-content: start; }
+.coach-why h3 { font-size: var(--step-2); font-stretch: 110%; font-weight: 800; line-height: 1.15; }
+/* the quote closes the section on its own line, under the words and the photos */
+.coach-quote { margin: 0; }
+.coach-quote::before { content: ""; display: block; width: 48px; height: 1px; margin: 0 auto clamp(22px, 3vw, 30px); background: rgb(255 255 255 / .4); }
+.coach-quote p { margin: 0 auto; max-width: 34ch; text-align: center; color: #fff; font-family: var(--f-display); font-weight: 700; font-stretch: 110%; font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); line-height: 1.3; text-wrap: balance; }
+.coach-quote p.coach-quote-more { margin-top: 16px; max-width: 46ch; font-family: var(--f-text); font-weight: 400; font-stretch: 100%; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
 .coach-copy p { color: var(--muted); max-width: 68ch; }
 .coach-copy p b { color: var(--ink); }
 .coach-copy .coach-motto { max-width: none; color: var(--ink); font-family: var(--f-display); font-weight: 800; font-stretch: 110%; font-size: var(--step-1); line-height: 1.3; padding-top: 14px; border-top: 2px solid var(--ink); }
@@ -303,42 +304,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .value dd { margin: 0; color: var(--muted); font-size: .9375rem; max-width: 36ch; }
 
 
-/* Form analysis */
-.formai-points { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
-@media (max-width: 760px) { .formai-points { grid-template-columns: minmax(0, 1fr); } }
-.formai-points li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: .9375rem; }
-.formai-points svg { width: 18px; height: 18px; margin-top: 2px; color: var(--body); }
 .brandline { font-family: var(--f-mono); font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0; }
 .brandline span { color: var(--body); font-weight: 700; }
-.form-ai { background: var(--surface); border-block: 1px solid var(--line); }
-.form-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-@media (max-width: 860px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
-.player { position: relative; border-radius: 10px; overflow: hidden; background: #000; aspect-ratio: 4 / 5; max-width: 100%; max-height: 82vh; justify-self: center; width: 100%; }
-@media (min-width: 861px) { .player { max-width: 460px; } }
-.player video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-.player-wrap { margin: 0; display: grid; gap: 10px; justify-items: center; min-width: 0; }
-.player-wrap figcaption { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); }
-.player canvas { pointer-events: none; }
-.hud { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; justify-content: space-between; gap: 8px; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: #fff; pointer-events: none; }
-.hud span { background: rgb(0 0 0 / .6); padding: 4px 8px; border-radius: 3px; }
-.hud .live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #fff; margin-right: 6px; vertical-align: 1px; animation: blink 1s steps(2) infinite; }
-@keyframes blink { 50% { opacity: .2; } }
-.player-btn { position: absolute; right: 12px; bottom: 12px; font: 600 .875rem/1 var(--f-text); padding: 10px 14px; border-radius: 6px; border: 0; background: #fff; color: #000; cursor: pointer; }
-.form-notes { display: grid; gap: 22px; min-width: 0; }
-.form-notes .lede { max-width: 52ch; }
-.form-notes > p:not(.eyebrow):not(.lede) { color: var(--muted); max-width: 52ch; }
-.notes-card { border-top: 2px solid var(--ink); display: grid; }
-.note-group { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
-.note-group h3 { font-family: var(--f-mono); font-weight: 500; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-stretch: 100%; }
-.note-group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.note-group li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; font-size: .9375rem; transition: opacity .4s ease, transform .4s ease; }
-.note-group li::before { content: ""; width: 8px; height: 8px; margin-top: 7px; background: var(--ink); }
-.note-group.coach li::before { background: transparent; border: 1.5px solid var(--ink); }
-.note-group li b { font-weight: 600; }
-.note-group li .num { font-family: var(--f-mono); font-size: .875rem; }
-.notes-card.waiting li { opacity: .18; transform: translateY(4px); }
-.notes-status { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); padding-top: 12px; }
-@media (prefers-reduced-motion: reduce) { .notes-card.waiting li { opacity: 1; transform: none; } }
 
 /* Proof */
 .quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; }
@@ -434,31 +401,10 @@ footer a:hover { color: var(--ink); }
 .js-reveal .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .js-reveal .rv { opacity: 1; transform: none; transition: none; } }
 
-/* About: photo band with a soft greyscale gradient that fades into the page */
-.about { position: relative; overflow: hidden; background: #050505; color: #F2F2F2; padding-block: clamp(96px, 14vw, 180px); isolation: isolate; }
-.about::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--bg) 0%, transparent 12%, transparent 88%, var(--bg) 100%); }
-.about-inner { display: grid; grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
-.about-ba { margin: 0; display: grid; grid-template-columns: 1.251fr .785fr; gap: 10px; align-items: end; }
-.about-shot { position: relative; margin: 0; }
-.about-shot img { display: block; width: 100%; height: auto; border-radius: 8px; filter: grayscale(1) contrast(1.05); }
-.about-tag { position: absolute; left: 10px; bottom: 10px; font-family: var(--f-mono, ui-monospace, monospace); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgb(5 5 5 / .72); border: 1px solid rgb(255 255 255 / .22); padding: 5px 9px; border-radius: 999px; }
-.about-copy { max-width: 500px; display: grid; gap: 18px; }
-.about .eyebrow { color: rgb(242 242 242 / .7); }
-.about h2 { color: #fff; font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem); font-stretch: 118%; font-weight: 900; }
-.about-copy p { color: rgb(242 242 242 / .86); font-size: var(--step-1); line-height: 1.55; }
-/* the quote closes the section on its own line, under the text and the photos */
-.about-quote { margin-top: clamp(48px, 7vw, 88px); margin-bottom: 0; }
-.about-quote::before { content: ""; display: block; width: 48px; height: 1px; margin: 0 auto clamp(22px, 3vw, 30px); background: rgb(255 255 255 / .4); }
-.about-quote p.about-quote-more { margin-top: 16px; max-width: 46ch; font-family: var(--f-text); font-weight: 400; font-stretch: 100%; font-size: var(--step-1); line-height: 1.5; color: rgb(242 242 242 / .78); }
-.about-quote p { margin: 0 auto; max-width: 34ch; text-align: center; color: #fff; font-family: var(--f-display); font-weight: 700; font-stretch: 110%; font-size: clamp(1.25rem, 1rem + 1.2vw, 1.75rem); line-height: 1.3; text-wrap: balance; }
-@media (max-width: 1100px) {
-  .about-inner { grid-template-columns: minmax(0, 1fr); }
-  .about-ba { order: -1; max-width: 760px; width: 100%; margin-inline: auto; gap: 6px; }
-  .about-tag { left: 6px; bottom: 6px; font-size: .64rem; padding: 4px 7px; }
-}
-
 /* Magnify: tap a before/after photo to see it full size on this page */
-.ba figure button.zoom { all: unset; display: block; cursor: zoom-in; border-radius: 8px; }
+/* width: 100% so the photo holds its square before it loads (a button shrinks to its content otherwise, and the
+   page below would jump 500px while a link to Apply or the FAQ is still scrolling there) */
+.ba figure button.zoom { all: unset; display: block; width: 100%; cursor: zoom-in; border-radius: 8px; }
 .ba figure button.zoom:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .ba .zoom-hint { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgb(0 0 0 / .6); color: #fff; display: grid; place-items: center; pointer-events: none; }
 .ba .zoom-hint svg { width: 16px; height: 16px; }
@@ -485,9 +431,9 @@ body { background:
   linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .045) 46%, rgb(255 255 255 / .015) 52%, transparent 66%),
   linear-gradient(180deg, #111111 0%, #0A0A0A 40%, #080808 100%);
   background-attachment: fixed; }
-.method, .programs, .philosophy, .form-ai { background: linear-gradient(115deg, rgb(255 255 255 / .03) 0%, transparent 35%), linear-gradient(180deg, rgb(20 20 20 / .85) 0%, rgb(10 10 10 / .85) 100%); }
+.method, .programs, .philosophy, .pf { background: linear-gradient(115deg, rgb(255 255 255 / .03) 0%, transparent 35%), linear-gradient(180deg, rgb(20 20 20 / .85) 0%, rgb(10 10 10 / .85) 100%); }
 .bar { background: rgb(10 10 10 / .78); border-bottom-color: var(--line); }
-.method, .programs, .philosophy, .form-ai { background: linear-gradient(180deg, #111111 0%, #0B0B0B 100%); border-block-color: var(--line); }
+.method, .programs, .philosophy, .pf { background: linear-gradient(180deg, #111111 0%, #0B0B0B 100%); border-block-color: var(--line); }
 .log, .plan, .quote, .track-card, .workflow, #apply-form, .success, .coach-note, .creds span, .founding {
   background: var(--sheen); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .track-card.is-body, .track-card.is-mind { background: var(--sheen); }
@@ -503,7 +449,7 @@ body { background:
 /* metallic headline */
 .hero h1 .t-body { background: linear-gradient(180deg, #FFFFFF 0%, #DADADA 55%, #9E9E9E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero h1 .t-mind { background: linear-gradient(180deg, #9A9A9A 0%, #6E6E6E 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.section-head h2, .coach-copy h2, .about h2 { background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.section-head h2, .coach-copy h2, .coach-why h3 { background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* the apply band stays black (it was the inverted band) */
 .apply { background: radial-gradient(900px 400px at 85% 0%, rgb(255 255 255 / .06), transparent 60%), linear-gradient(180deg, #0E0E0E, #060606); color: var(--ink); border-top: 1px solid var(--line); }
 .apply h2 { color: var(--ink); background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -518,7 +464,7 @@ footer { border-top-color: var(--line); }
 @media (prefers-reduced-motion: reduce) { .btn-primary::after { display: none; } }
 
 /* greyscale accents: charcoal bands and lighter graphite cards between the black */
-.form-ai, .philosophy { background: linear-gradient(115deg, rgb(255 255 255 / .05) 0%, transparent 40%), linear-gradient(180deg, #202020 0%, #171717 100%); }
+.pf, .philosophy { background: linear-gradient(115deg, rgb(255 255 255 / .05) 0%, transparent 40%), linear-gradient(180deg, #202020 0%, #171717 100%); }
 .log, .plan, .quote, .track-card, .workflow, .success, .coach-note, .creds span { background: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%); }
 .founding { background: linear-gradient(150deg, #303030 0%, #222222 55%, #1A1A1A 100%); border-color: rgb(255 255 255 / .14); }
 .plan.featured { background: linear-gradient(150deg, #2E2E2E 0%, #1F1F1F 50%, #151515 100%); }
@@ -587,117 +533,8 @@ footer { border-top-color: var(--line); }
 @media (max-width: 860px) { .tour-caption { display: block; text-align: center; color: var(--muted); margin: 14px auto 0; font-size: .9375rem; max-width: 32ch; } .tour-cta-m { display: flex; width: 100%; margin-top: 18px; } }
 @media (prefers-reduced-motion: reduce) { .tour-screen img, .tour-item span { transition: none; } }
 
-/* PerfectForm.Ai cause and effect: what PerfectForm.Ai sees -> what it means -> what changes */
-.ce { border-block: 1px solid var(--line); background: radial-gradient(900px 420px at 85% 0%, rgb(255 255 255 / .05), transparent 60%), linear-gradient(180deg, #101010 0%, #0A0A0A 100%); }
-.ce .section-head { max-width: 760px; }
-.ce-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 clamp(24px, 3.5vw, 36px); }
-.ce-tab { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px 18px 18px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .1); background: linear-gradient(180deg, rgb(255 255 255 / .03), rgb(255 255 255 / 0)); transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; -webkit-tap-highlight-color: transparent; }
-.ce-tab:hover { border-color: rgb(255 255 255 / .26); }
-.ce-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.ce-tab-n { display: flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .1em; color: var(--muted); }
-.ce-tab-n::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, #6A6A6A 0 2.5px, #000 3px); box-shadow: 0 0 0 1px rgb(255 255 255 / .2); }
-.ce-tab-t { font-family: var(--f-display); font-weight: 800; font-stretch: 106%; font-size: 1.0625rem; line-height: 1.2; color: #B8B8B8; text-wrap: balance; }
-.ce-tab-m { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: #8C8C8C; }
-.ce-tab[aria-selected="true"] { background: linear-gradient(150deg, #2B2B2B 0%, #1C1C1C 55%, #141414 100%); border-color: rgb(255 255 255 / .3); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 20px 40px -26px #000; }
-.ce-tab[aria-selected="true"] .ce-tab-t, .ce-tab[aria-selected="true"] .ce-tab-n { color: var(--ink); }
-.ce-tab[aria-selected="true"] .ce-tab-n::before { background: radial-gradient(circle, #fff 0 2.5px, #000 3px); box-shadow: 0 0 0 1.5px #fff; }
-.ce-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--silver); }
-
-.ce-panel { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
-.ce-figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
-.ce-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.ce-seg { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .14); background: #0E0E0E; }
-.ce-seg button { all: unset; box-sizing: border-box; cursor: pointer; padding: 9px 14px; border-radius: 999px; font: 600 .8125rem/1 var(--f-text); color: var(--muted); white-space: nowrap; transition: background-color .2s ease, color .2s ease; -webkit-tap-highlight-color: transparent; }
-.ce-seg button:hover { color: var(--ink); }
-.ce-seg button[aria-pressed="true"] { background: var(--silver); color: #0A0A0A; box-shadow: inset 0 1px 0 #fff; }
-.ce-pause { all: unset; box-sizing: border-box; cursor: pointer; flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgb(255 255 255 / .14); color: var(--ink); background: #0E0E0E; -webkit-tap-highlight-color: transparent; }
-.ce-pause:hover { border-color: rgb(255 255 255 / .38); }
-.ce-pause svg { width: 14px; height: 14px; }
-.ce-seg button:focus-visible, .ce-pause:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.ce-stage { position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; border: 1px solid rgb(255 255 255 / .1); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 30px 60px -30px #000;
-  background:
-    linear-gradient(rgb(255 255 255 / .03) 1px, transparent 1px) 0 0 / 100% 28px,
-    linear-gradient(90deg, rgb(255 255 255 / .03) 1px, transparent 1px) 0 0 / 28px 100%,
-    radial-gradient(120% 80% at 50% 28%, #262626 0%, #151515 55%, #0B0B0B 100%); }
-.ce-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.ce-hud { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; color: #fff; pointer-events: none; }
-.ce-hud .ce-hud-r { margin-left: auto; }
-.ce-hud[hidden], .ce-banner[hidden] { display: none; }
-.ce-hud span { background: rgb(0 0 0 / .6); padding: 4px 8px; border-radius: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ce-hud .ce-live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #fff; margin-right: 6px; vertical-align: 1px; animation: ce-blink 1s steps(2) infinite; }
-@keyframes ce-blink { 50% { opacity: .2; } }
-.ce.is-paused .ce-hud .ce-live::before { animation: none; }
-.ce-banner { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; font: 500 .75rem/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; padding: 8px 12px; border-radius: 3px; font-variant-numeric: tabular-nums; pointer-events: none; }
-.ce-banner.is-flag { background: #F2F2F2; color: #0A0A0A; }
-.ce-banner.is-ok { background: rgb(0 0 0 / .72); color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
-.ce-banner.is-neutral { background: rgb(0 0 0 / .72); color: #CFCFCF; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
-.ce-banner.pop { animation: ce-pop .35s ease-out; }
-@keyframes ce-pop { from { transform: translateX(-50%) scale(1.07); } to { transform: translateX(-50%) scale(1); } }
-.ce-cap { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); text-align: center; }
-
-.ce-chain { list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
-.ce-node { position: relative; padding: 0 0 30px 46px; transition: opacity .35s ease; }
-.ce-node:last-child { padding-bottom: 0; }
-.ce-node:not(:last-child)::before { content: ""; position: absolute; left: 12px; top: 24px; bottom: 6px; width: 2px; background: rgb(255 255 255 / .12); }
-.ce-node:not(:last-child)::after { content: ""; position: absolute; left: 8px; bottom: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #fff; }
-.ce-line { position: absolute; left: 12px; top: 24px; bottom: 6px; width: 2px; background: #fff; transform-origin: top; }
-.ce-node:last-child .ce-line { display: none; }
-.ce-dot { position: absolute; left: 3px; top: 2px; width: 20px; height: 20px; border-radius: 50%; background: #000; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .92); }
-.ce-dot::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; }
-.ce-k { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; padding-top: 3px; }
-.ce-k b { color: var(--ink); font-weight: 500; }
-.ce-node h3 { font-family: var(--f-display); font-size: clamp(1.25rem, 1.05rem + .7vw, 1.5rem); font-weight: 800; font-stretch: 108%; line-height: 1.15; margin: 0 0 8px; color: var(--ink); }
-.ce-p { color: var(--muted); max-width: 58ch; font-size: .9375rem; line-height: 1.6; }
-.ce-chips { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.ce-chips li { font-family: var(--f-mono); font-size: .75rem; padding: 4px 9px; border: 1px solid rgb(255 255 255 / .12); border-radius: 4px; background: #121212; color: var(--ink); font-variant-numeric: tabular-nums; }
-.ce-check { display: inline-flex; max-width: 100%; align-items: center; gap: 8px; margin-top: 14px; font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; padding: 6px 10px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px #fff; color: #fff; transition: background-color .3s ease, color .3s ease; }
-.ce-node h3, .ce-p, .ce-k b, .ce-chips li, .ce-dot { transition: color .3s ease, border-color .3s ease, box-shadow .3s ease; }
-.ce-panel.is-after .ce-node:not([data-step="change"]) h3 { color: #9A9A9A; }
-.ce-panel.is-after .ce-node:not([data-step="change"]) .ce-p { color: #8C8C8C; }
-.ce-panel.is-after .ce-node:not([data-step="change"]) .ce-k b { color: var(--muted); }
-.ce-panel.is-after .ce-node:not([data-step="change"]) .ce-chips li { color: #9A9A9A; border-color: rgb(255 255 255 / .07); }
-.ce-panel.is-after .ce-node:not([data-step="change"]) .ce-dot { box-shadow: 0 0 0 1.5px rgb(255 255 255 / .35); }
-.ce-panel.is-after .ce-node:not([data-step="change"]) .ce-dot::after { background: #6A6A6A; }
-.ce-panel.is-after .ce-check { background: #F2F2F2; color: #0A0A0A; }
-.ce-chain.go .ce-node > :not(.ce-dot):not(.ce-line) { animation: ce-in .45s ease-out both; }
-.ce-chain.go .ce-node:nth-child(2) > :not(.ce-dot):not(.ce-line) { animation-delay: .2s; }
-.ce-chain.go .ce-node:nth-child(3) > :not(.ce-dot):not(.ce-line) { animation-delay: .4s; }
-.ce-chain.go .ce-line { animation: ce-grow .45s ease-out both; }
-.ce-chain.go .ce-node:nth-child(2) .ce-line { animation-delay: .2s; }
-@keyframes ce-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@keyframes ce-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-
-.ce-why { margin-top: clamp(40px, 6vw, 64px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 48px); padding: clamp(22px, 3vw, 32px); border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%); box-shadow: var(--shadow); }
-.ce-why-head { display: grid; gap: 12px; align-content: start; min-width: 0; }
-.ce-why-head h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; line-height: 1.1; background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.ce-why-head > p:not(.eyebrow) { color: var(--muted); font-size: .9375rem; }
-.ce-range { display: block; width: 100%; max-width: 340px; height: auto; margin-top: 4px; }
-.ce-why dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 28px; align-content: start; }
-.ce-why dl > div { display: grid; gap: 8px; align-content: start; padding-top: 14px; border-top: 2px solid #8A8A8A; }
-.ce-why dt { font-family: var(--f-display); font-weight: 800; font-stretch: 110%; font-size: var(--step-1); line-height: 1.2; }
-.ce-why dd { margin: 0; color: var(--muted); font-size: .9375rem; }
-.ce-why-note { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
-.ce-fine { margin-top: 20px; font-size: var(--step--1); color: var(--muted); max-width: 90ch; }
-
-@media (max-width: 1000px) { .ce-why { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 900px) { .ce-panel { grid-template-columns: minmax(0, 1fr); } .ce-figure { width: 100%; max-width: 460px; justify-self: center; } }
-@media (max-width: 760px) {
-  .ce-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .ce-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .ce-tab { padding: 12px 12px 14px; gap: 6px; }
-  .ce-tab-t { font-size: .9375rem; }
-  .ce-tab-m { display: none; }
-  .ce-tab[aria-selected="true"]::after { left: 12px; right: 12px; }
-  .ce-why dl { grid-template-columns: minmax(0, 1fr); }
-  .ce-node { padding-left: 40px; }
-}
-@media (max-width: 380px) { .ce-seg button { padding: 9px 11px; } .ce-banner { font-size: .6875rem; letter-spacing: .05em; } .ce-hud { left: 8px; right: 8px; top: 8px; font-size: .625rem; letter-spacing: .05em; } .ce-hud span { padding: 3px 6px; } }
-@media (prefers-reduced-motion: reduce) {
-  .ce-chain.go .ce-node > *, .ce-chain.go .ce-line, .ce-banner.pop, .ce-hud .ce-live::before { animation: none !important; }
-  .ce-node, .ce-tab, .ce-seg button, .ce-check, .ce-node h3, .ce-p, .ce-k b, .ce-chips li, .ce-dot { transition: none; }
-}
 /* Gym terms (app/glossary.js): a dotted underline, and the definition in one shared tooltip on hover, focus or tap.
-   Same rules in app/styles.css, index.html and perfectform.html. */
+   Same rules in app/styles.css and index.html. */
 .term { text-decoration: underline dotted rgb(255 255 255 / .4); text-decoration-thickness: 1px; text-underline-offset: .22em; cursor: help; border-radius: 2px; -webkit-tap-highlight-color: transparent; }
 .term:hover, .term[aria-expanded="true"] { text-decoration-color: currentColor; }
 .term:focus-visible { outline: 2px solid #ECECEC; outline-offset: 2px; }
@@ -719,14 +556,13 @@ footer { border-top-color: var(--line); }
 
 <header class="bar">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Emerson Rocha Performance + PerfectForm.Ai, back to top">
+    <a class="logo" href="#top" aria-label="Emerson Rocha Performance + FormTrackCheck.Ai, back to top">
       <svg class="logo-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5" fill="none" stroke="currentColor" stroke-width="7.6"/><path d="M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z"/><path d="M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z"/><circle cx="32" cy="8.6" r="5.4"/></svg>
-      <span class="logo-text"><span class="logo-name">Emerson Rocha</span><span class="logo-sub">Performance <span class="logo-ai">+ PerfectForm.Ai</span></span></span>
+      <span class="logo-text"><span class="logo-name">Emerson Rocha</span><span class="logo-sub">Performance <span class="logo-ai">+ FormTrackCheck.Ai</span></span></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#about">About</a>
+      <a href="#formtrackcheck">FormTrackCheck.Ai</a>
       <a href="#app">The App</a>
-      <a href="/perfectform">PerfectForm.Ai</a>
       <a href="#programs">Programs</a>
       <a href="#coach">Coach</a>
       <a href="#faq">FAQ</a>
@@ -742,17 +578,17 @@ footer { border-top-color: var(--line); }
       <div class="hero-copy">
         <p class="eyebrow slogan">The intersection between fitness, science, the future of AI &amp; entrepreneurism</p>
         <h1><span class="t-body">Stronger body.</span><br><span class="t-mind">Steadier mind.</span></h1>
-        <p class="brandline">Emerson Rocha Performance <span>+ PerfectForm.Ai</span></p>
-        <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, backed by PerfectForm.Ai: AI that measures the joint angles on every rep you film. Then your coach reviews it.</p>
+        <p class="brandline">Emerson Rocha Performance <span>+ FormTrackCheck.Ai</span></p>
+        <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, backed by FormTrackCheck.Ai: AI that measures the joint angles on every rep you film. Then your coach reviews it.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#apply"><svg aria-hidden="true"><use href="#i-video"/></svg>Book a video consult</a>
-          <a class="btn btn-ghost" href="/perfectform">See PerfectForm.Ai</a>
+          <a class="btn btn-ghost" href="#formtrackcheck">See FormTrackCheck.Ai</a>
         </div>
         <div class="hero-facts">
           <span>20-minute video call</span>
           <span>Fully remote, any time zone</span>
           <span>Coached 1:1 by Emerson · limited spots</span>
-          <span>PerfectForm.Ai on every rep</span>
+          <span>FormTrackCheck.Ai on every rep</span>
           <span>Built by an ISSA-certified coach</span>
         </div>
       </div>
@@ -769,24 +605,49 @@ footer { border-top-color: var(--line); }
     </div>
   </section>
 
-  <section class="about" id="about">
-    <div class="wrap about-inner">
-      <div class="about-copy">
-        <p class="eyebrow">About</p>
-        <h2 style="font-size:clamp(1.75rem,3.2vw,2.6rem)">Human expertise. Artificial intelligence. Individual performance.</h2>
-        <p>My fitness journey began with a naturally thin frame. Through consistent training, intentional nutrition and discipline, I built my physique while keeping the lean, athletic look that lets me stay agile.</p>
-        <p>As an ISSA-certified personal trainer and former trainer at Equinox, I coached a diverse, premium clientele and generated over $10,000 in personal training sales. I founded Emerson Rocha Performance to give my coaching its own home, built on authenticity, individualized attention and the quality of the work itself.</p>
-        <p>Whether your goal is building muscle, a lean athletic physique or losing body fat, your training should reflect your body, lifestyle and ambitions. By combining exercise science, technology and intelligent progress tracking, we build more than your physique: we build the habits, discipline and confidence that sustain it.</p>
+  <section class="pf" id="formtrackcheck">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">FormTrackCheck.Ai · Standalone membership</p>
+        <h2>Your Performance. Your Control.</h2>
+        <p class="lede">FormTrackCheck.Ai shows you whether your reps reach full depth. Film a set from the side, lay the sample over your video and line up three joints. You get your angle at the bottom of the rep and a clear verdict.</p>
       </div>
-      <figure class="about-ba" aria-label="Emerson before and after">
-        <div class="about-shot"><img src="img/about-before.jpg" alt="Emerson before: a naturally thin frame" width="1241" height="992" loading="lazy"><span class="about-tag">Before</span></div>
-        <div class="about-shot"><img src="img/about-after.jpg" alt="Emerson after: a lean, athletic physique" width="585" height="745" loading="lazy"><span class="about-tag">After</span></div>
-      </figure>
+      <div class="pf-grid">
+        <figure class="player-wrap">
+          <div class="player">
+            <video id="form-video" src="img/demo/squat-rig.mp4" poster="img/demo/squat-rig.jpg" width="720" height="900" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Illustrated sample video of a squat from the side, 3 reps. FormTrackCheck.Ai tracking follows the hip, knee and ankle with the live knee angle, which closes to 62°, 60° and 64° at the bottom of the reps."></video>
+          </div>
+          <figcaption>Sample video: a squat from the side, with FormTrackCheck.Ai tracking.</figcaption>
+        </figure>
+        <div class="pf-list">
+          <h3>Everything in the membership</h3>
+          <ul class="pf-features">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Form check on your own videos.</b> Your angle at the bottom of the rep and a clear full-depth verdict.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>21 side-view sample videos.</b> The 7 major movements, plus push, pull, hinge and squat exercises.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>The sample over your video.</b> Line it up on your body and set its speed to your own tempo.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Workout log.</b> Every set, with last time&rsquo;s numbers beside it.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>A program built from your answers.</b> A short questionnaire, then routines you can start in one tap.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Progress dashboard.</b> Sessions, streak, bodyweight and your strength on each lift.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Goals, daily habits and nutrition targets.</b></span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>The Emerson Formula.</b> Six training principles to build on.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Phone and desktop.</b> Installs like an app.</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Private.</b> Your videos stay in your profile and are never used to train AI.</span></li>
+          </ul>
+        </div>
+        <div class="rig-buy" id="rig" data-no-gloss>
+          <div class="price"><b>$19.99</b><span>/ month</span></div>
+          <p class="rig-billing">Billed monthly from the day you join</p>
+          <form class="rig-form" id="rig-form" novalidate>
+            <label for="rig-email">Email</label>
+            <input id="rig-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+            <button class="btn btn-primary" type="submit">Join FormTrackCheck.Ai</button>
+            <p class="rig-msg" id="rig-msg" role="status" hidden></p>
+          </form>
+          <p class="rig-terms">$19.99/month, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you&rsquo;ve paid for, and partial months aren&rsquo;t refunded. Payments are processed securely by Stripe. See the <a href="/terms">Terms</a>.</p>
+          <p class="rig-alt">Want a coach to build your plan and review your form? <a href="#programs">Explore personalized coaching</a>. FormTrackCheck.Ai is included.</p>
+        </div>
+      </div>
     </div>
-    <blockquote class="wrap about-quote">
-      <p>&ldquo;What the same amount of muscle looks like on one person, won&rsquo;t look the same on another.&rdquo;</p>
-      <p class="about-quote-more">Keep that in mind to avoid comparing yourself to others. Learn to love your body and work around it, not against it.</p>
-    </blockquote>
   </section>
 
   <section class="method" id="method">
@@ -838,122 +699,6 @@ footer { border-top-color: var(--line); }
     </div>
   </section>
 
-  <section class="form-ai" id="form">
-    <div class="wrap form-grid">
-      <figure class="player-wrap">
-        <div class="player">
-          <video id="form-video" src="img/demo/squat-rig.mp4" poster="img/demo/squat-rig.jpg" width="720" height="900" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Illustrated sample video of a squat from the side, 3 reps. PerfectForm.Ai tracking follows the hip, knee and ankle with the live knee angle, which closes to 62°, 60° and 64° at the bottom of the reps."></video>
-        </div>
-        <figcaption>Sample video: a squat from the side, with PerfectForm.Ai tracking.</figcaption>
-      </figure>
-      <div class="form-notes">
-        <p class="eyebrow">PerfectForm.Ai · AI form analysis</p>
-        <h2>Every rep, reviewed twice</h2>
-        <p class="lede">PerfectForm.Ai tracks your joints through every rep. It maps the path you move through and how fully you extend and contract. This shows if your form gives the muscle its full stimulus, or if you are losing results.</p>
-        <p><b>Every degree, on every rep.</b> Upload one set, filmed from the side. PerfectForm.Ai sets itself up to your video: it finds you and works out the movement, the joint and the side. You can change the movement in Configure. Then it checks your form and depth on every rep and shows the exact angle. It covers the 7 major movements: squat, hinge, lunge, horizontal and vertical push, horizontal and vertical pull. Each one has its own full-depth standard, like thighs parallel in a squat or a 90° elbow at the bottom of a press. Each rep gets a clear verdict: <span class="num">✓ Good</span>, <span class="num">≈ Almost full</span> or <span class="num">✕ Partial</span>, with how many degrees short it stopped.</p>
-        <p><b>Why full extension matters.</b> Finish each rep with the arm or leg straight, and reach full depth on squats and presses. This trains the muscle through its whole working range. You build strength mostly in the range you train. Short reps leave the end of the range weaker. Training the muscle in its stretched position is linked to as much or more growth than partial reps. It also keeps your joints used to their full range. Full extension means straight and controlled. Do not snap into the joint.</p>
-        <p>On coaching plans, I review every video myself within 24 hours. I combine the AI data with my coaching experience and the exercise science behind my ISSA certification. Here&#39;s an illustrated sample squat from the side. PerfectForm.Ai follows the hip, knee and ankle through every rep. It marks each rep that reaches full depth.</p>
-        <div class="notes-card" id="notes-card">
-          <div class="note-group">
-            <h3>AI motion tracking</h3>
-            <ul>
-              <li><span><b>Range of motion:</b> the knee closes from <span class="num">172°</span> at the top to <span class="num">60–64°</span> at the bottom, with the thighs at or just below parallel.</span></li>
-              <li><span><b>Full depth:</b> all 3 reps <span class="num">✓ Good</span>, <span class="num">26–30°</span> past the 90° knee mark.</span></li>
-            </ul>
-          </div>
-          <div class="note-group coach">
-            <h3>Coach review</h3>
-            <ul>
-              <li><span>Depth is there on every rep, so the next step is load, not range.</span></li>
-              <li><span>Keep the short pause at the bottom as the weight goes up, and end the set when depth slips.</span></li>
-            </ul>
-          </div>
-        </div>
-        <a class="btn btn-ghost form-more" href="/perfectform">See everything PerfectForm.Ai does</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="ce" id="cause-effect" aria-labelledby="ce-title">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">PerfectForm.Ai · Cause and effect</p>
-        <h2 id="ce-title">What PerfectForm.Ai sees. What it means. What changes.</h2>
-        <p class="lede">In a mirror, it is hard to see reps that stop short. Film from the side, and PerfectForm.Ai checks every rep against full depth for that movement. Pick a finding. See what it often means for your results, and what to change.</p>
-      </div>
-      <div class="ce-tabs" role="tablist" aria-label="Example PerfectForm.Ai findings">
-        <button class="ce-tab" type="button" role="tab" id="ce-tab-squat" aria-selected="true" aria-controls="ce-panel" tabindex="0"><span class="ce-tab-n">01</span><span class="ce-tab-t">Squat stops above parallel</span><span class="ce-tab-m">Squat · side view</span></button>
-        <button class="ce-tab" type="button" role="tab" id="ce-tab-hinge" aria-selected="false" aria-controls="ce-panel" tabindex="-1"><span class="ce-tab-n">02</span><span class="ce-tab-t">Deadlift stops 18° short of depth</span><span class="ce-tab-m">Hinge · side view</span></button>
-        <button class="ce-tab" type="button" role="tab" id="ce-tab-hpush" aria-selected="false" aria-controls="ce-panel" tabindex="-1"><span class="ce-tab-n">03</span><span class="ce-tab-t">Push-up stops 25° above depth</span><span class="ce-tab-m">Push-up · side view</span></button>
-      </div>
-      <div class="ce-panel" id="ce-panel" role="tabpanel" aria-labelledby="ce-tab-squat">
-        <figure class="ce-figure">
-          <div class="ce-controls">
-            <div class="ce-seg" role="group" aria-label="Show the movement">
-              <button type="button" data-mode="before" aria-pressed="true">As filmed</button>
-              <button type="button" data-mode="after" aria-pressed="false">After the fix</button>
-            </div>
-            <button class="ce-pause" type="button" aria-label="Pause animation"><svg class="ce-i-pause" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="8.4" y="1" width="3.6" height="12" rx="1" fill="currentColor"/></svg><svg class="ce-i-play" viewBox="0 0 14 14" aria-hidden="true" style="display:none"><path d="M3 1.5v11l9.5-5.5z" fill="currentColor"/></svg></button>
-          </div>
-          <div class="ce-stage">
-            <svg class="ce-svg" viewBox="0 0 360 450" role="img" aria-label="Animated PerfectForm.Ai overlay, side view of a squat. The knee bends to about 106° at the bottom of each rep and stops above the dashed parallel line."></svg>
-            <div class="ce-hud" aria-hidden="true"><span class="ce-hud-l ce-live">Rep 1 · Side view</span><span class="ce-hud-r">Knee 106°</span></div>
-            <div class="ce-banner is-flag" aria-hidden="true">✕ Rep 1 · 106° · 16° above depth</div>
-          </div>
-          <figcaption class="ce-cap">Illustrated tracking · example values</figcaption>
-        </figure>
-        <ol class="ce-chain"><li class="ce-node" data-step="cause"><span class="ce-dot" aria-hidden="true"></span><span class="ce-line" aria-hidden="true"></span><p class="ce-k"><b>Cause</b> · What PerfectForm.Ai sees</p><h3>The knee bends to 106°, not 90°</h3><p class="ce-p">PerfectForm.Ai measures the knee at the bottom of every rep. Full depth on a squat is a knee angle of 90° or less. Each rep stops about 16° high.</p><ul class="ce-chips" aria-label="Measurements"><li>Reps 1–3: 104–108°</li><li>Full depth: 90°</li><li>Camera: side view</li></ul></li><li class="ce-node" data-step="effect"><span class="ce-dot" aria-hidden="true"></span><span class="ce-line" aria-hidden="true"></span><p class="ce-k"><b>Effect</b> · What it tends to mean</p><h3>The glutes and quads do less of the work</h3><p class="ce-p">Deeper squats usually train the glutes and the inner thigh more than half squats. A short rep also makes the weight look heavier than what you can move through the full range.</p></li><li class="ce-node" data-step="change"><span class="ce-dot" aria-hidden="true"></span><span class="ce-line" aria-hidden="true"></span><p class="ce-k"><b>Change</b> · What to do next set</p><h3>Sit down to parallel on every rep</h3><p class="ce-p">Use a little less weight. Lower until your thighs are level with the floor, with your heels down. Add weight again once every rep reaches depth.</p><p class="ce-check"><span aria-hidden="true">✓</span>Re-check: every rep against 90°</p></li></ol>
-      </div>
-      <aside class="ce-why" aria-labelledby="ce-why-title">
-        <div class="ce-why-head">
-          <p class="eyebrow">Why full depth matters</p>
-          <h3 id="ce-why-title">The bottom of the rep does real work</h3>
-          <p>Full depth means you lower all the way to the end of the range. Squat: thighs parallel. Hinge: hips at 100° or less. Push-up: a 90° elbow at the bottom. Stay controlled, do not bounce, and stay in the range your joints allow without pain.</p>
-          <svg class="ce-range" viewBox="0 0 340 112" role="img" aria-label="Range bars. A partial squat rep moves the knee from 172° to 106°. A full rep moves it from 172° to 62°, adding the deepest part of the range between about 106° and 62°.">
-  <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="10.5" letter-spacing=".06em">
-    <rect x="187.3" y="14" width="112.3" height="52" rx="4" fill="rgba(255,255,255,.07)" stroke="#BDBDBD" stroke-width="1" stroke-dasharray="3 3"/>
-    <text x="16" y="10" fill="#A6A6A6">PARTIAL REP</text>
-    <rect x="16" y="20" width="308" height="8" rx="4" fill="#2A2A2A"/><rect x="35" y="20" width="156.3" height="8" rx="4" fill="#8A8A8A"/>
-    <text x="16" y="44" fill="#ECECEC">FULL REP</text>
-    <rect x="16" y="52" width="308" height="8" rx="4" fill="#2A2A2A"/><rect x="35" y="52" width="260.6" height="8" rx="4" fill="#F2F2F2"/>
-    <text x="324" y="80" text-anchor="end" fill="#ECECEC">DEEPEST PART</text>
-    <line x1="16" y1="92" x2="324" y2="92" stroke="#3A3A3A" stroke-width="1"/>
-    <text x="16" y="106" fill="#8A8A8A">LEGS STRAIGHT</text><text x="324" y="106" text-anchor="end" fill="#8A8A8A">KNEE BENT</text>
-  </g>
-</svg>
-        </div>
-        <dl>
-          <div><dt>The stretch counts</dt><dd>Studies that compare full and partial reps usually find full range builds as much or more muscle. Training the muscle in its stretched position seems to be a big part of why.</dd></div>
-          <div><dt>Strength follows range</dt><dd>Strength tends to improve most in the range you train. Full reps build strength you can use through the whole movement, not just part of it.</dd></div>
-          <div><dt>Progress you can trust</dt><dd>When every rep reaches the same depth, a heavier weight means you got stronger. It does not mean the rep got shorter. So PerfectForm.Ai checks every rep against a set standard, like 90° at the knee on a squat or at the elbow on a push-up.</dd></div>
-        </dl>
-        <p class="ce-why-note">If a full range hurts, shorten it or change the exercise, and talk to a professional. Comfort and control come first.</p>
-      </aside>
-      <p class="ce-fine">Illustrated examples with example values. PerfectForm.Ai's numbers are estimates from video, with a confidence level. Effects are common tendencies, not guaranteed results. None of this is medical advice.</p>
-    </div>
-  </section>
-
-  <section class="formai-how" id="formai">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How PerfectForm.Ai works</p>
-        <h2>From your phone to measured, coach-verified reps</h2>
-        <p class="lede">PerfectForm.Ai is the AI form tracker built into Emerson Rocha Performance. Emerson Rocha, a real ISSA-certified personal trainer, designed it on the same standards he coaches by. It runs on your own device and measures your movement. Emerson checks the results.</p>
-      </div>
-      <div class="steps">
-        <div class="step"><span class="n">1</span><h3>Upload your video</h3><p>One set, filmed from the side, with your whole body in view.</p><span class="time">Up to 60 s</span></div>
-        <div class="step"><span class="n">2</span><h3>It sets itself up</h3><p>PerfectForm.Ai finds you and works out the movement, the joint and the side. You can change the movement in Configure.</p><span class="time">7 major movements</span></div>
-        <div class="step"><span class="n">3</span><h3>It checks every rep</h3><p>Form and depth on every rep: good, almost or partial. Then the one thing to fix next. On coaching plans, Emerson reviews it too, within 24 hours.</p><span class="time">Every rep</span></div>
-      </div>
-      <ul class="formai-points">
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Side view, read like a coach.</b> Film from the side. PerfectForm.Ai draws the full-depth line (parallel on a squat), counts your reps and marks any rep that stops short.</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Configure PerfectForm.Ai.</b> Drag any joint, re-align a frame or re-track the video. The measurements update right away.</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Private by design.</b> Tracking runs on your device. Videos are stored only in your profile and never used to train AI. You can delete them any time.</span></li>
-        <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Honest about accuracy.</b> Each analysis shows a confidence level and flags joints it couldn't see. Measurements are estimates from video, not a medical assessment.</span></li>
-      </ul>
-    </div>
-  </section>
-
   <section id="how">
     <div class="wrap">
       <div class="section-head">
@@ -982,7 +727,7 @@ footer { border-top-color: var(--line); }
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="1"><b>Logged live</b><span>Emerson logs your sets during the session. They land in your profile instantly.</span></button>
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="2"><b>Nutrition</b><span>Your daily targets and quick check-ins.</span></button>
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="3"><b>Goals</b><span>See how close you are to each goal you set together.</span></button>
-          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="4"><b>PerfectForm.Ai</b><span>Upload a set and it checks your range rep by rep.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="4"><b>FormTrackCheck.Ai</b><span>Upload a set and it checks your range rep by rep.</span></button>
           <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="5"><b>Messages</b><span>Message Emerson directly, any time.</span></button>
           <a class="btn btn-primary tour-cta" href="/demo/">Try the live demo</a>
         </div>
@@ -992,7 +737,7 @@ footer { border-top-color: var(--line); }
             <img src="img/tour/log.jpg" alt="Logged live screen in the client app" width="780" height="1688" loading="lazy" class="">
             <img src="img/tour/nutrition.jpg" alt="Nutrition screen in the client app" width="780" height="1688" loading="lazy" class="">
             <img src="img/tour/goals.jpg" alt="Goals screen in the client app" width="780" height="1688" loading="lazy" class="">
-            <img src="img/tour/form.jpg" alt="PerfectForm.Ai screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/form.jpg" alt="FormTrackCheck.Ai screen in the client app" width="780" height="1688" loading="lazy" class="">
             <img src="img/tour/messages.jpg" alt="Messages screen in the client app" width="780" height="1688" loading="lazy" class="">
           </div>
         </div>
@@ -1006,14 +751,14 @@ footer { border-top-color: var(--line); }
       <div class="section-head">
         <p class="eyebrow">Programs</p>
         <h2>Pick your level of support</h2>
-        <p class="lede">Every program includes your own client workflow and both tracks, plus the full PerfectForm.Ai membership at no extra cost, and starts with a video consult. You can change plans at any time.</p>
+        <p class="lede">Every program includes your own client workflow and both tracks, plus the full FormTrackCheck.Ai membership at no extra cost, and starts with a video consult. You can change plans at any time.</p>
       </div>
       <div class="founding">
         <div class="founding-copy">
           <p class="eyebrow">Founding members · Limited to 10</p>
           <h3>Become a Founding Member</h3>
           <p>Be among the first 10 individuals to experience Emerson Rocha Performance.</p>
-          <p>Founding members receive full access to the Transformation program, PerfectForm.Ai included, at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
+          <p>Founding members receive full access to the Transformation program, FormTrackCheck.Ai included, at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
           <p>Your feedback will help shape the future of the coaching experience as we continue to develop our platform.</p>
           <p class="founding-fine">No long-term commitment. Limited availability.</p>
         </div>
@@ -1029,8 +774,8 @@ footer { border-top-color: var(--line); }
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Monthly program adjustments</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client profile</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>General nutritional guidance</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>PerfectForm.Ai movement analysis</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>PerfectForm.Ai membership included</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>FormTrackCheck.Ai movement analysis</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>FormTrackCheck.Ai membership included</span></li>
           </ul>
           <a class="btn btn-ghost" href="#apply" data-plan="Essential">Apply for Essential</a>
         </div>
@@ -1043,7 +788,7 @@ footer { border-top-color: var(--line); }
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly personal check-ins</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Habit and lifestyle coaching</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Coach-verified PerfectForm.Ai assessments and professional feedback</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Coach-verified FormTrackCheck.Ai assessments and professional feedback</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Direct messaging support</span></li>
           </ul>
           <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply for Transformation</a>
@@ -1063,7 +808,7 @@ footer { border-top-color: var(--line); }
           <a class="btn btn-ghost" href="#apply" data-plan="Private Coaching">Apply for Private Coaching</a>
         </div>
       </div>
-      <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention. Prefer to train on your own? <a href="#rig">PerfectForm.Ai on its own is $19.99/month</a>.</p>
+      <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention. Prefer to train on your own? <a href="#formtrackcheck">FormTrackCheck.Ai on its own is $19.99/month</a>.</p>
       <div class="compare">
         <h3>How the packages differ</h3>
         <div class="compare-scroll">
@@ -1071,10 +816,10 @@ footer { border-top-color: var(--line); }
             <thead><tr><th scope="col">Benefits</th><th scope="col">Essential</th><th scope="col" class="hl">Transformation</th><th scope="col">Private</th></tr></thead>
             <tbody>
               <tr><th scope="row">Personalized training</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">PerfectForm.Ai membership</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">FormTrackCheck.Ai membership</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Progress dashboard</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Nutritional guidance</th><td>Basic</td><td class="hl">Advanced</td><td>Advanced</td></tr>
-              <tr><th scope="row">PerfectForm.Ai movement analysis</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">FormTrackCheck.Ai movement analysis</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Habit development</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">Check-ins</th><td>Monthly</td><td class="hl">Weekly</td><td>Weekly</td></tr>
               <tr><th scope="row">Direct messaging</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl">Standard</td><td>Priority</td></tr>
@@ -1087,47 +832,26 @@ footer { border-top-color: var(--line); }
     </div>
   </section>
 
-  <section class="rig" id="rig">
-    <div class="wrap">
-      <div>
-        <p class="rig-mark"><b>PerfectForm.Ai</b> Standalone membership</p>
-        <h2>Your Performance. Your Control.</h2>
-        <p class="lede">One place to track your fitness. Train with a plan, follow your progress and build habits that last, on your own terms.</p>
-        <ul class="rig-features">
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>PerfectForm.Ai body tracking: reps, joint angles and a full-depth check on every rep of your videos</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Workout and performance logging</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress analytics and historical comparisons</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your personal fitness dashboard</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Goal setting and habit tracking</span></li>
-          <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Phone and desktop, installable as an app</span></li>
-        </ul>
-        <p class="rig-more"><a href="/perfectform">See everything PerfectForm.Ai measures</a></p>
-        <div class="rig-vs">
-          <div><h3>PerfectForm.Ai on its own</h3><p>Self-guided. You set the plan, log your workouts and track your progress. No coaching, personal program or consultations.</p></div>
-          <div><h3>Personalized coaching</h3><p>Emerson builds your program, reviews your form and checks in with you. PerfectForm.Ai is included at no extra cost.</p></div>
-        </div>
-      </div>
-      <div class="rig-buy" data-no-gloss>
-        <div class="price"><b>$19.99</b><span>/ month</span></div>
-        <p class="rig-billing">Billed monthly from the day you join</p>
-        <form class="rig-form" id="rig-form" novalidate>
-          <label for="rig-email">Email</label>
-          <input id="rig-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-          <button class="btn btn-primary" type="submit">Join PerfectForm.Ai</button>
-          <p class="rig-msg" id="rig-msg" role="status" hidden></p>
-        </form>
-        <div class="rig-try">
-          <a class="btn btn-ghost" href="/rig/try">Try one free analysis</a>
-          <p>See PerfectForm.Ai on one of your own videos. No card needed.</p>
-        </div>
-        <p class="rig-terms">$19.99/month, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you've paid for, and partial months aren't refunded. Payments are processed securely by Stripe. See the <a href="/terms">Terms</a>.</p>
-        <p class="rig-alt">Want a coach to build your plan? <a href="#programs">Explore personalized coaching</a></p>
-      </div>
-    </div>
-  </section>
-
   <section class="coach" id="coach">
     <div class="wrap">
+      <div class="coach-copy" id="about">
+        <div class="coach-about">
+          <p class="eyebrow">About · Your coach, Emerson Rocha</p>
+          <h2>Human expertise. Artificial intelligence. Individual performance.</h2>
+          <p>My fitness journey began with a naturally thin frame. Through consistent training, intentional nutrition and discipline, I built my physique while keeping the lean, athletic look that lets me stay agile.</p>
+          <p>As an ISSA-certified personal trainer and former trainer at Equinox, I coached a diverse, premium clientele and generated over $10,000 in personal training sales. I founded Emerson Rocha Performance to give my coaching its own home, built on authenticity, individualized attention and the quality of the work itself.</p>
+          <div class="creds">
+            <span>ISSA Certified Personal Trainer</span>
+            <span>Fitness &amp; mindset coaching</span>
+          </div>
+        </div>
+        <div class="coach-why">
+          <h3>The Philosophy Behind Emerson Rocha Performance</h3>
+          <p>A good plan changed my body. The habits and mindset behind it kept me consistent. That&rsquo;s why I coach both. By combining exercise science, technology and intelligent progress tracking, we build more than your physique: we build the habits, discipline and confidence that sustain it.</p>
+          <p>I like a lean, athletic look for myself, but your goals lead. Whether your goal is building muscle, a lean athletic physique or losing body fat, your training should reflect your body, lifestyle and ambitions.</p>
+          <p class="coach-motto">Build the body. Develop the person. Sustain the transformation.</p>
+        </div>
+      </div>
       <div class="ba">
         <div class="ba-pair">
           <p class="ba-tag">Transformation</p>
@@ -1152,21 +876,10 @@ footer { border-top-color: var(--line); }
         </div>
         <p class="ba-note">All photos are of me. The second pair is two years of natural training: no shortcuts, just consistent work. Individual results vary with training, nutrition, sleep and consistency.</p>
       </div>
-      <div class="coach-copy">
-        <p class="eyebrow">Your coach · Emerson Rocha</p>
-        <h2>The Philosophy Behind Emerson Rocha Performance</h2>
-        <div class="coach-cols">
-        <p>These photos are all of me. I started out thin and built my frame, shoulders first, through smart training, good nutrition and showing up every week.</p>
-        <p>A good plan changed my body. The habits and mindset behind it kept me consistent. That's why I coach both.</p>
-        <p>I like a lean, athletic look for myself, but your goals lead. Whether you want to build serious size or lean down, your plan is built around your vision.</p>
-        <p>After training clients at a luxury fitness brand, I started Emerson Rocha Performance to coach independently, with honesty and quality first.</p>
-        </div>
-        <p class="coach-motto">Build the body. Develop the person. Sustain the transformation.</p>
-        <div class="creds">
-          <span>ISSA Certified Personal Trainer</span>
-          <span>Fitness &amp; mindset coaching</span>
-        </div>
-      </div>
+      <blockquote class="coach-quote">
+        <p>&ldquo;What the same amount of muscle looks like on one person, won&rsquo;t look the same on another.&rdquo;</p>
+        <p class="coach-quote-more">Keep that in mind to avoid comparing yourself to others. Learn to love your body and work around it, not against it.</p>
+      </blockquote>
     </div>
   </section>
 
@@ -1245,10 +958,9 @@ footer { border-top-color: var(--line); }
         <details><summary>Do I have to fit a set schedule?</summary><p>No. Your training regimen and training days are recommended around your schedule, not the other way around. Tell me which days and times work for you, and your program is built to fit them. If your week changes, we adjust.</p></details>
         <details><summary>How much time does it take each week?</summary><p>Most clients train 3 to 4 times a week for 45 to 60 minutes, plus about 2 minutes a day for check-ins and 15 minutes for the weekly review.</p></details>
         <details><summary>Why is there a $50 deposit?</summary><p>It holds your consult time. If you join, the $50 comes off your first month. If you attend and decide not to join, it's refunded in full. If you miss the call without 24 hours' notice, the deposit isn't refunded. Need to move it? Just reply to your booking email at least 24 hours ahead.</p></details>
-        <details><summary>What's the difference between the PerfectForm.Ai membership and coaching?</summary><p>The PerfectForm.Ai membership ($19.99/month) is the self-guided tracking platform. You log your workouts, set your goals and habits, and use the AI form tracker on your own. Personalized coaching adds Emerson: a program built for you, form reviews, check-ins and messaging. Every coaching plan includes the membership. You can move from the membership to coaching any time and keep your history.</p></details>
-        <details><summary>Can I try PerfectForm.Ai before I join?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run PerfectForm.Ai on one video of your own, up to 60 seconds. It runs on your device, so the video never leaves your device. One free analysis per email, no card needed. There's no free trial. The PerfectForm.Ai membership is $19.99/month, billed from the day you join until you cancel. Cancel any time from your account. You keep access until the end of the month you've paid for.</p></details>
-        <details><summary>What is PerfectForm.Ai?</summary><p>PerfectForm.Ai is the AI form analysis built into Emerson Rocha Performance. Upload a side-view video. It sets itself up, then checks your form and depth on every rep. For coaching clients, every video also gets an expert coach review from Emerson within 24 hours.</p></details>
-        <details><summary>How should I film for PerfectForm.Ai?</summary><p>From the side, at hip height, with your whole body in frame and good light. PerfectForm.Ai reads depth from the side view only, for all 7 movements. Any phone or laptop video works, portrait or landscape.</p></details>
+        <details><summary>What's the difference between the FormTrackCheck.Ai membership and coaching?</summary><p>The FormTrackCheck.Ai membership ($19.99/month) is the self-guided tracking platform. You log your workouts, set your goals and habits, and check your form on your own. Personalized coaching adds Emerson: a program built for you, form reviews, check-ins and messaging. Every coaching plan includes the membership. You can move from the membership to coaching any time and keep your history.</p></details>
+        <details><summary>Can I try FormTrackCheck.Ai before I join?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run FormTrackCheck.Ai on one video of your own, up to 60 seconds. It runs on your device, so the video never leaves your device. One free analysis per email, no card needed. There's no free trial. The FormTrackCheck.Ai membership is $19.99/month, billed from the day you join until you cancel. Cancel any time from your account. You keep access until the end of the month you've paid for.</p></details>
+        <details><summary>What is FormTrackCheck.Ai?</summary><p>FormTrackCheck.Ai is the form check built into Emerson Rocha Performance. Upload a video filmed from the side, at hip height, with your whole body in frame and good light. Lay the sample over it and line up three joints. It shows your angle at the bottom of the rep and whether you reached full depth. For coaching clients, every video also gets an expert coach review from Emerson within 24 hours.</p></details>
         <details><summary>Is my video private?</summary><p>Tracking runs on your own device. Videos and measurements are stored only in your private profile. They are never used to train AI models. You can delete them at any time. See the <a href="/privacy.html">privacy page</a>.</p></details>
         <details><summary>Can I cancel?</summary><p>Yes. Plans are monthly and cancel any time before your next billing date.</p></details>
       </div>
@@ -1343,10 +1055,10 @@ footer { border-top-color: var(--line); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Emerson Rocha Performance + PerfectForm.Ai · v1.26.0 · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Emerson Rocha Performance + FormTrackCheck.Ai · v<span id="ver">1.26.5</span> · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
+      <a href="#formtrackcheck">FormTrackCheck.Ai</a>
       <a href="#programs">Programs</a>
-      <a href="/perfectform">PerfectForm.Ai</a>
       <a href="#faq">FAQ</a>
       <a href="#apply">Apply</a>
       <a href="/login/">Log in</a>
@@ -1362,6 +1074,9 @@ footer { border-top-color: var(--line); }
 
   var yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+  // the footer's version is the one in <meta name="msp-version">, so a release sets it in one place
+  var verEl = document.getElementById("ver"), verMeta = document.querySelector('meta[name="msp-version"]');
+  if (verEl && verMeta) verEl.textContent = verMeta.content;
 
   // The visitor's time zone, read from the device (no question to answer).
   var mine = "";
@@ -1474,7 +1189,7 @@ footer { border-top-color: var(--line); }
 (function () {
   if (!("IntersectionObserver" in window)) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  var sel = ".tour-grid, .about-copy, .founding, .compare, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-copy, .value, .quote, .faq-list details, .apply-intro, #apply-form, .player-wrap, .form-notes > *, footer .wrap";
+  var sel = ".tour-grid, .founding, .compare, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-about, .coach-why, .coach-quote, .value, .quote, .faq-list details, .apply-intro, #apply-form, .pf-grid > *, footer .wrap";
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var vh = window.innerHeight || 800;
   var io = new IntersectionObserver(function (entries) {
@@ -1581,7 +1296,7 @@ footer { border-top-color: var(--line); }
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1")) window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
 </script>
 <script>
-// PerfectForm.Ai membership (internally "rig"): email -> Stripe Checkout ($19.99/month, billed from the day you join). Membership switches on automatically after checkout.
+// FormTrackCheck.Ai membership (internally "rig"): email -> Stripe Checkout ($19.99/month, billed from the day you join). Membership switches on automatically after checkout.
 (function () {
   var f = document.getElementById("rig-form"); if (!f) return;
   var email = document.getElementById("rig-email"), msg = document.getElementById("rig-msg"), btn = f.querySelector("button");
@@ -1589,7 +1304,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   f.addEventListener("submit", async function (e) {
     e.preventDefault();
     var v = email.value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { email.focus(); return say("Enter your email to join PerfectForm.Ai.", true); }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { email.focus(); return say("Enter your email to join FormTrackCheck.Ai.", true); }
     btn.disabled = true; say("Opening secure checkout…");
     try {
       var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) });
@@ -1603,164 +1318,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 })();
 </script>
 <script type="module">
-// PerfectForm.Ai cause and effect: pick a finding (cause), see what it tends to mean (effect) and what the coaching
-// changes. The figure is the PerfectForm.Ai sample video from app/move-demo.js (side view, with tracking), driven
-// frame by frame: "As filmed" stops every rep short of the flexion point, "After the fix" plays the full-depth reps.
-import { drawDemo, demoBottoms, DEMO_DURATION } from "./app/move-demo.js";
-
-const root = document.getElementById("cause-effect");
-if (root) initCauseEffect(root);
-
-function initCauseEffect(root) {
-  const DATA = {"modes":{"before":"As filmed","after":"After the fix"},"caption":{"before":"Illustrated tracking · example values","after":"After the fix · illustrated tracking · example values"},"kickers":{"cause":["Cause","What PerfectForm.Ai sees"],"effect":["Effect","What it tends to mean"],"change":["Change","What to do next set"]},"causes":[
-    {"key":"squat","joint":"Knee","std":90,"partial":[106,104,108],
-     "cause":{"h":"The knee bends to 106°, not 90°","p":"PerfectForm.Ai measures the knee at the bottom of every rep. Full depth on a squat is a knee angle of 90° or less. Each rep stops about 16° high.","chips":["Reps 1–3: 104–108°","Full depth: 90°","Camera: side view"]},
-     "effect":{"h":"The glutes and quads do less of the work","p":"Deeper squats usually train the glutes and the inner thigh more than half squats. A short rep also makes the weight look heavier than what you can move through the full range."},
-     "change":{"h":"Sit down to parallel on every rep","p":"Use a little less weight. Lower until your thighs are level with the floor, with your heels down. Add weight again once every rep reaches depth.","check":"Re-check: every rep against 90°"},
-     "fig":{"before":"Animated PerfectForm.Ai overlay, side view of a squat. The knee bends to about 106° at the bottom of each rep and stops above the dashed parallel line.","after":"Animated PerfectForm.Ai overlay, side view of a squat after the fix. The knee bends to about 62° at the bottom of each rep, with the thighs at or just below the parallel line."}},
-    {"key":"hinge","joint":"Hip","std":100,"partial":[118,116,120],
-     "cause":{"h":"The hips close to 118°, not 100°","p":"PerfectForm.Ai measures the hip at the bottom of every rep. Full depth on a hinge is a hip angle of 100° or less. Each rep stops about 18° short, and the bar stays well off the floor.","chips":["Reps 1–3: 116–120°","Full depth: 100°","Camera: side view"]},
-     "effect":{"h":"The stretched part of the hinge gets skipped","p":"At the bottom of a hinge, the glutes and hamstrings are at their longest. Strength tends to build mainly in the range you train. Also, the weight can go up because the rep got shorter, not because you got stronger."},
-     "change":{"h":"Push the hips back until the bar reaches the floor","p":"Keep the bar close to your legs and your back flat. If you can't reach the floor with your current weight, use less.","check":"Re-check: every rep against 100°"},
-     "fig":{"before":"Animated PerfectForm.Ai overlay, side view of a deadlift. The hips only close to about 118° at the bottom of each rep, short of the dashed 100° line, and the bar stays off the floor.","after":"Animated PerfectForm.Ai overlay, side view of a deadlift after the fix. The bar returns to the floor and the hips close to about 50°, past the 100° line."}},
-    {"key":"hpush","joint":"Elbow","std":90,"partial":[115,112,118],
-     "cause":{"h":"The elbows only bend to 115°, not 90°","p":"PerfectForm.Ai measures the elbow at the bottom of every rep. Full depth on a push-up is 90° or less, with the chest about a fist from the floor. Each rep stops about 25° high.","chips":["Reps 1–3: 112–118°","Full depth: 90°","Camera: side view"]},
-     "effect":{"h":"The hardest part of the push-up is left out","p":"At the bottom of a push-up, the chest and triceps are stretched and work hardest. Strength tends to build mainly in the range you train. Short reps leave you weak where the push starts."},
-     "change":{"h":"Lower until your chest is a fist from the floor","p":"Keep your body in one straight line. Lower under control until the elbows reach 90°. If you can't reach it from the floor yet, put your hands on a bench.","check":"Re-check: every rep against 90°"},
-     "fig":{"before":"Animated PerfectForm.Ai overlay, side view of a push-up. The elbow bends to only about 115° at the bottom of each rep, short of the dashed 90° line.","after":"Animated PerfectForm.Ai overlay, side view of a push-up after the fix. The elbow bends to about 66° at the bottom of each rep, past the 90° line, with the chest about a fist from the floor."}}
-  ]};
-  const q = (s) => root.querySelector(s);
-  const tabs = Array.from(root.querySelectorAll(".ce-tab"));
-  const panel = q(".ce-panel"), svg = q(".ce-svg"), hud = q(".ce-hud"), hudL = q(".ce-hud-l"), hudR = q(".ce-hud-r"), banner = q(".ce-banner"), cap = q(".ce-cap"), chain = q(".ce-chain");
-  const segBtns = Array.from(root.querySelectorAll(".ce-seg button")), pauseBtn = q(".ce-pause");
-  let reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  // still: show the bottom of rep 1 without animating (reduced motion, or ?still for screenshots)
-  const still = reduce || /[?&]still\b/.test(location.search);
-  if (reduce) pauseBtn.hidden = true;
-  if (still) root.classList.add("is-paused");
-
-  /* ---------- timing: the sample video's tempo (app/move-demo.js), and a slower loop of short reps ---------- */
-  const REPS = 3, REP = DEMO_DURATION / REPS, DOWN = 1.2, HOLD = .3; // full-depth reps, as in move-demo.js
-  const P_DOWN = 1.2, P_HOLD = .5, P_UP = 1.0, P_REST = .5, P_REP = P_DOWN + P_HOLD + P_UP + P_REST; // short reps
-  const ease = (x) => (1 - Math.cos(Math.PI * Math.max(0, Math.min(1, x)))) / 2;
-  // the sample video at depth d (0 standing .. 1 flexion point) of rep 1 is at this time on its way down
-  const tAt = (d) => DOWN * Math.acos(1 - 2 * Math.max(0, Math.min(.999, d))) / Math.PI;
-
-  // move-demo draws its own HUD and banner inside the SVG (one group, drawn last). This section shows its own,
-  // so that group is hidden and its angle text is read for the HUD here.
-  function svgHud(s) { const g = s.lastElementChild; return g && g.tagName.toLowerCase() === "g" && /side view/i.test(g.textContent) ? g : null; }
-  function angleOf(s) {
-    const g = svgHud(s); if (!g) return null;
-    const t = Array.from(g.querySelectorAll("text")).map((n) => n.textContent).find((x) => !/rep/i.test(x) && /\d+°/.test(x));
-    return t ? parseInt(t.match(/(\d+)°/)[1], 10) : null;
-  }
-  // depth of each short rep, found once per movement so it stops at the example angle
-  const probe = document.createElementNS("http://www.w3.org/2000/svg", "svg"), depths = {};
-  function partialDepths(c) {
-    if (depths[c.key]) return depths[c.key];
-    return (depths[c.key] = c.partial.map((target) => {
-      let lo = 0, hi = .999;
-      for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; drawDemo(probe, c.key, tAt(m), { rig: true }); const a = angleOf(probe); if (a == null) return .5; if (a > target) lo = m; else hi = m; }
-      return hi; // the shallowest depth that reads as the example angle
-    }));
-  }
-
-  /* ---------- state, render and loop ---------- */
-  let cur = 0, mode = "before", elapsed = 0, raf = 0, last = null, paused = false, inView = true, lastBanner = "", ownHud = true;
-  function sample(e) { // -> { t: sample-video time, rep, bottomed: this rep has reached its bottom }
-    const c = DATA.causes[cur];
-    if (mode === "after") {
-      const t = ((e % DEMO_DURATION) + DEMO_DURATION) % DEMO_DURATION, rep = Math.min(REPS, Math.floor(t / REP) + 1), x = t - (rep - 1) * REP;
-      return { t, rep, bottomed: x >= DOWN };
-    }
-    const L = P_REP * REPS, t = ((e % L) + L) % L, rep = Math.min(REPS, Math.floor(t / P_REP) + 1), x = t - (rep - 1) * P_REP, dm = partialDepths(c)[rep - 1];
-    const d = x < P_DOWN ? dm * ease(x / P_DOWN) : x < P_DOWN + P_HOLD ? dm : x < P_DOWN + P_HOLD + P_UP ? dm * (1 - ease((x - P_DOWN - P_HOLD) / P_UP)) : 0;
-    return { t: tAt(d), rep, bottomed: x >= P_DOWN };
-  }
-  function firstBottom() { return mode === "after" ? DOWN : P_DOWN; }
-  function verdict(n) {
-    const c = DATA.causes[cur];
-    if (mode === "before") { const a = c.partial[n - 1]; return { t: "✕ Rep " + n + " · " + a + "° · " + (a - c.std) + "° " + (c.key === "hinge" ? "short" : "above depth"), c: "is-flag" }; }
-    return { t: "✓ Rep " + n + " · " + demoBottoms(c.key)[n - 1] + "° · full depth", c: "is-ok" };
-  }
-  function draw() {
-    const c = DATA.causes[cur], s = sample(elapsed);
-    drawDemo(svg, c.key, s.t, { rig: true });
-    const g = svgHud(svg);
-    ownHud = !!g;
-    if (g) g.style.display = "none";
-    // fallback: if the sample video's HUD can't be found, let it show and hide this section's copy of it
-    hud.hidden = !ownHud; banner.hidden = !ownHud;
-    if (!ownHud) return;
-    const a = angleOf(svg);
-    hudL.textContent = "Rep " + s.rep + " · Side view"; hudR.textContent = c.joint + (a == null ? "" : " " + a + "°");
-    // banner: hidden until rep 1 first reaches its bottom, then the latest rep's result
-    if (elapsed < firstBottom() && !s.bottomed) { banner.hidden = true; lastBanner = ""; return; }
-    const vd = verdict(s.bottomed ? s.rep : (s.rep - 1 || REPS));
-    if (vd.t !== lastBanner) {
-      lastBanner = vd.t; banner.textContent = vd.t; banner.className = "ce-banner " + vd.c;
-      if (!still) { void banner.offsetWidth; banner.classList.add("pop"); }
-    }
-  }
-  function tick(ts) { raf = 0; if (last != null) elapsed += Math.min(.1, (ts - last) / 1000); last = ts; draw(); play(); }
-  function play() { if (!raf && !still && !paused && inView && !document.hidden) raf = requestAnimationFrame(tick); }
-  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; last = null; }
-  // still frame: the middle of the pause at the bottom of rep 1
-  function restart() { elapsed = still ? (mode === "after" ? DOWN + HOLD / 2 : P_DOWN + P_HOLD / 2) : 0; last = null; lastBanner = ""; draw(); }
-
-  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-  function node(step, c) {
-    const li = el("li", "ce-node"); li.setAttribute("data-step", step);
-    const dot = el("span", "ce-dot"), line = el("span", "ce-line"); dot.setAttribute("aria-hidden", "true"); line.setAttribute("aria-hidden", "true");
-    const k = el("p", "ce-k"); k.appendChild(el("b", null, DATA.kickers[step][0])); k.appendChild(document.createTextNode(" · " + DATA.kickers[step][1]));
-    li.appendChild(dot); li.appendChild(line); li.appendChild(k); li.appendChild(el("h3", null, c.h)); li.appendChild(el("p", "ce-p", c.p));
-    if (c.chips) { const ul = el("ul", "ce-chips"); ul.setAttribute("aria-label", "Measurements"); c.chips.forEach((t) => ul.appendChild(el("li", null, t))); li.appendChild(ul); }
-    if (c.check) { const ch = el("p", "ce-check"), mk = el("span", null, "✓"); mk.setAttribute("aria-hidden", "true"); ch.appendChild(mk); ch.appendChild(document.createTextNode(c.check)); li.appendChild(ch); }
-    return li;
-  }
-  function renderChain(animate) {
-    const c = DATA.causes[cur]; chain.textContent = "";
-    chain.appendChild(node("cause", c.cause)); chain.appendChild(node("effect", c.effect)); chain.appendChild(node("change", c.change));
-    chain.classList.remove("go"); if (animate && !reduce) { void chain.offsetWidth; chain.classList.add("go"); }
-  }
-  function setMode(m) {
-    mode = m;
-    segBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === m)));
-    panel.classList.toggle("is-after", m === "after");
-    svg.setAttribute("aria-label", DATA.causes[cur].fig[m]); cap.textContent = DATA.caption[m];
-    restart();
-  }
-  function select(i, focus) {
-    cur = (i + tabs.length) % tabs.length;
-    tabs.forEach((b, k) => { const on = k === cur; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
-    if (focus) tabs[cur].focus();
-    panel.setAttribute("aria-labelledby", tabs[cur].id);
-    renderChain(true); setMode("before");
-  }
-
-  tabs.forEach((b, k) => b.addEventListener("click", () => { if (k !== cur) select(k); }));
-  q(".ce-tabs").addEventListener("keydown", (e) => {
-    const to = { ArrowRight: cur + 1, ArrowDown: cur + 1, ArrowLeft: cur - 1, ArrowUp: cur - 1, Home: 0, End: tabs.length - 1 }[e.key];
-    if (to == null) return; e.preventDefault(); select(to, true);
-  });
-  segBtns.forEach((b) => b.addEventListener("click", () => { const m = b.getAttribute("data-mode"); if (m !== mode) setMode(m); }));
-  pauseBtn.addEventListener("click", () => {
-    paused = !paused; root.classList.toggle("is-paused", paused || still);
-    pauseBtn.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
-    pauseBtn.querySelector(".ce-i-pause").style.display = paused ? "none" : "";
-    pauseBtn.querySelector(".ce-i-play").style.display = paused ? "" : "none";
-    if (paused) stop(); else play();
-  });
-  if ("IntersectionObserver" in window) new IntersectionObserver((es) => es.forEach((e) => { inView = e.isIntersecting; if (inView) play(); else stop(); }), { threshold: .1 }).observe(q(".ce-stage"));
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else play(); });
-
-  renderChain(false); setMode("before"); play();
-}
-</script>
-<script type="module">
-// Gym terms: a short definition on hover or tap, in the sections that explain PerfectForm.Ai and training.
+// Gym terms: a short definition on hover or tap, in the sections that explain FormTrackCheck.Ai and training (not the buy box).
 import { glossObserve } from "./app/glossary.js";
-["form", "cause-effect", "formai", "rig", "programs", "faq"].forEach((id) => { const el = document.getElementById(id); if (el) glossObserve(el); });
+["formtrackcheck", "programs", "faq"].forEach((id) => { const el = document.getElementById(id); if (el) glossObserve(el); });
 </script>
 </body>
 </html>

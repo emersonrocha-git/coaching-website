@@ -46,7 +46,7 @@
       h("p", { class: "muted", text: "Heaviest set per session." }), holder);
   }
 
-  // Form check in 4 steps (PerfectForm.Ai is upload only: no live or in-app recording):
+  // Form check in 4 steps (FormTrackCheck.Ai is upload only: no live or in-app recording):
   // 1. the filming guidelines, right above the button  2. upload the video (saved to the profile in the background)
   // 3. line the sample figure up on the body and place its 3 joints (app/align.js)  4. assess form: the angle at the
   // bottom of a rep against the movement's standard, plus its checklist. Automatic tracking is an optional extra.
@@ -54,7 +54,7 @@
   // one line for a lined-up assessment: "Elbow 66° · full depth"
   function manualText(m) {
     if (!m) return "";
-    if (m.placed === false) return (MOVE_NAMES[m.move] || "Lined up") + " · dots not placed";
+    if (m.placed === false) return (m.name || MOVE_NAMES[m.move] || "Lined up") + " · dots not placed";
     if (m.angle == null) return "";
     return (m.joint || "Angle") + " " + Math.round(m.angle) + "° · " + (m.full ? (m.open ? "full extension" : "full depth") : (m.open ? "not full extension" : "not full depth"));
   }
@@ -71,62 +71,88 @@
   var REVIEW_ETA = "within 24 hours";
   function reviewOff(v) { return !!(v.tracking && v.tracking.coach_review === false); }
   function hasAssessment(v) { return !!(v.tracking && (v.tracking.lineup || v.tracking.findings)); }
-  var PLACEHOLDER = "PerfectForm.Ai"; // a video's saved name until its movement is known
+  var PLACEHOLDER = "FormTrackCheck.Ai"; // a video's saved name until its movement is known
+  // Videos saved under the product's earlier name still count as unnamed: they show today's name and take the
+  // movement once it is picked or found.
+  var OLD_PLACEHOLDERS = ["PerfectForm.Ai"];
+  function unnamed(n) { return n === PLACEHOLDER || OLD_PLACEHOLDERS.indexOf(n) >= 0; }
+  function videoName(v) { return unnamed(v.exercise) ? PLACEHOLDER : v.exercise; }
   // Writes to a video's tracking go one after another, each built on the latest saved tracking (from this page,
-  // whichever copy of the row made it), so a line-up saved while PerfectForm.Ai is writing doesn't drop either one.
-  var writes = {}, latest = {};
-  function writeTracking(sb, row, build, fields) {
-    var p = (writes[row.id] || Promise.resolve()).catch(function () {}).then(async function () {
+  // whichever copy of the row made it), so a line-up saved while FormTrackCheck.Ai is writing doesn't drop either one.
+  // A freshly loaded list replaces that base (see videoSection), so changes saved elsewhere aren't written over.
+  // opt: exercise (set it), name (only while the video is still named FormTrackCheck.Ai), track (status uploaded ->
+  // tracked). Those two are checked on the server, since this copy of the row may be older than a coach's review.
+  var writes = {}, latest = {}, pending = {}, seen = new WeakSet(), noop = function () {};
+  function writeTracking(sb, row, build, opt) {
+    opt = opt || {};
+    pending[row.id] = (pending[row.id] || 0) + 1;
+    var p = (writes[row.id] || Promise.resolve()).catch(noop).then(async function () {
       var t = build(row.id in latest ? latest[row.id] : row.tracking);
-      var f = Object.assign({ tracking: t }, typeof fields === "function" ? fields(row) : fields || {});
+      var f = { tracking: t }; if (opt.exercise) f.exercise = opt.exercise;
       M.check(await sb.from("form_videos").update(f).eq("id", row.id));
       latest[row.id] = t; Object.assign(row, f);
+      if (opt.track && row.status === "uploaded") { M.check(await sb.from("form_videos").update({ status: "tracked" }).eq("id", row.id).eq("status", "uploaded")); row.status = "tracked"; }
+      if (opt.name && !opt.exercise && unnamed(row.exercise)) { M.check(await sb.from("form_videos").update({ exercise: opt.name }).eq("id", row.id).eq("exercise", row.exercise)); row.exercise = opt.name; }
       return t;
     });
     writes[row.id] = p;
+    p.catch(noop).then(function () { pending[row.id]--; });
     return p;
   }
-  // A page refresh (the whole list re-rendered) waits while a new video is being lined up in the uploader, so a
-  // late upload or PerfectForm.Ai result doesn't wipe it. The last one owed runs when that line-up is done.
-  var lining = null, owed = null;
+  // runs fn once this video's tracking writes are done (a Save waiting on the upload is queued a moment after it)
+  function afterWrites(id, fn) { setTimeout(function () { Promise.resolve(writes[id]).catch(noop).then(fn); }, 0); }
+  // A page refresh (the whole list re-rendered) waits while a line-up is in progress (in the uploader, or changed
+  // and not saved in the viewer) or the Form tab isn't showing, so a late upload or FormTrackCheck.Ai result doesn't
+  // wipe it. The last one owed runs when the line-up is done, or when the Form tab is drawn again.
+  var lines = [], owed = null, shownList = null, reopen = null;
+  function busy() { lines = lines.filter(function (el) { return el.isConnected; }); return lines.length > 0; }
+  function hold(el) { if (lines.indexOf(el) < 0) lines.push(el); }
+  function unhold(el) { lines = lines.filter(function (x) { return x !== el; }); }
   function later(fn) {
     if (!fn) return;
-    if (lining && !lining.isConnected) lining = null; // the page moved on without Done
-    if (lining) owed = fn; else { owed = null; fn(); }
+    if (busy() || (shownList && !shownList.isConnected)) owed = fn; else { owed = null; fn(); }
   }
   function settle() { var fn = owed; owed = null; if (fn) fn(); }
+  // line-ups dropped by a redraw (no Done, no other video opened) let go of their video
+  var mounted = [];
+  function track(el, destroy) { mounted.push({ el: el, destroy: destroy }); }
+  function sweep() { mounted = mounted.filter(function (m) { if (m.el.isConnected) return true; try { m.destroy(); } catch (e) {} return false; }); }
   // Optional automatic tracking: reads every frame on this device and counts reps. The lined-up assessment is kept.
-  // move: the movement picked in the line-up, or null to let PerfectForm.Ai find it. One check per video at a time.
-  var aiRunning = {};
+  // move: the movement picked in the line-up, or null to let FormTrackCheck.Ai find it. One check at a time on the page.
+  var aiOn = null, trkMod = null;
+  function aiBusy(id) {
+    if (!aiOn) return false;
+    M.toast(aiOn === id ? "FormTrackCheck.Ai is already checking this video." : "FormTrackCheck.Ai is checking another video. Try again when it's done.");
+    return true;
+  }
   async function runAI(sb, row, file, move, vid, btn) {
-    if (aiRunning[row.id]) {
+    if (aiBusy(row.id)) {
       if (vid) import("/app/tracker.js").then(function (m) { m.discard(vid); }).catch(function () {});
-      M.toast("PerfectForm.Ai is already checking this video."); return false;
+      return false;
     }
-    aiRunning[row.id] = true;
+    aiOn = row.id;
     if (btn) btn.disabled = true;
     try {
       var mod = await import("/app/tracker.js");
-      var res = move && MOVE_NAMES[move] ? mod.resolveExercise("", { move: move }) : null;
-      M.status("PerfectForm.Ai: opening the video…", 0);
-      var tracking = await mod.analyze(file, res ? mod.MOVES[res.move].name : "", function (p, label) {
-        M.status("PerfectForm.Ai: " + String(label || "reading the video").replace(/^Setting up PerfectForm\.Ai to your video/, "reading the video") + "…", p);
+      // move: the sample picked in the line-up. One of the 7 movements, or an exercise built on one: that keeps
+      // its own name and standard (a Romanian deadlift is a hinge checked at 110°).
+      var smp = move ? (await import("/app/move-guide.js")).sampleOf(move) : null;
+      var res = smp && MOVE_NAMES[smp.move] ? mod.resolveExercise(smp.major ? "" : smp.name, { move: smp.move }) : null;
+      M.status("FormTrackCheck.Ai: opening the video…", 0);
+      var tracking = await mod.analyze(file, res ? res.name : "", function (p, label) {
+        M.status("FormTrackCheck.Ai: " + String(label || "reading the video").replace(/^Setting up FormTrackCheck\.Ai to your video/, "reading the video") + "…", p);
       }, Object.assign(res ? { cfg: res.cfg } : {}, vid ? { video: vid } : {}));
-      // a video still named PerfectForm.Ai takes the movement that was picked or found
-      var name = tracking.cfg && MOVE_NAMES[tracking.cfg.move];
-      await writeTracking(sb, row, function (cur) { return keep(cur, tracking); }, function (r) {
-        var f = { status: r.status === "reviewed" ? "reviewed" : "tracked" };
-        if (name && r.exercise === PLACEHOLDER) f.exercise = name;
-        return f;
-      });
+      // a video still named FormTrackCheck.Ai takes the movement that was picked or found
+      var name = smp && !smp.major ? smp.name : tracking.cfg && MOVE_NAMES[tracking.cfg.move];
+      await writeTracking(sb, row, function (cur) { return keep(cur, tracking); }, { track: true, name: name });
       var n = tracking.metrics.reps;
-      M.status(null); M.toast("PerfectForm.Ai tracked " + n + " rep" + (n === 1 ? "" : "s") + (tracking.truncated ? " (the first 60 seconds)" : "") + ". Open the video to see each one.");
+      M.status(null); M.toast("FormTrackCheck.Ai tracked " + n + " rep" + (n === 1 ? "" : "s") + (tracking.truncated ? " (the first 60 seconds)" : "") + ". Open the video to see each one.");
       return true;
     } catch (ex) {
-      var why = ex && typeof ex.message === "string" && /video|perfectform|film|frame/i.test(ex.message) ? " " + ex.message : "";
-      M.status(null); M.toast("PerfectForm.Ai couldn't track this video. Your line-up is kept." + why);
+      var why = ex && typeof ex.message === "string" && /video|formtrackcheck|film|frame/i.test(ex.message) ? " " + ex.message : "";
+      M.status(null); M.toast("FormTrackCheck.Ai couldn't track this video. Your line-up is kept." + why);
       return false;
-    } finally { delete aiRunning[row.id]; if (btn) btn.disabled = false; }
+    } finally { aiOn = null; if (btn) btn.disabled = false; }
   }
 
   function videoUploader(sb, clientId, onSaved, opts) {
@@ -134,7 +160,7 @@
     var who = opts.clientName ? opts.clientName + "'s" : "your";
     var trk = null; // app/tracker.js, loaded once a video is picked (only needed for the optional automatic check)
     // the video being lined up: { file, url, review, up (upload -> row), state ("busy" | "done" | "fail"), al (aligner) }
-    var cur = null, stepN = 1;
+    var cur = null, stepN = 1, swept = false;
     var steps = h("ol", { class: "pf-steps", "aria-label": "Form check steps" }, ["Guidelines", "Upload", "Line up", "Assess form"].map(function (s, i) {
       return h("li", { "data-step": String(i + 1) }, h("b", { text: String(i + 1) }), h("span", { text: s }));
     }));
@@ -157,7 +183,7 @@
     ];
     var pick = h("input", { id: "fv-file", type: "file", accept: "video/mp4,video/quicktime,video/webm,video/*", "aria-label": "Choose a video" });
     pick.addEventListener("change", function () { var f = pick.files[0]; pick.value = ""; if (f) start(f); });
-    // coaching clients: a coach review on top of PerfectForm.Ai, on unless they turn it off (opts.review)
+    // coaching clients: a coach review on top of FormTrackCheck.Ai, on unless they turn it off (opts.review)
     var allow = null, reviewBox = null;
     if (opts.review) {
       allow = h("input", { id: "fv-review", type: "checkbox", checked: true });
@@ -165,7 +191,7 @@
       allow.addEventListener("change", function () { allowNote.hidden = allow.checked; reviewBox.classList.toggle("off", !allow.checked); });
       reviewBox = h("div", { class: "pf-review" },
         h("p", { class: "pf-review-h" }, h("b", { text: "Every video gets an extra expert assessment" }), h("span", { class: "pill solid", text: "Coach review · " + REVIEW_ETA })),
-        h("p", { text: "On top of PerfectForm.Ai, Emerson reviews your form and adds cues for your next session." }),
+        h("p", { text: "On top of FormTrackCheck.Ai, Emerson reviews your form and adds cues for your next session." }),
         h("label", { class: "pf-switch", for: "fv-review" }, allow, h("span", { text: "Allow coach review" })), allowNote);
     }
     var before = h("div", { class: "pf-before" },
@@ -175,33 +201,42 @@
       h("div", { class: "capture-actions" }, h("label", { class: "btn file-btn" }, "Choose video", pick)),
       h("p", { class: "consent", text: "Saved to " + who + " profile. Never used to train AI." }));
     // the sample videos and why the 7 movements, under step 1
-    var guideBox = h("div", { class: "ex-guide" }, h("h3", { class: "ex-guide-h", text: "How to film your set · a sample for each movement" })), guide = null;
+    var guideBox = h("div", { class: "ex-guide" }, h("h3", { class: "ex-guide-h", text: "How to film your set · a sample for each exercise" })), guide = null;
     var whyBox = h("div", { class: "pf-why" });
     import("/app/move-guide.js").then(function (m) {
       var W = m.WHY;
       whyBox.append(h("h3", { text: W.title }), h("p", { class: "pf-why-lede", text: W.lede }),
         h("dl", null, W.points.map(function (pt) { return h("div", null, h("dt", { text: pt[0] }), h("dd", { text: pt[1] })); })));
     }).catch(function () {});
-    import("/app/move-guide-ui.js").then(function (g) { guide = g.renderGuideTabs(guideBox, { level: 4, start: (function () { try { return localStorage.getItem("msp-last-move") || localStorage.getItem("msp-detected-move"); } catch (e) { return null; } })() || "squat", label: "Sample videos for the 7 movements" }); }).catch(function () {});
+    import("/app/move-guide-ui.js").then(function (g) { guide = g.renderGuideTabs(guideBox, { level: 4, start: (function () { try { return localStorage.getItem("msp-last-move") || localStorage.getItem("msp-detected-move"); } catch (e) { return null; } })() || "squat", label: "Sample videos" }); }).catch(function () {});
     var extras = h("div", null, whyBox, guideBox);
     var work = h("div", { class: "pf-work", hidden: true });
 
-    // 2. upload in the background while the client lines the sample up
-    async function upload(file, review) {
+    // 2. upload in the background while the client lines the sample up. A retry keeps the same path: a file that
+    // was stored isn't sent again, and a row that was saved (its answer lost) isn't added twice.
+    async function upload(c) {
+      var file = c.file, review = c.review;
       M.status("Uploading to " + who + " profile…", 0.2);
       try {
         var ext = /mp4/.test(file.type) ? "mp4" : /webm/.test(file.type) ? "webm" : /quicktime/.test(file.type) ? "mov" : ((file.name || "").split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
-        var path = clientId + "/" + crypto.randomUUID() + "." + ext;
-        M.check(await sb.storage.from("form-videos").upload(path, file, { contentType: file.type || "video/mp4", upsert: false }));
-        var row = M.check(await sb.from("form_videos").insert({ client_id: clientId, storage_path: path, exercise: PLACEHOLDER, recorded_on: M.today(), status: "uploaded", tracking: review === false ? { v: 1, coach_review: false } : null }).select().single());
+        var path = c.path || (c.path = clientId + "/" + crypto.randomUUID() + "." + ext), row = null;
+        if (!c.stored) {
+          var st = await sb.storage.from("form-videos").upload(path, file, { contentType: file.type || "video/mp4", upsert: false });
+          if (!(st.error && c.tries && /exist|duplicate/i.test(st.error.message || ""))) M.check(st);
+          c.stored = true;
+        }
+        if (c.tries) row = M.check(await sb.from("form_videos").select("*").eq("storage_path", path).maybeSingle());
+        if (!row) row = M.check(await sb.from("form_videos").insert({ client_id: clientId, storage_path: path, exercise: PLACEHOLDER, recorded_on: M.today(), status: "uploaded", tracking: review === false ? { v: 1, coach_review: false } : null }).select().single());
         M.status(null); M.toast("Video saved to " + who + " profile." + (review ? " Emerson reviews it " + REVIEW_ETA + "." : ""));
         return row;
       } catch (ex) { M.status(null); M.toast("Couldn't save the video: " + ex.message); throw ex; }
     }
+    // the list is refreshed once it's saved (later: it waits for a line-up in progress, and for its writes)
+    function refresh(row) { return onSaved ? function () { afterWrites(row.id, function () { onSaved(row); }); } : null; }
     function send(c) {
       c.state = "busy"; if (cur === c) at(stepN);
-      c.up = upload(c.file, c.review);
-      c.up.then(function () { c.state = "done"; if (cur === c) at(stepN); }, function () { c.state = "fail"; if (cur === c) at(stepN); });
+      c.up = upload(c);
+      c.up.then(function (row) { c.state = "done"; if (cur === c) at(stepN); later(refresh(row)); }, function () { c.state = "fail"; c.tries = (c.tries || 0) + 1; if (cur === c) at(stepN); });
     }
     // the saved row; Save or Check tries a failed upload again, so the line-up isn't lost
     function ready(c) { if (c.state === "fail") send(c); return c.up; }
@@ -210,12 +245,13 @@
       setTimeout(function () { try { URL.revokeObjectURL(c.url); } catch (e) {} }, 1000);
     }
     // Done goes back to step 1, so the guidelines come before every upload
-    function doneRow() { return h("div", { class: "actions pf-done" }, h("button", { class: "btn ghost", type: "button", onclick: function () { finish(true); } }, "Done")); }
+    function doneRow() { return h("div", { class: "actions pf-done" }, h("button", { class: "btn ghost", type: "button", onclick: function () { finish(); } }, "Done")); }
     function start(file) {
       if (file.size > 200 * 1024 * 1024) return M.toast("That video is over 200 MB. Trim it to the set itself.");
       if (cur) drop(cur); // a refresh owed to the last one waits for this one
       var c = cur = { file: file, url: URL.createObjectURL(file), review: allow ? allow.checked : undefined };
-      lining = work;
+      hold(work);
+      if (!swept) { swept = true; track(work, function () { if (cur) { var o = cur; cur = null; drop(o); } }); }
       before.hidden = true; extras.hidden = true; work.hidden = false;
       send(c); at(3);
       clear(work);
@@ -225,9 +261,7 @@
         c.al = A.mountAligner(work, c.url, { who: who, type: file.type, onStep: at,
           onSave: async function (manual) {
             var row = await ready(c); // the video has to be saved first
-            await writeTracking(sb, row, function (t) { return withLineup(t, manual); }, function (r) {
-              return { exercise: MOVE_NAMES[manual.move] || r.exercise, status: r.status === "reviewed" ? "reviewed" : "tracked" };
-            });
+            await writeTracking(sb, row, function (t) { return withLineup(t, manual); }, { exercise: manual.name || MOVE_NAMES[manual.move], track: true });
             c.saved = true;
             M.toast("Assessment saved: " + manualText(manual));
           },
@@ -236,26 +270,25 @@
           onAI: function (move, btn) {
             var vid = trk && trk.prepare ? trk.prepare(file) : null;
             return ready(c).then(function (row) {
-              return runAI(sb, row, file, move, vid, btn).then(function (ok) { if (ok && cur !== c && onSaved) later(function () { onSaved(row); }); });
+              return runAI(sb, row, file, move, vid, btn).then(function (ok) { if (ok) later(refresh(row)); });
             }, function () { if (trk && vid) trk.discard(vid); });
           } });
         work.appendChild(doneRow());
       }).catch(function (e) { if (cur !== c) return; work.append(h("p", { class: "error", text: "Couldn't open the line-up: " + e.message }), doneRow()); });
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    // back to step 1; the list is refreshed once the upload has finished (with any refresh that waited)
-    function finish(refresh) {
+    // back to step 1; the list is refreshed now (with any refresh that waited), or once a pending upload lands
+    function finish() {
       if (!cur) return;
-      var c = cur; cur = null; if (lining === work) lining = null;
+      var c = cur; cur = null; unhold(work);
       drop(c);
       clear(work); work.hidden = true; before.hidden = false; extras.hidden = false; at(1);
-      if (!(refresh && onSaved)) return settle();
-      if (c.state === "done") { owed = null; return c.up.then(function (row) { onSaved(row); }); }
-      settle(); c.up.then(function (row) { later(function () { onSaved(row); }); }, function () {});
+      if (c.state === "done" && onSaved) { owed = null; return c.up.then(function (row) { refresh(row)(); }); }
+      if (!busy()) settle();
     }
     at(1);
     var root = h("section", { class: "card pf-card" },
-      h("div", { class: "card-head" }, h("h2", { text: opts.title || "PerfectForm.Ai" }), h("span", { class: "pill", "data-no-gloss": true, text: "7 major movements · side view" })),
+      h("div", { class: "card-head" }, h("h2", { text: opts.title || "FormTrackCheck.Ai" }), h("span", { class: "pill", "data-no-gloss": true, text: "7 major movements · side view" })),
       steps, before, work, extras);
     return root;
   }
@@ -274,10 +307,21 @@
     function pillText(v) { return v.status === "reviewed" ? "Reviewed" : opts.review ? (reviewOff(v) ? "No coach review" : "Awaiting review") : hasAssessment(v) ? "Assessed" : "Not lined up"; }
     videos.forEach(function (v) {
       list.appendChild(h("div", { class: "video-item" },
-        h("div", null, h("b", { text: v.exercise }), (dateEls[v.id] = h("div", { class: "muted mono", text: dateText(v) }))),
+        h("div", null, h("b", { text: videoName(v) }), (dateEls[v.id] = h("div", { class: "muted mono", text: dateText(v) }))),
         h("div", { class: "actions" }, (pillEls[v.id] = h("span", { class: "pill" + (v.status === "reviewed" ? " solid" : ""), text: pillText(v) })),
           h("button", { class: "btn ghost small", type: "button", onclick: function () { open(v); } }, "View"))));
+      // rows just loaded are the newest saved tracking, unless this page is still writing to them
+      if (!seen.has(v)) { seen.add(v); if (!pending[v.id]) latest[v.id] = v.tracking; }
     });
+    // drawn: line-ups the last drawing dropped let go of their video, and a refresh that waited for the Form tab runs
+    shownList = list;
+    var again = reopen; reopen = null;
+    setTimeout(function () {
+      sweep();
+      if (owed && !busy()) return settle();
+      var w = again && videos.filter(function (x) { return x.id === again; })[0];
+      if (w && list.isConnected) open(w);
+    }, 0);
     // the client turns the coach review on or off for a video Emerson hasn't reviewed yet
     function reviewSwitch(v) {
       var sw = h("input", { id: "review-on-" + v.id, type: "checkbox", checked: !reviewOff(v) });
@@ -301,39 +345,60 @@
       var me = ++opened;
       if (viewAl) { viewAl.destroy(); viewAl = null; }
       clear(viewer); viewer.hidden = false;
+      // the last video's unsaved line-up is dropped: a refresh that waited for it runs first, then this one opens
+      if (owed && !busy()) { reopen = v.id; return settle(); }
       var left = h("div", { class: "card" }), right = h("div", { class: "card" });
       viewer.append(left, right);
-      var canEdit = !!(opts.coach || v.status !== "reviewed"), mod = null, refresh = function () {};
+      var canEdit = !!(opts.coach || v.status !== "reviewed"), mod = null, refresh = function () {}, live = null;
       try {
         var signed = M.check(await sb.storage.from("form-videos").createSignedUrl(v.storage_path, 3600));
         // no automatic tracking: the line-up (sample over the video, 3 joints) is the assessment
         if (!(v.tracking && !v.tracking.failed && v.tracking.findings)) {
           var A = await import("/app/align.js");
           if (me !== opened) return; // another video was opened meanwhile
-          viewAl = A.mountAligner(left, signed.signedUrl, { saved: v.tracking && v.tracking.lineup, canEdit: canEdit, who: opts.who || "your",
+          if (canEdit && !trkMod) import("/app/tracker.js").then(function (m) { trkMod = m; }).catch(function () {});
+          var al = viewAl = A.mountAligner(left, signed.signedUrl, { saved: v.tracking && v.tracking.lineup, canEdit: canEdit, who: opts.who || "your",
             move: v.tracking && v.tracking.lineup ? v.tracking.lineup.move : null,
+            // changed and not saved: a page refresh waits for it
+            onEdit: function () { hold(left); },
             onSave: async function (manual) {
-              await writeTracking(sb, v, function (t) { return withLineup(t, manual); }, function (r) {
-                return { exercise: MOVE_NAMES[manual.move] || r.exercise, status: r.status === "reviewed" ? "reviewed" : "tracked" };
-              });
+              await writeTracking(sb, v, function (t) { return withLineup(t, manual); }, { exercise: manual.name || MOVE_NAMES[manual.move], track: true });
               pillEls[v.id] && (pillEls[v.id].textContent = pillText(v)); refresh(); M.toast("Assessment saved: " + manualText(manual));
+              unhold(left); if (!busy()) settle();
             },
-            // The video comes from storage (another origin), so it can't be opened inside the tap for PerfectForm.Ai
-            // the way a picked file is: it's fetched as a file first, and iPhones fall back to "Tap to start".
-            // The returned promise keeps Check off until it's done.
-            onAI: canEdit ? async function (move, btn) {
-              M.status("Getting the video…", 0);
-              var file;
-              try { var blob = await (await fetch(signed.signedUrl)).blob(); file = new File([blob], "video", { type: blob.type || "video/mp4" }); }
-              catch (ex) { M.status(null); return M.toast("Couldn't get the video: " + ex.message); }
-              if (await runAI(sb, v, file, move, null, btn)) later(opts.onChange);
+            // The video comes from storage, so it's downloaded as a file first. A hidden video is opened inside the
+            // tap (iPhones need that) and gets the file once it's here. The returned promise keeps Check off until done.
+            onAI: canEdit ? function (move, btn) {
+              if (aiBusy(v.id)) return;
+              var vid = trkMod && trkMod.fill ? trkMod.prepare(null) : null;
+              aiOn = v.id; // one check at a time, counting the download
+              return (async function () {
+                var file;
+                try {
+                  M.status("Getting the video…", 0);
+                  var link = M.check(await sb.storage.from("form-videos").createSignedUrl(v.storage_path, 600)); // the page's own link may have run out
+                  var res = await fetch(link.signedUrl);
+                  if (!res.ok) throw new Error("it didn't download (" + res.status + ")");
+                  var blob = await res.blob(); file = new File([blob], "video", { type: blob.type || "video/mp4" });
+                } catch (ex) { M.status(null); if (vid) trkMod.discard(vid); return M.toast("Couldn't get the video: " + ex.message); }
+                finally { aiOn = null; }
+                if (vid) trkMod.fill(vid, file);
+                if (await runAI(sb, v, file, move, vid, btn)) later(opts.onChange);
+              })();
             } : null });
+          track(left, function () { al.destroy(); });
           return finishRight();
         }
         mod = await import("/app/tracker.js");
-        var player = mod.mountPlayer(left, signed.signedUrl, v.tracking && !v.tracking.failed ? v.tracking : null, {
-          onSave: opts.coach || v.status !== "reviewed" ? async function (t) { t.corrected_by = opts.coach ? "coach" : "client"; await writeTracking(sb, v, function (cur) { return keep(cur, t); }); refresh(); M.toast("Corrections saved"); } : null,
-          onChange: function () { refresh(); } });
+        // the player edits its own copy: the row's tracking changes only when corrections are saved
+        var player = mod.mountPlayer(left, signed.signedUrl, v.tracking && !v.tracking.failed ? JSON.parse(JSON.stringify(v.tracking)) : null, {
+          onSave: opts.coach || v.status !== "reviewed" ? async function (t) {
+            t.corrected_by = opts.coach ? "coach" : "client";
+            // the line-up and the coach review choice come from the saved tracking, not the player's copy
+            await writeTracking(sb, v, function (cur) { var n = JSON.parse(JSON.stringify(t)); delete n.lineup; delete n.coach_review; return keep(cur, n); });
+            refresh(); M.toast("Corrections saved");
+          } : null,
+          onChange: function (t) { live = t; refresh(); } });
         var slow = h("input", { type: "checkbox", id: "slow-" + v.id, checked: false, style: "width:auto" });
         player.setSlow(false); slow.addEventListener("change", function () { player.setSlow(slow.checked); });
         left.appendChild(h("label", { class: "actions", for: "slow-" + v.id }, slow, "Slow down the lowering phase"));
@@ -341,17 +406,17 @@
       finishRight();
      function finishRight() {
       var tr = v.tracking && !v.tracking.failed ? v.tracking : null, m = tr && tr.metrics;
-      right.appendChild(h("div", { class: "card-head" }, h("h2", { text: v.exercise }), h("span", { class: "mono muted", text: M.fmtDate(v.recorded_on) })));
+      right.appendChild(h("div", { class: "card-head" }, h("h2", { text: videoName(v) }), h("span", { class: "mono muted", text: M.fmtDate(v.recorded_on) })));
       var ll = loadLine(v, function () { dateEls[v.id] && (dateEls[v.id].textContent = dateText(v)); renderFindings(); });
       if (ll) right.appendChild(ll);
       var auto = !!(tr && tr.findings);
-      right.appendChild(h("p", { class: "eyebrow" }, "PerfectForm.Ai result", auto ? h("span", { class: "ai-tag", text: "Automated" }) : null));
+      right.appendChild(h("p", { class: "eyebrow" }, "FormTrackCheck.Ai result", auto ? h("span", { class: "ai-tag", text: "Automated" }) : null));
       var aiBox = h("div"); right.appendChild(aiBox);
       function renderFindings() {
-        clear(aiBox); tr = v.tracking && !v.tracking.failed ? v.tracking : null; m = tr && tr.metrics;
+        clear(aiBox); tr = live || (v.tracking && !v.tracking.failed ? v.tracking : null); m = tr && tr.metrics;
         var mn = v.tracking && v.tracking.lineup;
         if (mn) aiBox.appendChild(h("p", { class: "pf-manual" }, h("b", { text: manualText(mn) }), h("span", { class: "muted", text: " · lined up by hand" + (Array.isArray(mn.checked) ? " · " + mn.checked.length + " checklist item" + (mn.checked.length === 1 ? "" : "s") + " ticked" : "") })));
-        if (!tr || !tr.findings) { aiBox.appendChild(h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "PerfectForm.Ai couldn't follow this video (it works best with the whole body in frame)." + (opts.review && !reviewOff(v) ? " Emerson reviews it by eye." : "") : mn ? "Automatic rep tracking wasn't run. It's optional: use Check with PerfectForm.Ai under the video." : canEdit ? "Not lined up yet. Line the sample up on the video and place the 3 joints to measure the bottom of a rep." : "Not lined up." })); return; }
+        if (!tr || !tr.findings) { aiBox.appendChild(h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "FormTrackCheck.Ai couldn't follow this video (it works best with the whole body in frame)." + (opts.review && !reviewOff(v) ? " Emerson reviews it by eye." : "") : mn ? "Automatic rep tracking wasn't run. It's optional: use Check with FormTrackCheck.Ai under the video." : canEdit ? "Not lined up yet. Line the sample up on the video and place the 3 joints to measure the bottom of a rep." : "Not lined up." })); return; }
         // older analyses still hold left vs right lines, which are no longer shown
         var lr = /^(Both sides (tracked|measured)|(Left|Right)[: ]|Strength estimate|No left\/right|Left and right )|left and right aren't compared|left vs right|\(left and right\)|on the (left|right) side[;,.]/i;
         var det = [h("ul", { class: "findings" }, tr.findings.filter(function (f) { return !lr.test(f); }).map(function (f) { return h("li", null, h("span", { text: f })); }))];
@@ -363,7 +428,7 @@
       }
       renderFindings(); refresh = renderFindings;
       right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: auto
-        ? "PerfectForm.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side; use Configure to correct the skeleton."
+        ? "FormTrackCheck.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side; use Configure to correct the skeleton."
         : "Line-up measurements come from where the 3 dots were placed on a 2D video, not a medical assessment. They're most accurate filmed from the side." }));
       // coach review: coaching clients' videos (and any video that already has one)
       var showReview = opts.coach || opts.review || v.status === "reviewed" || !!v.coach_notes;
@@ -514,7 +579,7 @@
         h("ul", { class: "formula-moves" }, FORMULA_MOVES.map(function (m) { return h("li", null, h("b", { text: m })); }))].concat(ps([
         "Master the fundamentals before introducing unnecessary complexity. Adapt your movements to your individual goals, preferences and capabilities."]))),
       step("04", "Progress With Intention", ps([
-        "Apply progressive overload gradually and use PerfectForm.Ai to track your performance, recognize patterns and evaluate your development each week.",
+        "Apply progressive overload gradually and use FormTrackCheck.Ai to track your performance, recognize patterns and evaluate your development each week.",
         "Respect the science, but understand that progress is individual and rarely linear.",
         "Consistency, recovery and intelligent adjustments matter more than perfection."])),
       step("05", "Master the Psychology", ps([
@@ -529,7 +594,7 @@
       h("p", { class: "formula-sign", text: "— Emerson Rocha Performance" }));
   }
 
-  // Gym terms in the PerfectForm.Ai tab: a short definition on hover or tap (app/glossary.js), also for the
+  // Gym terms in the FormTrackCheck.Ai tab: a short definition on hover or tap (app/glossary.js), also for the
   // guide and results that are added later.
   function gloss(el) {
     import("/app/glossary.js").then(function (m) { m.glossObserve(el); }).catch(function () {});

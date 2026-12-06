@@ -1,17 +1,21 @@
-// PerfectForm.Ai line-up: steps 3 and 4 of a form check. The client's own video, with the sample figure of the
-// movement laid over it as a light see-through ghost. They drag it onto their body, set its size and the way it
+// FormTrackCheck.Ai line-up: steps 3 and 4 of a form check. The client's own video, with the sample figure of the
+// exercise laid over it as a light see-through ghost. They drag it onto their body, set its size and the way it
 // faces, pause at the bottom of a rep and drag the 3 white dots onto their own joints. The angle between the dots is
-// measured against the movement's full-depth standard (app/move-guide.js), with the rest of the checklist to tick.
+// measured against the exercise's full-depth standard (app/move-guide.js), with the rest of the checklist to tick.
+// While the video plays, the sample moves with it (at the speed the client sets, so its tempo matches theirs) and
+// the dots and bones stay on, following the sample from where they were placed.
 // Nothing is downloaded and no frame is read, so it works the same on every phone. The automatic tracking
 // (app/tracker.js) is an optional extra on top of it.
 //
 //   mountAligner(container, src, opts) -> { destroy() }
-//   opts: move (start movement), saved (a saved assessment: tracking.lineup), canEdit (default true),
-//         onSave(manual) (async), onAI(move, btn) (optional "Check with PerfectForm.Ai"; move is null unless the
-//         movement was picked, so the tracker can work it out; may return a promise: the button stays off until
-//         it settles), who ("your" / "Jamie's")
-import { GUIDE, GUIDE_ORDER } from "/app/move-guide.js";
-import { drawDemo, demoTri, DEMO_DURATION, DEMO_STILL_T } from "/app/move-demo.js";
+//   opts: move (start sample: one of the 7 movements, or an exercise built on them), saved (a saved assessment:
+//         tracking.lineup), canEdit (default true), onSave(manual) (async), onAI(sample, btn) (optional "Check with
+//         FormTrackCheck.Ai"; sample is null unless it was picked, so the tracker can work the movement out; may
+//         return a promise: the button stays off until it settles), who ("your" / "Jamie's"),
+//         onEdit() (the first change since mounting or the last save)
+import { GUIDE, sampleOf } from "/app/move-guide.js";
+import { samplePicker, speedControl, clampSpeed } from "/app/move-guide-ui.js";
+import { drawDemo, demoTri, DEMO_STILL_T, DEMO_REP } from "/app/move-demo.js";
 
 const NS = "http://www.w3.org/2000/svg", W = 1000;
 // the 3 measured joints of each movement, in the order the sample measures them (middle one is the angle)
@@ -24,15 +28,26 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 const dir = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
 export function angleOf(p, j, q) { let d = Math.abs(dir(j, p) - dir(j, q)) % 360; return d > 180 ? 360 - d : d; }
-// full depth (or full extension for pulls) against the movement's standard
+// full depth (or full extension for pulls) against the sample's standard (its movement's, or its own: an RDL's 110°)
 export function grade(key, angle) {
-  const g = GUIDE[key], full = g.open ? angle >= g.angle : angle <= g.angle;
+  const g = sampleOf(key), full = g.open ? angle >= g.angle : angle <= g.angle;
   return { full, gap: Math.round(Math.abs(angle - g.angle)), std: g.angle, open: !!g.open, joint: g.joint };
 }
 // one line for lists and the coach: "Elbow 66° · full depth"
 export function summary(m) {
   if (!m || !GUIDE[m.move]) return "";
   return GUIDE[m.move].joint + " " + Math.round(m.angle) + "° · " + (m.full ? (m.open ? "full extension" : "full depth") : (m.open ? "not full extension" : "not full depth"));
+}
+// the sample a saved assessment was lined up with: its exercise when it names one of its movement, else the movement
+const sampleKey = (m) => (m && GUIDE[m.move] ? (m.ex && sampleOf(m.ex) && sampleOf(m.ex).move === m.move ? m.ex : m.move) : null);
+// The joint of the sample's 3 that moves least through a rep (the ankle in a squat, the hand on a pull-up bar):
+// the placed dots are carried from it while the video plays.
+const roots = {};
+function rootOf(key) {
+  if (roots[key] != null) return roots[key];
+  const mv = [0, 0, 0]; let prev = null;
+  for (let i = 0; i <= 24; i++) { const t = demoTri(key, i / 24 * DEMO_REP).tri; if (prev) t.forEach((p, j) => { mv[j] += dist(p, prev[j]); }); prev = t; }
+  return (roots[key] = mv.indexOf(Math.min(...mv)));
 }
 const firstSentence = (s) => (String(s || "").match(/^[^.]*\./) || [s])[0];
 function el(tag, attrs, ...kids) {
@@ -49,9 +64,9 @@ const fmt = (s) => (isFinite(s) ? (Math.floor(s / 60) + ":" + String(Math.floor(
 export function mountAligner(box, src, opts = {}) {
   const saved = opts.saved && GUIDE[opts.saved.move] ? opts.saved : null;
   const canEdit = opts.canEdit !== false, who = opts.who || "your";
-  let key = (saved && saved.move) || (GUIDE[opts.move] ? opts.move : null) || (GUIDE[store("msp-last-move")] ? store("msp-last-move") : "squat");
-  // picked: the client chose the movement (or a saved assessment did); otherwise it's only a starting guess
-  let picked = !!(saved || GUIDE[opts.move]);
+  let key = sampleKey(saved) || (sampleOf(opts.move) ? opts.move : null) || (sampleOf(store("msp-last-move")) ? store("msp-last-move") : "squat");
+  // picked: the client chose the sample (or a saved assessment did); otherwise it's only a starting guess
+  let picked = !!(saved || sampleOf(opts.move));
   // a saved assessment keeps the video's shape, so its joints and angle are right before the video loads
   let H = saved && saved.aspect > 0 ? W / saved.aspect : W * 9 / 16; // until the video's own size is known
   // ghost: where the figure's floor point sits (x of the width, y of the height), its size (sample unit per height)
@@ -61,13 +76,19 @@ export function mountAligner(box, src, opts = {}) {
   // (an older save without placed dots holds the sample's own joints: they follow the figure again)
   const savedJoints = saved && saved.placed !== false && Array.isArray(saved.joints) && saved.joints.length === 3 ? saved.joints.map((p) => p.slice()) : null;
   let joints = savedJoints ? savedJoints.map((p) => p.slice()) : null;
-  let moved = !!g, attached = !joints, checked = new Set(saved && saved.checked || []), playing = false, raf = 0, t0 = 0, shown = !!saved, alive = true, aiBusy = false;
+  let moved = !!g, attached = !joints, checked = new Set(saved && saved.checked || []), playing = false, raf = 0, shown = !!saved, alive = true, aiBusy = false, edited = false;
+  // The sample's clock runs on the video's: sample time = the bottom of a rep + (video time - anchor) x speed.
+  // anchor: the moment of the video the dots were placed on (the bottom of one of the client's reps); with no dots
+  // placed, the moment play was pressed. speed: how fast the sample moves, so its tempo can match the client's.
+  let speed = saved && saved.speed > 0 ? clampSpeed(saved.speed) : 1;
+  let anchor = savedJoints && isFinite(saved.at) ? +saved.at : null, playFrom = 0, upp = 2.8;
+  // the page is told once that there is something unsaved, so a refresh can wait for it
+  const touch = () => { if (!edited) { edited = true; opts.onEdit && opts.onEdit(); } };
   // nothing to show: a video that can't be edited any more and was never lined up
   const blank = !canEdit && !saved;
 
   const help = el("p", { class: "al-help" });
-  const chips = el("div", { class: "al-moves", role: "radiogroup", "aria-label": "Movement" }, GUIDE_ORDER.map((k) =>
-    el("button", { type: "button", role: "radio", "data-move": k, disabled: !canEdit, onclick: () => { picked = true; setMove(k); } }, GUIDE[k].name)));
+  const picker = canEdit ? samplePicker({ value: key, majorClass: "al-moves", label: "Exercise", onPick: (k) => { picked = true; if (k !== key) touch(); setMove(k); } }) : null;
   const video = el("video", { class: "al-video", playsinline: true, "webkit-playsinline": true, muted: true, preload: "auto" });
   video.muted = true;
   const stage = el("div", { class: "al-stage" + (canEdit ? " edit" : "") }, video);
@@ -87,14 +108,18 @@ export function mountAligner(box, src, opts = {}) {
   const time = el("span", { class: "mono muted al-time", text: "0:00.0" });
   seek.addEventListener("input", () => { video.pause(); video.currentTime = +seek.value; });
   const ctrl = el("div", { class: "al-ctrl" }, playB, back, seek, fwd, time);
+  // how fast the sample moves while the video plays (kept with a saved assessment, so it can be watched again)
+  const speedC = speedControl({ value: speed, label: "Sample speed", onInput: (v) => { speed = v; if (canEdit) touch(); } });
+  speedC.el.classList.add("al-speed");
+  speedC.el.hidden = blank;
 
   // line-up tools
   const size = el("input", { type: "range", min: 30, max: 300, step: 1, value: 100, "aria-label": "Figure size" });
-  size.addEventListener("input", () => { if (g && sBase) { g.s = sBase * size.value / 100; moved = true; render(); } });
-  const flip = el("button", { type: "button", class: "btn ghost small", onclick: () => { if (g) { g.f = -g.f; moved = true; render(); } } }, "Flip ⇄");
-  // back to the saved joints (same movement) or onto the figure
+  size.addEventListener("input", () => { if (g && sBase) { g.s = sBase * size.value / 100; moved = true; touch(); render(); } });
+  const flip = el("button", { type: "button", class: "btn ghost small", onclick: () => { if (g) { g.f = -g.f; moved = true; touch(); render(); } } }, "Flip ⇄");
+  // back to the saved joints (same sample) or onto the figure
   const reset = el("button", { type: "button", class: "btn ghost small", hidden: true, onclick: () => {
-    if (savedJoints && saved.move === key) { joints = savedJoints.map((p) => p.slice()); attached = false; } else { attached = true; joints = null; }
+    if (savedJoints && sampleKey(saved) === key) { joints = savedJoints.map((p) => p.slice()); attached = false; anchor = isFinite(saved.at) ? +saved.at : null; } else { attached = true; joints = null; anchor = null; }
     reset.hidden = true; render(); if (shown) renderResult();
   } }, "Reset dots");
   const tools = el("div", { class: "al-tools", hidden: !canEdit }, el("label", { class: "al-size" }, el("span", { class: "muted", text: "Size" }), size), flip, reset);
@@ -103,7 +128,7 @@ export function mountAligner(box, src, opts = {}) {
   const assess = el("button", { type: "button", class: "btn al-assess", hidden: !canEdit, onclick: () => { video.pause(); shown = true; renderResult(); opts.onStep && opts.onStep(4); result.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, "Assess form");
 
   const root = el("div", { class: "al" },
-    el("p", { class: "eyebrow", text: "3 · Line up the sample" }), canEdit ? chips : null, help, stage, ctrl, tools, assess, result);
+    el("p", { class: "eyebrow", text: "3 · Line up the sample" }), picker && picker.el, help, stage, ctrl, speedC.el, tools, assess, result);
   box.appendChild(root);
 
   /* ---------- geometry ---------- */
@@ -119,6 +144,26 @@ export function mountAligner(box, src, opts = {}) {
   }
   function detach() { if (attached) { joints = dots().map((p) => [p[0] / W, p[1] / H]); attached = false; } reset.hidden = !canEdit; }
   const angle = () => { const d = dots(); return angleOf(d[0], d[1], d[2]); };
+  // where the sample is in its loop while the video plays
+  const sampleT = () => DEMO_STILL_T + ((video.currentTime || 0) - (anchor != null && !attached ? anchor : playFrom)) * speed;
+  // The dots while it plays. Not placed: the sample's own joints. Placed: carried along by the sample from its
+  // stillest joint, each bone keeping the length it was placed with; the angle between a placed bone and the
+  // sample's (how the client's bottom position differs) fades out toward the top of the rep, where both stand
+  // the same. At the bottom of a rep they are exactly where they were placed.
+  function follow(t) {
+    const now = demoTri(key, t), still = tri(), fl = still.floorY, cur = now.tri.map((p) => T(p, fl));
+    if (attached || !joints) return cur;
+    const st = still.tri.map((p) => T(p, fl)), D = joints.map((p) => [p[0] * W, p[1] * H]), r = rootOf(key), out = [];
+    out[r] = [cur[r][0] + D[r][0] - st[r][0], cur[r][1] + D[r][1] - st[r][1]];
+    (r === 1 ? [[1, 0], [1, 2]] : r === 0 ? [[0, 1], [1, 2]] : [[2, 1], [1, 0]]).forEach(([i, j]) => {
+      const vs = [st[j][0] - st[i][0], st[j][1] - st[i][1]], vd = [D[j][0] - D[i][0], D[j][1] - D[i][1]], vc = [cur[j][0] - cur[i][0], cur[j][1] - cur[i][1]];
+      const k = Math.hypot(vd[0], vd[1]) / (Math.hypot(vs[0], vs[1]) || 1);
+      let da = Math.atan2(vd[1], vd[0]) - Math.atan2(vs[1], vs[0]); da = Math.atan2(Math.sin(da), Math.cos(da));
+      const th = da * now.d, c = Math.cos(th), s = Math.sin(th);
+      out[j] = [out[i][0] + k * (vc[0] * c - vc[1] * s), out[i][1] + k * (vc[0] * s + vc[1] * c)];
+    });
+    return out;
+  }
 
   /* ---------- drawing ---------- */
   function render() {
@@ -127,42 +172,46 @@ export function mountAligner(box, src, opts = {}) {
     if (!g) placeDefault();
     if (!sBase) sBase = g.s;
     over.setAttribute("viewBox", "0 0 " + W + " " + r1(H));
-    const t = playing ? (((performance.now() - t0) / 1000) % DEMO_DURATION) : DEMO_STILL_T, fl = tri().floorY;
+    const t = playing ? sampleT() : DEMO_STILL_T, fl = tri().floorY;
     drawDemo(fig, key, t, { ghost: true });
     ghostG.setAttribute("transform", "translate(" + r1(g.x * W) + " " + r1(g.y * H) + ") scale(" + r4(g.f * g.s * H) + " " + r4(g.s * H) + ") translate(-180 " + (-fl) + ")");
-    rigG.style.display = playing ? "none" : "";
-    if (!playing) drawRig();
-    chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", b.dataset.move === key ? "true" : "false"));
-    const n = JOINT_NAMES[key], G = GUIDE[key];
+    // the rig stays on while the video plays: it moves with the sample. The angle is only read on a paused frame.
+    if (playing) return drawRig(follow(t), true);
+    upp = W / Math.max(1, over.getBoundingClientRect().width || 360);
+    drawRig(dots(), false);
+    const n = JOINT_NAMES[sampleOf(key).move], G = sampleOf(key);
     help.textContent = canEdit
-      ? "Drag the figure onto your body, then set its size and the way it faces so the floor lines match. Pause " + (G.open ? "where your arms are straightest" : "at the bottom of a rep") + " and drag the 3 white dots onto your " + n[0] + ", " + n[1] + " and " + n[2] + "."
+      ? "Drag the figure onto your body, then set its size and the way it faces so the floor lines match. Pause " + (G.open ? "where your arms are straightest" : "at the bottom of a rep") + " and drag the 3 white dots onto your " + n[0] + ", " + n[1] + " and " + n[2] + ". Press Play to watch the sample move with you. Set Sample speed to your own tempo."
       : attached ? "The sample lined up on this video. The joints weren't placed." : "The sample lined up on this video, with the joints as they were placed.";
   }
-  function drawRig() {
+  // live: while the video plays (bones and dots only: no joint names, no angle)
+  function drawRig(d, live) {
     while (rigG.firstChild) rigG.removeChild(rigG.firstChild);
-    const upp = W / Math.max(1, over.getBoundingClientRect().width || 360), d = dots(), [p, J, q] = d, a = angleOf(p, J, q), gr = grade(key, a);
+    rigG.setAttribute("data-live", live ? "1" : "0");
+    const [p, J, q] = d, a = angleOf(p, J, q), gr = grade(key, a), solid = !live && gr.full;
     // angle wedge
     const a1 = dir(J, p), a2 = dir(J, q), sw = ((((a2 - a1) % 360) + 540) % 360) - 180, R = 26 * upp;
     const P = (ang) => [J[0] + Math.cos(ang * Math.PI / 180) * R, J[1] + Math.sin(ang * Math.PI / 180) * R];
     const e1 = P(a1), e2 = P(a1 + sw);
     sv("path", { d: "M" + r1(J[0]) + "," + r1(J[1]) + "L" + r1(e1[0]) + "," + r1(e1[1]) + "A" + r1(R) + " " + r1(R) + " 0 0 " + (sw > 0 ? 1 : 0) + " " + r1(e2[0]) + "," + r1(e2[1]) + "Z",
-      fill: gr.full ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.1)", stroke: "#fff", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke", "stroke-dasharray": gr.full ? "none" : "3 3" }, rigG);
+      fill: solid ? "rgba(255,255,255,.3)" : "rgba(255,255,255,.1)", stroke: "#fff", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke", "stroke-dasharray": solid ? "none" : "3 3" }, rigG);
     [[p, J], [J, q]].forEach(([u, v]) => {
       sv("line", { x1: r1(u[0]), y1: r1(u[1]), x2: r1(v[0]), y2: r1(v[1]), stroke: "rgba(0,0,0,.6)", "stroke-width": 7, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }, rigG);
       sv("line", { x1: r1(u[0]), y1: r1(u[1]), x2: r1(v[0]), y2: r1(v[1]), stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" }, rigG);
     });
-    const names = JOINT_NAMES[key];
+    const names = JOINT_NAMES[sampleOf(key).move];
     d.forEach((c, i) => {
       sv("circle", { cx: r1(c[0]), cy: r1(c[1]), r: r1(11 * upp), fill: "#000", opacity: ".75" }, rigG);
       sv("circle", { cx: r1(c[0]), cy: r1(c[1]), r: r1(6.5 * upp), fill: "#fff" }, rigG);
       // the joint's name, past the end of its bone (away from the angle label)
-      if (canEdit && i !== 1) {
+      if (canEdit && !live && i !== 1) {
         const ux = c[0] - J[0], uy = c[1] - J[1], un = Math.hypot(ux, uy) || 1, ox = ux / un, oy = uy / un;
         const tg = sv("text", { x: r1(c[0] + ox * 18 * upp), y: r1(c[1] + oy * 18 * upp), "text-anchor": ox > 0.35 ? "start" : ox < -0.35 ? "end" : "middle", "dominant-baseline": "central",
           fill: "#fff", "font-size": r1(10.5 * upp), "font-family": "IBM Plex Mono, ui-monospace, monospace", "paint-order": "stroke", stroke: "rgba(0,0,0,.8)", "stroke-width": r1(3 * upp) }, rigG);
         tg.textContent = names[i];
       }
     });
+    if (live) return;
     // angle label, on the open side of the joint
     const u1 = [p[0] - J[0], p[1] - J[1]], u2 = [q[0] - J[0], q[1] - J[1]], n1 = Math.hypot(...u1) || 1, n2 = Math.hypot(...u2) || 1;
     let v = [-(u1[0] / n1 + u2[0] / n2), -(u1[1] / n1 + u2[1] / n2)], nv = Math.hypot(...v);
@@ -174,23 +223,23 @@ export function mountAligner(box, src, opts = {}) {
     const lt = sv("text", { x: r1(cx), y: r1(cy), "text-anchor": "middle", "dominant-baseline": "central", fill: "#fff", "font-size": r1(12.5 * upp), "font-family": "IBM Plex Mono, ui-monospace, monospace" }, rigG);
     lt.textContent = txt;
   }
-  function loop() { raf = 0; render(); if (playing && alive) raf = requestAnimationFrame(loop); }
+  function loop() { raf = 0; if (!root.isConnected) return api.destroy(); render(); if (playing && alive) raf = requestAnimationFrame(loop); }
 
   /* ---------- step 4 ---------- */
   function renderResult() {
     result.hidden = false; while (result.firstChild) result.removeChild(result.firstChild);
-    const G = GUIDE[key], a = Math.round(angle()), gr = grade(key, a);
+    const G = sampleOf(key), a = Math.round(angle()), gr = grade(key, a);
     const items = G.checklist.filter((c) => !/^flexion point/i.test(c));
     const list = el("ul", { class: "al-checks" }, items.map((c, i) => {
       const id = "al-c" + i + "-" + Math.random().toString(36).slice(2, 7);
-      const box = el("input", { type: "checkbox", id, disabled: !canEdit, onchange: (e) => { if (e.target.checked) checked.add(c); else checked.delete(c); } });
+      const box = el("input", { type: "checkbox", id, disabled: !canEdit, onchange: (e) => { touch(); if (e.target.checked) checked.add(c); else checked.delete(c); } });
       box.checked = checked.has(c);
       return el("li", null, box, el("label", { for: id, text: c }));
     }));
     const saveB = canEdit && opts.onSave ? el("button", { type: "button", class: "btn", onclick: async () => {
       if (attached) return toast("Drag the 3 dots onto " + (who === "your" ? "your" : who) + " joints first, then save.");
       saveB.disabled = true;
-      try { await opts.onSave(state()); saveB.textContent = "Saved ✓"; } catch (e) { toast("Couldn't save the assessment: " + (e && e.message || e)); saveB.textContent = "Save assessment"; }
+      try { await opts.onSave(state()); edited = false; saveB.textContent = "Saved ✓"; } catch (e) { toast("Couldn't save the assessment: " + (e && e.message || e)); saveB.textContent = "Save assessment"; }
       saveB.disabled = false;
     } }, "Save assessment") : null;
     // one automatic check at a time: the button stays off until the last one has finished
@@ -199,7 +248,7 @@ export function mountAligner(box, src, opts = {}) {
       aiBusy = true; aiB.disabled = true;
       let p; try { p = opts.onAI(picked ? key : null, aiB); } catch (e) { p = null; }
       Promise.resolve(p).catch(() => {}).then(() => { aiBusy = false; const b = result.querySelector(".al-ai"); if (b) b.disabled = false; });
-    } }, "Check with PerfectForm.Ai") : null;
+    } }, "Check with FormTrackCheck.Ai") : null;
     if (aiB) aiB.classList.add("al-ai");
     // the dots are still on the sample's own joints: no reading yet (the sample is always at full depth)
     const unplaced = attached;
@@ -208,20 +257,24 @@ export function mountAligner(box, src, opts = {}) {
       unplaced ? null : el("p", { class: "al-angle" }, el("b", { text: G.joint + " " + a + "°" }), " " + (G.open ? "at full extension" : "at the bottom")),
       unplaced ? null : el("p", { class: "al-verdict " + (gr.full ? "ok" : "short"), text: gr.full ? (G.open ? "Full extension ✓" : "Full depth ✓") : (G.open ? "Not full extension yet: " : "Not full depth yet: ") + gr.gap + "° to go" }),
       el("p", { class: "muted al-std", text: firstSentence(G.flexion) }),
-      unplaced ? el("p", { class: "al-note", text: canEdit ? "The dots are still on the sample's joints. Drag them onto " + (who === "your" ? "your" : who) + " own " + JOINT_NAMES[key].join(", ") + " to measure the angle." : "The joints weren't placed on this video, so there's no reading." }) : null,
+      unplaced ? el("p", { class: "al-note", text: canEdit ? "The dots are still on the sample's joints. Drag them onto " + (who === "your" ? "your" : who) + " own " + JOINT_NAMES[G.move].join(", ") + " to measure the angle." : "The joints weren't placed on this video, so there's no reading." }) : null,
       el("h4", { text: "Check the rest of " + who + " set" }), list,
       saveB || aiB ? el("div", { class: "actions" }, saveB, aiB) : null,
-      aiB ? el("p", { class: "muted al-ai-note", text: "Optional: PerfectForm.Ai can also track every rep automatically. It downloads about 19 MB the first time and can take a few minutes on a phone." }) : null].filter(Boolean));
+      aiB ? el("p", { class: "muted al-ai-note", text: "Optional: FormTrackCheck.Ai can also track every rep automatically. It downloads about 19 MB the first time and can take a few minutes on a phone." }) : null].filter(Boolean));
   }
+  // move: the movement (one of the 7) the exercise is read as; ex and name: the sample itself. at: the moment of
+  // the video the dots were placed on. speed: the sample's speed.
   function state() {
-    const G = GUIDE[key], a = Math.round(angle()), gr = grade(key, a), d = dots();
-    return { v: 1, move: key, joint: G.joint, std: G.angle, open: !!G.open, angle: a, full: gr.full, at: Math.round((video.currentTime || 0) * 100) / 100,
+    const G = sampleOf(key), a = Math.round(angle()), gr = grade(key, a), d = dots();
+    return { v: 1, move: G.move, ex: key, name: G.name, joint: G.joint, std: G.angle, open: !!G.open, angle: a, full: gr.full,
+      at: Math.round(((anchor != null && !attached ? anchor : video.currentTime) || 0) * 100) / 100, speed,
       joints: d.map((p) => [r4(p[0] / W), r4(p[1] / H)]), placed: !attached, ghost: { x: r4(g.x), y: r4(g.y), s: +g.s.toPrecision(5), f: g.f },
       checked: [...checked], aspect: r4(W / H), saved_at: new Date().toISOString() };
   }
   function setMove(k) {
-    if (!GUIDE[k] || k === key) return;
-    key = k; attached = true; joints = null; reset.hidden = true; checked.clear(); store("msp-last-move", k);
+    if (!sampleOf(k) || k === key) return;
+    key = k; attached = true; joints = null; anchor = null; reset.hidden = true; checked.clear(); store("msp-last-move", k);
+    if (picker) picker.select(k);
     if (!moved) placeDefault(); // once lined up, the figure keeps its place and size
     render(); if (shown) renderResult();
     opts.onMove && opts.onMove(k);
@@ -231,9 +284,9 @@ export function mountAligner(box, src, opts = {}) {
   const pts = new Map(); let drag = null;
   const local = (e) => { const r = over.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
   function hit(p) {
-    if (playing) return -1;
-    const upp = W / Math.max(1, over.getBoundingClientRect().width), d = dots();
-    let best = -1, bd = 26 * upp; d.forEach((c, i) => { const x = dist(c, p); if (x < bd) { bd = x; best = i; } });
+    if (playing) return -1; // the dots are placed on a paused frame
+    const u = W / Math.max(1, over.getBoundingClientRect().width), d = dots();
+    let best = -1, bd = 26 * u; d.forEach((c, i) => { const x = dist(c, p); if (x < bd) { bd = x; best = i; } });
     return best;
   }
   if (canEdit) {
@@ -243,7 +296,8 @@ export function mountAligner(box, src, opts = {}) {
       if (pts.size === 2) { const [a, b] = [...pts.values()]; drag = { pinch: Math.max(1, dist(a, b)), s: g.s }; }
       else if (pts.size === 1) {
         const j = hit(p);
-        if (j >= 0) { const c = dots()[j]; detach(); drag = { j, dx: c[0] - p[0], dy: c[1] - p[1] }; }
+        // a dot comes off the figure only once it's really dragged: a tap (or the start of a pinch) doesn't place it
+        if (j >= 0) { const c = dots()[j]; drag = { j, dx: c[0] - p[0], dy: c[1] - p[1], p0: p, live: false }; }
         else drag = { gx: g.x * W - p[0], gy: g.y * H - p[1] };
       }
       e.preventDefault();
@@ -251,9 +305,15 @@ export function mountAligner(box, src, opts = {}) {
     over.addEventListener("pointermove", (e) => {
       if (!pts.has(e.pointerId) || !drag) return;
       const p = local(e); pts.set(e.pointerId, p);
+      if (drag.j != null && !drag.live) {
+        if (dist(p, drag.p0) < 8 * W / Math.max(1, over.getBoundingClientRect().width)) return e.preventDefault(); // under 8 px: still a tap
+        if (playing) { drag = null; return e.preventDefault(); } // play began under the finger: nothing is placed
+        detach(); drag.live = true;
+      }
       if (drag.pinch) { const [a, b] = [...pts.values()]; g.s = clamp(drag.s * dist(a, b) / drag.pinch, sBase * 0.3, sBase * 3); size.value = Math.round(g.s / sBase * 100); moved = true; }
-      else if (drag.j != null) joints[drag.j] = [clamp((p[0] + drag.dx) / W, 0, 1), clamp((p[1] + drag.dy) / H, 0, 1)];
+      else if (drag.j != null) { joints[drag.j] = [clamp((p[0] + drag.dx) / W, 0, 1), clamp((p[1] + drag.dy) / H, 0, 1)]; anchor = video.currentTime || 0; } // this frame is the bottom of a rep
       else { g.x = clamp((p[0] + drag.gx) / W, -0.2, 1.2); g.y = clamp((p[1] + drag.gy) / H, 0, 1.3); moved = true; }
+      touch();
       if (!playing) render();
       if (shown && drag.j != null) renderResult();
       e.preventDefault();
@@ -281,7 +341,11 @@ export function mountAligner(box, src, opts = {}) {
   video.addEventListener("durationchange", () => { if (isFinite(video.duration)) seek.max = String(video.duration); });
   video.addEventListener("timeupdate", () => { seek.value = String(video.currentTime); time.textContent = fmt(video.currentTime); });
   video.addEventListener("seeked", () => { seek.value = String(video.currentTime); time.textContent = fmt(video.currentTime); });
-  video.addEventListener("play", () => { playing = true; playB.textContent = "Pause"; playB.setAttribute("aria-label", "Pause"); t0 = performance.now() - DEMO_STILL_T * 1000; if (!raf) raf = requestAnimationFrame(loop); });
+  video.addEventListener("play", () => {
+    playing = true; playFrom = video.currentTime || 0; playB.textContent = "Pause"; playB.setAttribute("aria-label", "Pause");
+    upp = W / Math.max(1, over.getBoundingClientRect().width || 360);
+    if (!raf) raf = requestAnimationFrame(loop);
+  });
   const stopped = () => { playing = false; playB.textContent = "Play"; playB.setAttribute("aria-label", "Play"); if (raf) cancelAnimationFrame(raf); raf = 0; render(); if (shown) renderResult(); };
   video.addEventListener("pause", stopped); video.addEventListener("ended", stopped);
   video.addEventListener("error", () => {
@@ -293,14 +357,16 @@ export function mountAligner(box, src, opts = {}) {
   // (a blob URL is set to that moment once its size is known, above)
   video.src = /^blob:|#/.test(src) ? src : src + "#t=0.001";
   if (/^blob:/.test(src)) { try { video.load(); } catch (x) {} }
-  const onResize = () => { if (!playing) render(); };
+  // a page redraw can drop the line-up without destroy(): it lets go of its video and listener then
+  const onResize = () => { if (!root.isConnected) return api.destroy(); upp = W / Math.max(1, over.getBoundingClientRect().width || 360); if (!playing) render(); };
   window.addEventListener("resize", onResize);
   render();
   if (shown) renderResult();
 
-  return {
+  const api = {
     destroy() { if (!alive) return; alive = false; if (raf) cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); try { video.pause(); video.removeAttribute("src"); video.load(); } catch (x) {} root.remove(); },
     get move() { return key; },
     state,
   };
+  return api;
 }
