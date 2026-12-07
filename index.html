@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
 <title>Emerson Rocha Performance + FormTrackCheck.ai</title>
-<meta name="msp-version" content="1.29.2">
+<meta name="msp-version" content="1.30.0">
 <meta name="description" content="Emerson Rocha Performance + FormTrackCheck.ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.ai, which measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -554,6 +554,24 @@ footer { border-top-color: var(--line); }
 #gloss-tip b { font-weight: 600; color: #FFFFFF; }
 @keyframes gloss-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #gloss-tip { animation: none; } }
+
+/* Christmas sale (coaching only). Shown by the script at the bottom until SALE_END, then gone; hidden without JavaScript. */
+.sale-strip { display: block; background: var(--ink); color: #0A0A0A; text-align: center; text-decoration: none; font-size: .9rem; padding: 9px 16px; font-weight: 600; }
+.sale-strip[hidden], .sale-card[hidden], .sale-price[hidden] { display: none; }
+.sale-strip .cd { font-family: var(--f-mono); font-weight: 500; white-space: nowrap; }
+.sale-strip u { text-underline-offset: 3px; }
+.sale-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 32px; margin-bottom: 20px; padding: clamp(22px, 3vw, 32px); border-radius: 12px; background: var(--ink); color: #0A0A0A; }
+.sale-card .eyebrow { color: #3a3a3a; }
+.sale-card h3 { margin: 4px 0 6px; }
+.sale-card p { margin: 0; color: #2a2a2a; }
+.sale-card .fine { font-size: .8rem; margin-top: 8px; }
+.cd-big { display: flex; gap: 8px; }
+.cd-big div { min-width: 64px; text-align: center; padding: 10px 6px; border-radius: 10px; background: #0A0A0A; color: var(--ink); }
+.cd-big b { display: block; font-family: var(--f-mono); font-size: 1.6rem; font-weight: 500; line-height: 1.1; }
+.cd-big span { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 760px) { .sale-card { grid-template-columns: minmax(0, 1fr); } .cd-big div { flex: 1; min-width: 0; } }
+.sale-price { font-family: var(--f-mono); font-size: .8rem; margin-top: -8px; color: var(--ink); }
+.plan .price.on-sale b { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
 </style>
 <script src="/app/loader.js"></script>
 <script src="/app/checkout.js" defer></script>
@@ -565,6 +583,8 @@ footer { border-top-color: var(--line); }
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </svg>
+
+<a class="sale-strip" href="#programs" data-sale hidden>Christmas sale: <u>50% off your first month of coaching</u> · ends New Year's in <span class="cd" data-cd></span></a>
 
 <header class="bar">
   <div class="wrap">
@@ -720,6 +740,15 @@ footer { border-top-color: var(--line); }
         <h2>Pick your level of support</h2>
         <p class="lede">Every program includes your own client workflow and both tracks, plus the full FormTrackCheck.ai membership at no extra cost, and starts with a video consult. You can change plans at any time.</p>
       </div>
+      <div class="sale-card" data-sale hidden>
+        <div>
+          <p class="eyebrow">Christmas sale · Coaching only</p>
+          <h3>50% off your first month</h3>
+          <p>Apply for any coaching plan before New Year's and your first month is half price.</p>
+          <p class="fine">Apply by 11:59 pm Eastern on December 31, 2026. Applies to the first month of Essential, Transformation or Private Coaching. Not for FormTrackCheck.ai on its own.</p>
+        </div>
+        <div class="cd-big" role="timer" aria-label="Time left in the Christmas sale"><div><b data-cd-d>0</b><span>Days</span></div><div><b data-cd-h>00</b><span>Hrs</span></div><div><b data-cd-m>00</b><span>Min</span></div><div><b data-cd-s>00</b><span>Sec</span></div></div>
+      </div>
       <div class="founding">
         <div class="founding-copy">
           <p class="eyebrow">Founding members · Limited to 10</p>
@@ -737,6 +766,7 @@ footer { border-top-color: var(--line); }
           <h3>Essential</h3>
           <p class="plan-for">For training on your own, with a program built for you.</p>
           <div class="price"><b>$149</b><span>/ month</span></div>
+          <p class="sale-price" data-sale hidden>Christmas sale: $74.50 for your first month</p>
           <ul>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A program written for you by Emerson</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program updated every month</span></li>
@@ -752,6 +782,7 @@ footer { border-top-color: var(--line); }
           <h3>Transformation</h3>
           <p class="plan-for">For changing your body and your habits, with a coach every week.</p>
           <div class="price"><b>$249</b><span>/ month</span></div>
+          <p class="sale-price" data-sale hidden>Christmas sale: $124.50 for your first month</p>
           <p class="price-note">Founding members: $199/month for six months</p>
           <ul>
             <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential, plus:</span></li>
@@ -768,6 +799,7 @@ footer { border-top-color: var(--line); }
           <h3>Private Coaching</h3>
           <p class="plan-for">For working with Emerson one to one, live every week.</p>
           <div class="price"><b>$349</b><span>/ month</span></div>
+          <p class="sale-price" data-sale hidden>Christmas sale: $174.50 for your first month</p>
           <ul>
             <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Transformation, plus:</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly private video call with Emerson</span></li>
@@ -1358,6 +1390,28 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 // Gym terms: a short definition on hover or tap, in the sections that explain FormTrackCheck.ai and training (not the buy box).
 import { glossObserve } from "./app/glossary.js";
 ["formtrackcheck", "programs", "faq"].forEach((id) => { const el = document.getElementById(id); if (el) glossObserve(el); });
+</script>
+<script>
+// Christmas sale: 50% off the first month of coaching (not FormTrackCheck.ai on its own), until midnight Eastern on
+// New Year's (05:00 UTC on Jan 1, 2027). Everything marked data-sale shows only before then; the countdown ticks each second.
+(function () {
+  var END = Date.UTC(2027, 0, 1, 5, 0, 0);
+  var els = document.querySelectorAll("[data-sale]"), timer;
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function set(sel, v) { var e = document.querySelector(sel); if (e) e.textContent = v; }
+  function tick() {
+    var left = END - Date.now();
+    if (left <= 0) { els.forEach(function (e) { e.hidden = true; }); document.querySelectorAll(".price.on-sale").forEach(function (e) { e.classList.remove("on-sale"); }); clearInterval(timer); return; }
+    var t = Math.floor(left / 1000), d = Math.floor(t / 86400), h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, sec = t % 60;
+    document.querySelectorAll("[data-cd]").forEach(function (e) { e.textContent = d + "d " + pad(h) + ":" + pad(m) + ":" + pad(sec); });
+    set("[data-cd-d]", d); set("[data-cd-h]", pad(h)); set("[data-cd-m]", pad(m)); set("[data-cd-s]", pad(sec));
+  }
+  if (END - Date.now() > 0) {
+    els.forEach(function (e) { e.hidden = false; });
+    document.querySelectorAll(".sale-price").forEach(function (e) { var p = e.previousElementSibling; if (p && p.classList.contains("price")) p.classList.add("on-sale"); });
+    tick(); timer = setInterval(tick, 1000);
+  }
+})();
 </script>
 </body>
 </html>

@@ -206,9 +206,10 @@ async function generate(answers, profile, o) {
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), o.timeoutMs || 240000);
   let r;
   try {
-    r = await (o.fetch || fetch)("https://api.anthropic.com/v1/messages", {
+    r = await (o.fetch || fetch)(o.key ? "https://api.anthropic.com/v1/messages" : "https://ai-gateway.vercel.sh/v1/messages", {
       method: "POST", signal: ctl.signal, body: JSON.stringify(body),
-      headers: { "content-type": "application/json", "x-api-key": o.key, "anthropic-version": "2026-10-21" },
+      headers: Object.assign({ "content-type": "application/json", "anthropic-version": "2026-10-21" },
+        o.key ? { "x-api-key": o.key } : { authorization: "Bearer " + o.oidc }),
     });
   } catch (e) { throw fail(504, "FormTrackCheck.ai took too long. Try again in a minute."); } finally { clearTimeout(timer); }
   const text = await r.text().catch(() => "");

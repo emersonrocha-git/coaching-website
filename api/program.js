@@ -2,12 +2,12 @@
 // Claude writes a program from the answers plus the member's profile (experience, age, injuries), built on the
 // 7 major movements. It's checked (api/_program.js), then saved as the member's routines, one per training day,
 // replacing the last program it built. Coaching clients' programs show up in Emerson's Routines tab to adjust.
-// Needs ANTHROPIC_API_KEY (Vercel environment variable). Up to 3 programs per member per 24 hours; with
+// Uses ANTHROPIC_API_KEY when set in Vercel, otherwise Vercel AI Gateway (OIDC, no key). Up to 3 programs per member per 24 hours; with
 // supabase/program.sql run, failed attempts count too (6 in 24 hours) and parallel requests can't slip past.
 const R = require("./_rig");
 const P = require("./_program");
 
-const MODEL = "claude-opus-5-5";
+const MODEL = "claude-opus-5-5", GATEWAY_MODEL = "anthropic/claude-opus-5.5";
 const MAX_TRIES = 6; // build attempts in 24 hours, failed ones included (supabase/program.sql)
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // one build at a time per member on this instance (take_program_build is the real lock)
@@ -33,8 +33,11 @@ module.exports = async (req, res) => {
     id = cid;
     if (busy.has(id) && Date.now() - busy.get(id) < 300000) return R.json(res, 429, { error: "Your program is already being built." });
     busy.set(id, Date.now()); mine = true;
-    const key = process.env.ANTHROPIC_API_KEY;
-    if (!key) return R.json(res, 503, { error: "The program builder isn't switched on yet." });
+    // An Anthropic key in Vercel (ANTHROPIC_API_KEY) goes straight to Claude. Without one, the call goes through
+    // Vercel's AI Gateway, signed in with this deployment's own OIDC token (no key to keep), billed to the Vercel team.
+    const key = process.env.ANTHROPIC_API_KEY || "";
+    const oidc = key ? "" : String(req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN || "");
+    if (!key && !oidc) return R.json(res, 503, { error: "The program builder isn't switched on yet." });
     const profile = ((await R.asUser(token, "GET", "client_profiles?select=birth_date,sex,experience,injuries&client_id=eq." + id)) || [])[0] || {};
     const routines = await R.asUser(token, "GET", "routines?select=id,body,position&client_id=eq." + id);
     if (!Array.isArray(routines)) throw P.fail(502, "Couldn't build the program. Try again in a minute.");
@@ -46,7 +49,7 @@ module.exports = async (req, res) => {
     catch (e) { if (e.status !== 404) throw e; build = null; console.warn("program: run supabase/program.sql so failed builds count toward the daily limit"); }
     if (build && !build.id) return R.json(res, 429, { error: LIMIT[build.reason] || LIMIT.tries });
     let program;
-    try { program = await P.generate(answers, profile, { key, model: MODEL, today: at.slice(0, 10) }); }
+    try { program = await P.generate(answers, profile, { key, oidc, model: key ? MODEL : GATEWAY_MODEL, today: at.slice(0, 10) }); }
     catch (e) {
       // Claude was busy and wrote nothing, so the attempt isn't billed: give it back
       if (e.code === 503 && build && build.id) await R.db("DELETE", "program_builds?id=eq." + build.id, null, { Prefer: "return=minimal" }).catch(() => {});
