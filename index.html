@@ -11,14 +11,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
-<title>Emerson Rocha Performance + FormTrackCheck.Ai</title>
-<meta name="msp-version" content="1.27.0">
-<meta name="description" content="Emerson Rocha Performance + FormTrackCheck.Ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.Ai, which measures the joint angles on every rep of your videos.">
+<title>Emerson Rocha Performance + FormTrackCheck.ai</title>
+<meta name="msp-version" content="1.27.1">
+<meta name="description" content="Emerson Rocha Performance + FormTrackCheck.ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.ai, which measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://emersonrochaperformance.com/">
-<meta property="og:title" content="Emerson Rocha Performance + FormTrackCheck.Ai: coaching with AI form analysis">
-<meta property="og:description" content="1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.Ai, which measures every rep of your videos before a coach review.">
+<meta property="og:title" content="Emerson Rocha Performance + FormTrackCheck.ai: coaching with AI form analysis">
+<meta property="og:description" content="1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.ai, which measures every rep of your videos before a coach review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
@@ -113,9 +113,9 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .bar-actions { display: flex; gap: 8px; flex: none; }
 .logo-name { white-space: nowrap; }
 /* The header has to hold the logo, its two lines and both buttons at every width. Each step below is where the
-   one above stops fitting (the name FormTrackCheck.Ai is 17 letters). */
+   one above stops fitting (the name FormTrackCheck.ai is 17 letters). */
 @media (max-width: 480px) { .bar .btn { padding: 9px 11px; font-size: .8125rem; } .bar .wrap { gap: 8px; } .logo { gap: 7px; } .logo-mark { width: 28px; height: 28px; } .logo-name { font-size: .9375rem; } .logo-sub { font-size: .5rem; letter-spacing: .26em; } }
-/* "+ FormTrackCheck.Ai" on its own line until there is room for it beside "Performance" */
+/* "+ FormTrackCheck.ai" on its own line until there is room for it beside "Performance" */
 @media (max-width: 640px) { .logo-sub .logo-ai { display: block; margin-top: 4px; letter-spacing: .2em; } }
 @media (max-width: 380px) { .bar-actions { gap: 5px; } .logo-mark { width: 24px !important; height: 24px !important; } .logo { gap: 6px !important; } .logo-name { font-size: .8125rem !important; } .logo-sub { letter-spacing: .2em !important; } .logo-sub .logo-ai { letter-spacing: .1em; } .bar .btn { padding: 8px 9px !important; } }
 @media (max-width: 350px) { .logo-sub .logo-ai { letter-spacing: .03em; } }
@@ -239,7 +239,7 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .plan .btn { width: 100%; }
 .plans-note { margin-top: 20px; font-size: var(--step--1); color: var(--muted); }
 
-/* FormTrackCheck.Ai: one showcase, all features, purchase */
+/* FormTrackCheck.ai: one showcase, all features, purchase */
 .pf { border-block: 1px solid var(--line); }
 .pf-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr) minmax(0, 350px); gap: clamp(24px, 3.5vw, 48px); align-items: start; }
 @media (max-width: 1080px) { .pf-grid { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); } .pf-grid .rig-buy { grid-column: 1 / -1; width: 100%; max-width: 560px; justify-self: center; } }
@@ -248,6 +248,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 @media (max-width: 720px) { .player { max-width: 420px; } }
 .player video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .player-wrap { margin: 0; display: grid; gap: 10px; justify-items: center; min-width: 0; }
+.deposit-paid { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.player.player-real { aspect-ratio: 720 / 406; margin-top: 10px; }
 .player-wrap figcaption { font-family: var(--f-mono); font-size: .75rem; color: var(--muted); text-align: center; }
 .pf-list { display: grid; gap: 16px; min-width: 0; }
 .pf-list h3 { font-family: var(--f-mono); font-weight: 500; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-stretch: 100%; }
@@ -554,6 +556,7 @@ footer { border-top-color: var(--line); }
 @media (prefers-reduced-motion: reduce) { #gloss-tip { animation: none; } }
 </style>
 <script src="/app/loader.js"></script>
+<script src="/app/checkout.js" defer></script>
 </head>
 <body>
 
@@ -565,12 +568,12 @@ footer { border-top-color: var(--line); }
 
 <header class="bar">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Emerson Rocha Performance + FormTrackCheck.Ai, back to top">
+    <a class="logo" href="#top" aria-label="Emerson Rocha Performance + FormTrackCheck.ai, back to top">
       <svg class="logo-mark" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M10 27C10 19 13.5 14.5 19 14.5C22.8 14.5 25 17.2 26.4 21.5M54 27C54 19 50.5 14.5 45 14.5C41.2 14.5 39 17.2 37.6 21.5" fill="none" stroke="currentColor" stroke-width="7.6"/><path d="M22.74 19.98L29.21 18.71L33.08 49.79L30.92 50.21ZM34.79 18.71L41.26 19.98L33.08 50.21L30.92 49.79Z"/><path d="M6.2 26.6H13.8L11.8 58.2A1.8 1.8 0 0 1 8.2 58.2ZM50.2 26.6H57.8L55.8 58.2A1.8 1.8 0 0 1 52.2 58.2Z"/><circle cx="32" cy="8.6" r="5.4"/></svg>
-      <span class="logo-text"><span class="logo-name">Emerson Rocha</span><span class="logo-sub">Performance <span class="logo-ai">+ FormTrackCheck.Ai</span></span></span>
+      <span class="logo-text"><span class="logo-name">Emerson Rocha</span><span class="logo-sub">Performance <span class="logo-ai">+ FormTrackCheck.ai</span></span></span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#formtrackcheck">FormTrackCheck.Ai</a>
+      <a href="#formtrackcheck">FormTrackCheck.ai</a>
       <a href="#app">The App</a>
       <a href="#programs">Programs</a>
       <a href="#coach">Coach</a>
@@ -585,19 +588,19 @@ footer { border-top-color: var(--line); }
     <div class="hero-photo"><img src="img/skyline.jpg" alt="Lower Manhattan skyline at night, seen across the Hudson River" width="1800" height="1080" fetchpriority="high"></div>
     <div class="wrap">
       <div class="hero-copy">
-        <p class="eyebrow slogan">The intersection between fitness, science, the future of AI &amp; entrepreneurism</p>
+        <p class="eyebrow slogan">The intersection between fitness, science, &amp; the future of AI</p>
         <h1><span class="t-body">Stronger body.</span><br><span class="t-mind">Steadier mind.</span></h1>
-        <p class="brandline">Emerson Rocha Performance <span>+ FormTrackCheck.Ai</span></p>
-        <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, backed by FormTrackCheck.Ai: AI that measures the joint angles on every rep you film. Then your coach reviews it.</p>
+        <p class="brandline">Emerson Rocha Performance <span>+ FormTrackCheck.ai</span></p>
+        <p class="lede">Building your dream body while developing the habits necessary to sustain it. One-on-one coaching with Emerson Rocha, backed by FormTrackCheck.ai: AI that measures the joint angles on every rep you film. Then your coach reviews it.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#apply"><svg aria-hidden="true"><use href="#i-video"/></svg>Book a video consult</a>
-          <a class="btn btn-ghost" href="#formtrackcheck">See FormTrackCheck.Ai</a>
+          <a class="btn btn-ghost" href="#formtrackcheck">See FormTrackCheck.ai</a>
         </div>
         <div class="hero-facts">
           <span>20-minute video call</span>
           <span>Fully remote, any time zone</span>
           <span>Coached 1:1 by Emerson · limited spots</span>
-          <span>FormTrackCheck.Ai on every rep</span>
+          <span>FormTrackCheck.ai on every rep</span>
           <span>Built by an ISSA-certified coach</span>
         </div>
       </div>
@@ -617,16 +620,20 @@ footer { border-top-color: var(--line); }
   <section class="pf" id="formtrackcheck">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">FormTrackCheck.Ai · Standalone membership</p>
+        <p class="eyebrow">FormTrackCheck.ai · Standalone membership</p>
         <h2>Your Performance. Your Control.</h2>
-        <p class="lede">FormTrackCheck.Ai shows you whether your reps reach full depth. Film a set from the side, lay the sample over your video and line up three joints. You get your angle at the bottom of the rep and a clear verdict.</p>
+        <p class="lede">FormTrackCheck.ai shows you whether your reps reach full depth. Film a set from the side, lay the sample over your video and line up three joints. You get your angle at the bottom of the rep and a clear verdict.</p>
       </div>
       <div class="pf-grid">
         <figure class="player-wrap">
           <div class="player">
-            <video id="form-video" src="img/demo/squat-rig.mp4" poster="img/demo/squat-rig.jpg" width="720" height="900" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Illustrated sample video of a squat from the side, 3 reps. FormTrackCheck.Ai tracking follows the hip, knee and ankle with the live knee angle, which closes to 62°, 60° and 64° at the bottom of the reps."></video>
+            <video id="form-video" src="img/demo/squat-rig.mp4" poster="img/demo/squat-rig.jpg" width="720" height="900" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-label="Illustrated sample video of a squat from the side, 3 reps. FormTrackCheck.ai tracking follows the hip, knee and ankle with the live knee angle, which closes to 62°, 60° and 64° at the bottom of the reps."></video>
           </div>
-          <figcaption>Sample video: a squat from the side, with FormTrackCheck.Ai tracking.</figcaption>
+          <figcaption>Sample video: a squat from the side, with FormTrackCheck.ai tracking.</figcaption>
+          <div class="player player-real">
+            <video src="img/demo/squat-real-rig.mp4" poster="img/demo/squat-real-rig.jpg" width="720" height="406" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" aria-label="A real squat video filmed from the side, 3 reps, with FormTrackCheck.ai tracking the shoulder, hip, knee and ankle and showing the live knee angle against the parallel line."></video>
+          </div>
+          <figcaption>Real video: a squat from the side, tracked by FormTrackCheck.ai.</figcaption>
         </figure>
         <div class="pf-list">
           <h3>Everything in the membership</h3>
@@ -649,11 +656,149 @@ footer { border-top-color: var(--line); }
           <form class="rig-form" id="rig-form" novalidate>
             <label for="rig-email">Email</label>
             <input id="rig-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
-            <button class="btn btn-primary" type="submit">Join FormTrackCheck.Ai</button>
+            <button class="btn btn-primary" type="submit">Join FormTrackCheck.ai</button>
             <p class="rig-msg" id="rig-msg" role="status" hidden></p>
           </form>
           <p class="rig-terms">$19.99/month, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you&rsquo;ve paid for, and partial months aren&rsquo;t refunded. Payments are processed securely by Stripe. See the <a href="/terms">Terms</a>.</p>
-          <p class="rig-alt">Want a coach to build your plan and review your form? <a href="#programs">Explore personalized coaching</a>. FormTrackCheck.Ai is included.</p>
+          <p class="rig-alt">Want a coach to build your plan and review your form? <a href="#programs">Explore personalized coaching</a>. FormTrackCheck.ai is included.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2>From application to first session</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>Apply</h3><p>Tell us your goals, schedule and training history.</p><span class="time">~4 min</span></div>
+        <div class="step"><span class="n">2</span><h3>Video consult</h3><p>A call to see if we're a fit. Your $50 deposit comes off your first month, or is refunded if you attend and don't join.</p><span class="time">20 min</span></div>
+        <div class="step"><span class="n">3</span><h3>Your plan</h3><p>Training, nutrition and habit targets land in your profile.</p><span class="time">Within 24 hrs</span></div>
+        <div class="step"><span class="n">4</span><h3>Weekly check-ins</h3><p>Review the week, adjust the plan and talk through what got in the way.</p><span class="time">Every week</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tour" id="app">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">The app</p>
+        <h2>See exactly what you get</h2>
+        <p class="lede">Every client gets their own private app. These are the real screens, shown with sample data.</p>
+      </div>
+      <div class="tour-grid">
+        <div class="tour-list" role="tablist" aria-label="App features">
+          <button class="tour-item on" type="button" role="tab" aria-selected="true" data-i="0"><b>Your workouts</b><span>Every session logged, with your progress charted.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="1"><b>Logged live</b><span>Emerson logs your sets during the session. They land in your profile instantly.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="2"><b>Nutrition</b><span>Your daily targets and quick check-ins.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="3"><b>Goals</b><span>See how close you are to each goal you set together.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="4"><b>FormTrackCheck.ai</b><span>Upload a set and it checks your range rep by rep.</span></button>
+          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="5"><b>Messages</b><span>Message Emerson directly, any time.</span></button>
+          <a class="btn btn-primary tour-cta" href="/demo/">Try the live demo</a>
+        </div>
+        <div class="tour-phone" aria-live="polite">
+          <div class="tour-screen">
+            <img src="img/tour/workouts.jpg" alt="Your workouts screen in the client app" width="780" height="1688" loading="lazy" class="on">
+            <img src="img/tour/log.jpg" alt="Logged live screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/nutrition.jpg" alt="Nutrition screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/goals.jpg" alt="Goals screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/form.jpg" alt="FormTrackCheck.ai screen in the client app" width="780" height="1688" loading="lazy" class="">
+            <img src="img/tour/messages.jpg" alt="Messages screen in the client app" width="780" height="1688" loading="lazy" class="">
+          </div>
+        </div>
+      </div>
+      <a class="btn btn-primary tour-cta-m" href="/demo/">Try the live demo</a>
+    </div>
+  </section>
+
+  <section class="programs" id="programs">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Programs</p>
+        <h2>Pick your level of support</h2>
+        <p class="lede">Every program includes your own client workflow and both tracks, plus the full FormTrackCheck.ai membership at no extra cost, and starts with a video consult. You can change plans at any time.</p>
+      </div>
+      <div class="founding">
+        <div class="founding-copy">
+          <p class="eyebrow">Founding members · Limited to 10</p>
+          <h3>Become a Founding Member</h3>
+          <p>Be among the first 10 individuals to experience Emerson Rocha Performance.</p>
+          <p>Founding members receive full access to the Transformation program, FormTrackCheck.ai included, at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
+          <p>Your feedback will help shape the future of the coaching experience as we continue to develop our platform.</p>
+          <p class="founding-fine">No long-term commitment. Limited availability.</p>
+        </div>
+        <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply as a founding member</a>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <span class="tag">Essential</span>
+          <h3>Essential</h3>
+          <p class="plan-for">For training on your own, with a program built for you.</p>
+          <div class="price"><b>$149</b><span>/ month</span></div>
+          <ul>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A program written for you by Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program updated every month</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A monthly check-in with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Nutrition guidelines for your goal</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client app</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>FormTrackCheck.ai included: check your own form</span></li>
+          </ul>
+          <a class="btn btn-ghost" href="#apply" data-plan="Essential">Apply for Essential</a>
+        </div>
+        <div class="plan featured">
+          <span class="tag">Recommended</span>
+          <h3>Transformation</h3>
+          <p class="plan-for">For changing your body and your habits, with a coach every week.</p>
+          <div class="price"><b>$249</b><span>/ month</span></div>
+          <p class="price-note">Founding members: $199/month for six months</p>
+          <ul>
+            <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential, plus:</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly check-in with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Every form video reviewed by Emerson within 24 hours</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Direct messaging with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Habit and mindset coaching, with a daily check-in</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program and nutrition targets adjusted as you progress</span></li>
+          </ul>
+          <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply for Transformation</a>
+        </div>
+        <div class="plan">
+          <span class="tag">Private</span>
+          <h3>Private Coaching</h3>
+          <p class="plan-for">For working with Emerson one to one, live every week.</p>
+          <div class="price"><b>$349</b><span>/ month</span></div>
+          <ul>
+            <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Transformation, plus:</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly private video call with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program adjusted every week, on your call</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Priority replies to your messages</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A full performance assessment every 4 weeks</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A mid-week accountability check</span></li>
+          </ul>
+          <a class="btn btn-ghost" href="#apply" data-plan="Private Coaching">Apply for Private Coaching</a>
+        </div>
+      </div>
+      <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention. Prefer to train on your own? <a href="#formtrackcheck">FormTrackCheck.ai on its own is $19.99/month</a>.</p>
+      <div class="compare">
+        <h3>How the packages differ</h3>
+        <div class="compare-scroll">
+          <table>
+            <thead><tr><th scope="col">Benefits</th><th scope="col">Essential</th><th scope="col" class="hl">Transformation</th><th scope="col">Private</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Program written for you</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">FormTrackCheck.ai membership</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Program adjustments</th><td>Monthly</td><td class="hl">As you progress</td><td>Every week</td></tr>
+              <tr><th scope="row">Check-ins with Emerson</th><td>Monthly</td><td class="hl">Weekly</td><td>Weekly</td></tr>
+              <tr><th scope="row">Form videos</th><td>Self-check</td><td class="hl">Coach review</td><td>Coach review</td></tr>
+              <tr><th scope="row">Nutrition</th><td>Guidelines</td><td class="hl">Targets</td><td>Targets</td></tr>
+              <tr><th scope="row">Direct messaging</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td>Priority</td></tr>
+              <tr><th scope="row">Habit and mindset coaching</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Private video calls</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Weekly</td></tr>
+              <tr><th scope="row">Performance assessment</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Every 4 weeks</td></tr>
+              <tr><th scope="row">Accountability check</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Mid-week</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -708,144 +853,6 @@ footer { border-top-color: var(--line); }
     </div>
   </section>
 
-  <section id="how">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How it works</p>
-        <h2>From application to first session</h2>
-      </div>
-      <div class="steps">
-        <div class="step"><span class="n">1</span><h3>Apply</h3><p>Tell us your goals, schedule and training history.</p><span class="time">~4 min</span></div>
-        <div class="step"><span class="n">2</span><h3>Video consult</h3><p>A call to see if we're a fit. Your $50 deposit comes off your first month, or is refunded if you attend and don't join.</p><span class="time">20 min</span></div>
-        <div class="step"><span class="n">3</span><h3>Your plan</h3><p>Training, nutrition and habit targets land in your profile.</p><span class="time">Within 24 hrs</span></div>
-        <div class="step"><span class="n">4</span><h3>Weekly check-ins</h3><p>Review the week, adjust the plan and talk through what got in the way.</p><span class="time">Every week</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="tour" id="app">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">The app</p>
-        <h2>See exactly what you get</h2>
-        <p class="lede">Every client gets their own private app. These are the real screens, shown with sample data.</p>
-      </div>
-      <div class="tour-grid">
-        <div class="tour-list" role="tablist" aria-label="App features">
-          <button class="tour-item on" type="button" role="tab" aria-selected="true" data-i="0"><b>Your workouts</b><span>Every session logged, with your progress charted.</span></button>
-          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="1"><b>Logged live</b><span>Emerson logs your sets during the session. They land in your profile instantly.</span></button>
-          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="2"><b>Nutrition</b><span>Your daily targets and quick check-ins.</span></button>
-          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="3"><b>Goals</b><span>See how close you are to each goal you set together.</span></button>
-          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="4"><b>FormTrackCheck.Ai</b><span>Upload a set and it checks your range rep by rep.</span></button>
-          <button class="tour-item" type="button" role="tab" aria-selected="false" data-i="5"><b>Messages</b><span>Message Emerson directly, any time.</span></button>
-          <a class="btn btn-primary tour-cta" href="/demo/">Try the live demo</a>
-        </div>
-        <div class="tour-phone" aria-live="polite">
-          <div class="tour-screen">
-            <img src="img/tour/workouts.jpg" alt="Your workouts screen in the client app" width="780" height="1688" loading="lazy" class="on">
-            <img src="img/tour/log.jpg" alt="Logged live screen in the client app" width="780" height="1688" loading="lazy" class="">
-            <img src="img/tour/nutrition.jpg" alt="Nutrition screen in the client app" width="780" height="1688" loading="lazy" class="">
-            <img src="img/tour/goals.jpg" alt="Goals screen in the client app" width="780" height="1688" loading="lazy" class="">
-            <img src="img/tour/form.jpg" alt="FormTrackCheck.Ai screen in the client app" width="780" height="1688" loading="lazy" class="">
-            <img src="img/tour/messages.jpg" alt="Messages screen in the client app" width="780" height="1688" loading="lazy" class="">
-          </div>
-        </div>
-      </div>
-      <a class="btn btn-primary tour-cta-m" href="/demo/">Try the live demo</a>
-    </div>
-  </section>
-
-  <section class="programs" id="programs">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Programs</p>
-        <h2>Pick your level of support</h2>
-        <p class="lede">Every program includes your own client workflow and both tracks, plus the full FormTrackCheck.Ai membership at no extra cost, and starts with a video consult. You can change plans at any time.</p>
-      </div>
-      <div class="founding">
-        <div class="founding-copy">
-          <p class="eyebrow">Founding members · Limited to 10</p>
-          <h3>Become a Founding Member</h3>
-          <p>Be among the first 10 individuals to experience Emerson Rocha Performance.</p>
-          <p>Founding members receive full access to the Transformation program, FormTrackCheck.Ai included, at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
-          <p>Your feedback will help shape the future of the coaching experience as we continue to develop our platform.</p>
-          <p class="founding-fine">No long-term commitment. Limited availability.</p>
-        </div>
-        <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply as a founding member</a>
-      </div>
-      <div class="plans">
-        <div class="plan">
-          <span class="tag">Essential</span>
-          <h3>Essential</h3>
-          <p class="plan-for">For training on your own, with a program built for you.</p>
-          <div class="price"><b>$149</b><span>/ month</span></div>
-          <ul>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A program written for you by Emerson</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program updated every month</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A monthly check-in with Emerson</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Nutrition guidelines for your goal</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client app</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>FormTrackCheck.Ai included: check your own form</span></li>
-          </ul>
-          <a class="btn btn-ghost" href="#apply" data-plan="Essential">Apply for Essential</a>
-        </div>
-        <div class="plan featured">
-          <span class="tag">Recommended</span>
-          <h3>Transformation</h3>
-          <p class="plan-for">For changing your body and your habits, with a coach every week.</p>
-          <div class="price"><b>$249</b><span>/ month</span></div>
-          <p class="price-note">Founding members: $199/month for six months</p>
-          <ul>
-            <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential, plus:</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly check-in with Emerson</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Every form video reviewed by Emerson within 24 hours</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Direct messaging with Emerson</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Habit and mindset coaching, with a daily check-in</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program and nutrition targets adjusted as you progress</span></li>
-          </ul>
-          <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply for Transformation</a>
-        </div>
-        <div class="plan">
-          <span class="tag">Private</span>
-          <h3>Private Coaching</h3>
-          <p class="plan-for">For working with Emerson one to one, live every week.</p>
-          <div class="price"><b>$349</b><span>/ month</span></div>
-          <ul>
-            <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Transformation, plus:</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly private video call with Emerson</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program adjusted every week, on your call</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Priority replies to your messages</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A full performance assessment every 4 weeks</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A mid-week accountability check</span></li>
-          </ul>
-          <a class="btn btn-ghost" href="#apply" data-plan="Private Coaching">Apply for Private Coaching</a>
-        </div>
-      </div>
-      <p class="plans-note">Prices in USD. Plans are monthly and cancel any time before your next billing date. Spots are limited so every client gets real attention. Prefer to train on your own? <a href="#formtrackcheck">FormTrackCheck.Ai on its own is $19.99/month</a>.</p>
-      <div class="compare">
-        <h3>How the packages differ</h3>
-        <div class="compare-scroll">
-          <table>
-            <thead><tr><th scope="col">Benefits</th><th scope="col">Essential</th><th scope="col" class="hl">Transformation</th><th scope="col">Private</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Program written for you</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">FormTrackCheck.Ai membership</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Program adjustments</th><td>Monthly</td><td class="hl">As you progress</td><td>Every week</td></tr>
-              <tr><th scope="row">Check-ins with Emerson</th><td>Monthly</td><td class="hl">Weekly</td><td>Weekly</td></tr>
-              <tr><th scope="row">Form videos</th><td>Self-check</td><td class="hl">Coach review</td><td>Coach review</td></tr>
-              <tr><th scope="row">Nutrition</th><td>Guidelines</td><td class="hl">Targets</td><td>Targets</td></tr>
-              <tr><th scope="row">Direct messaging</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td>Priority</td></tr>
-              <tr><th scope="row">Habit and mindset coaching</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Private video calls</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Weekly</td></tr>
-              <tr><th scope="row">Performance assessment</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Every 4 weeks</td></tr>
-              <tr><th scope="row">Accountability check</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Mid-week</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="coach" id="coach">
     <div class="wrap">
       <div class="coach-copy" id="about">
@@ -894,24 +901,6 @@ footer { border-top-color: var(--line); }
         <p>&ldquo;What the same amount of muscle looks like on one person, won&rsquo;t look the same on another.&rdquo;</p>
         <p class="coach-quote-more">Keep that in mind to avoid comparing yourself to others. Learn to love your body and work around it, not against it.</p>
       </blockquote>
-    </div>
-  </section>
-
-  <section class="philosophy" id="philosophy">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Philosophy</p>
-        <h2>Genuine work deserves to be rewarded</h2>
-        <p class="lede">Real relationships, not just sessions. I help each client reach their dream physique and build the discipline and confidence to keep it.</p>
-      </div>
-      <dl class="values">
-        <div class="value"><dt>Authenticity</dt><dd>Genuine relationships, without manufactured personalities or surface-level check-ins.</dd></div>
-        <div class="value"><dt>Quality</dt><dd>The effectiveness of the coaching and your experience come first.</dd></div>
-        <div class="value"><dt>Individuality</dt><dd>Every client has different goals, circumstances and aspirations, and the plan reflects that.</dd></div>
-        <div class="value"><dt>Sustainability</dt><dd>Habits built to last well beyond the length of any program.</dd></div>
-        <div class="value"><dt>Integrity</dt><dd>The quality of the work speaks for itself.</dd></div>
-        <div class="value"><dt>Transformation</dt><dd>Developing both the physique and the person behind it.</dd></div>
-      </dl>
     </div>
   </section>
 
@@ -972,9 +961,9 @@ footer { border-top-color: var(--line); }
         <details><summary>Do I have to fit a set schedule?</summary><p>No. Your training regimen and training days are recommended around your schedule, not the other way around. Tell me which days and times work for you, and your program is built to fit them. If your week changes, we adjust.</p></details>
         <details><summary>How much time does it take each week?</summary><p>Most clients train 3 to 4 times a week for 45 to 60 minutes, plus about 2 minutes a day for check-ins and 15 minutes for the weekly review.</p></details>
         <details><summary>Why is there a $50 deposit?</summary><p>It holds your consult time. If you join, the $50 comes off your first month. If you attend and decide not to join, it's refunded in full. If you miss the call without 24 hours' notice, the deposit isn't refunded. Need to move it? Just reply to your booking email at least 24 hours ahead.</p></details>
-        <details><summary>What's the difference between the FormTrackCheck.Ai membership and coaching?</summary><p>The FormTrackCheck.Ai membership ($19.99/month) is the self-guided tracking platform. You log your workouts, set your goals and habits, and check your form on your own. Personalized coaching adds Emerson: a program built for you and check-ins, plus form reviews and messaging on Transformation and Private Coaching. Every coaching plan includes the membership. You can move from the membership to coaching any time and keep your history.</p></details>
-        <details><summary>Can I try FormTrackCheck.Ai before I join?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run FormTrackCheck.Ai on one video of your own, up to 60 seconds. It runs on your device, so the video never leaves your device. One free analysis per email, no card needed. There's no free trial. The FormTrackCheck.Ai membership is $19.99/month, billed from the day you join until you cancel. Cancel any time from your account. You keep access until the end of the month you've paid for.</p></details>
-        <details><summary>What is FormTrackCheck.Ai?</summary><p>FormTrackCheck.Ai is the form check built into Emerson Rocha Performance. Upload a video filmed from the side, at hip height, with your whole body in frame and good light. Lay the sample over it and line up three joints. It shows your angle at the bottom of the rep and whether you reached full depth. On the Transformation and Private Coaching plans, every video also gets an expert coach review from Emerson within 24 hours.</p></details>
+        <details><summary>What's the difference between the FormTrackCheck.ai membership and coaching?</summary><p>The FormTrackCheck.ai membership ($19.99/month) is the self-guided tracking platform. You log your workouts, set your goals and habits, and check your form on your own. Personalized coaching adds Emerson: a program built for you and check-ins, plus form reviews and messaging on Transformation and Private Coaching. Every coaching plan includes the membership. You can move from the membership to coaching any time and keep your history.</p></details>
+        <details><summary>Can I try FormTrackCheck.ai before I join?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run FormTrackCheck.ai on one video of your own, up to 60 seconds. It runs on your device, so the video never leaves your device. One free analysis per email, no card needed. There's no free trial. The FormTrackCheck.ai membership is $19.99/month, billed from the day you join until you cancel. Cancel any time from your account. You keep access until the end of the month you've paid for.</p></details>
+        <details><summary>What is FormTrackCheck.ai?</summary><p>FormTrackCheck.ai is the form check built into Emerson Rocha Performance. Upload a video filmed from the side, at hip height, with your whole body in frame and good light. Lay the sample over it and line up three joints. It shows your angle at the bottom of the rep and whether you reached full depth. On the Transformation and Private Coaching plans, every video also gets an expert coach review from Emerson within 24 hours.</p></details>
         <details><summary>Is my video private?</summary><p>Tracking runs on your own device. Videos and measurements are stored only in your private profile. They are never used to train AI models. You can delete them at any time. See the <a href="/privacy.html">privacy page</a>.</p></details>
         <details><summary>Can I cancel?</summary><p>Yes. Plans are monthly and cancel any time before your next billing date.</p></details>
       </div>
@@ -1053,6 +1042,7 @@ footer { border-top-color: var(--line); }
           </div>
         </form>
 
+        <p class="deposit-paid" id="deposit-paid" role="status" hidden>Deposit received, thank you. We'll email you with times for your consult.</p>
         <div class="success" id="apply-success" hidden tabindex="-1">
           <span class="track track-mind">Application complete</span>
           <h3 id="success-title">Thanks. Here's what you sent.</h3>
@@ -1069,9 +1059,9 @@ footer { border-top-color: var(--line); }
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year">2026</span> Emerson Rocha Performance + FormTrackCheck.Ai · v<span id="ver">1.26.5</span> · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
+    <span>© <span id="year">2026</span> Emerson Rocha Performance + FormTrackCheck.ai · v<span id="ver">1.26.5</span> · emersonrochaperformance.com. The intersection between fitness, science, the future of AI &amp; entrepreneurism.</span>
     <nav aria-label="Footer">
-      <a href="#formtrackcheck">FormTrackCheck.Ai</a>
+      <a href="#formtrackcheck">FormTrackCheck.ai</a>
       <a href="#programs">Programs</a>
       <a href="#faq">FAQ</a>
       <a href="#apply">Apply</a>
@@ -1173,7 +1163,16 @@ footer { border-top-color: var(--line); }
         }).then(function (r) {
           if (!r.ok) return r.text().then(function (t) { var m = ""; try { m = JSON.parse(t).error || ""; } catch (e) {} throw new Error(/^Error \d/.test(m) ? m : "Error " + r.status + (m ? ": " + m : "")); });
           var dep = document.getElementById("deposit-btn");
-          if (cfg.depositLink) { dep.href = cfg.depositLink + (cfg.depositLink.indexOf("?") < 0 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(email); dep.hidden = false; }
+          if (cfg.depositInApp) {
+            dep.href = "#"; dep.removeAttribute("target"); dep.hidden = false;
+            dep.onclick = function (ev) {
+              ev.preventDefault(); dep.setAttribute("aria-disabled", "true");
+              window.ERPCheckout.start("/api/deposit-checkout", { email: email.toLowerCase() })
+                .catch(function (x) { if (cfg.depositLink) location.assign(cfg.depositLink + (cfg.depositLink.indexOf("?") < 0 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(email)); else alert(x.message); })
+                .then(function () { dep.removeAttribute("aria-disabled"); });
+            };
+          }
+          else if (cfg.depositLink) { dep.href = cfg.depositLink + (cfg.depositLink.indexOf("?") < 0 ? "?" : "&") + "prefilled_email=" + encodeURIComponent(email); dep.hidden = false; }
           else document.getElementById("success-next").textContent = "Next step: we'll email you a link for the $50 deposit to hold your consult. It comes off your first month if you join, and is refunded in full if you attend and don't. Missed calls without 24 hours' notice aren't refunded.";
           show(true);
         });
@@ -1181,6 +1180,12 @@ footer { border-top-color: var(--line); }
       .catch(function (e) { setError("consent", "We couldn't send your application. Check your connection and try again." + (e && /^Error \d/.test(e.message) ? " (" + e.message + ")" : "")); })
       .then(function () { btn.disabled = false; });
   });
+
+  // back from the in-app deposit checkout (api/deposit-checkout.js returns here with ?deposit=paid)
+  if (/[?&]deposit=paid\b/.test(location.search)) {
+    var paid = document.getElementById("deposit-paid"); paid.hidden = false;
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  }
 
   document.getElementById("apply-again").addEventListener("click", function () {
     success.hidden = true; form.hidden = false; $('f-name').focus();
@@ -1310,7 +1315,7 @@ footer { border-top-color: var(--line); }
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1")) window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
 </script>
 <script>
-// FormTrackCheck.Ai membership (internally "rig"): email -> Stripe Checkout ($19.99/month, billed from the day you join). Membership switches on automatically after checkout.
+// FormTrackCheck.ai membership (internally "rig"): email -> Stripe Checkout ($19.99/month, billed from the day you join). Membership switches on automatically after checkout.
 (function () {
   var f = document.getElementById("rig-form"); if (!f) return;
   var email = document.getElementById("rig-email"), msg = document.getElementById("rig-msg"), btn = f.querySelector("button");
@@ -1318,21 +1323,21 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   f.addEventListener("submit", async function (e) {
     e.preventDefault();
     var v = email.value.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { email.focus(); return say("Enter your email to join FormTrackCheck.Ai.", true); }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { email.focus(); return say("Enter your email to join FormTrackCheck.ai.", true); }
     btn.disabled = true; say("Opening secure checkout…");
     try {
-      var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) });
-      var j = await r.json().catch(function () { return {}; });
-      if (r.ok && j.url) return location.assign(j.url);
-      btn.disabled = false;
-      if (j.login) { var a = document.createElement("a"); a.href = "/login/"; a.textContent = "Log in"; return say(j.error, false, a); }
-      say(j.error || "We couldn't start checkout. Try again in a minute.", true);
-    } catch (x) { btn.disabled = false; say("We couldn't reach checkout. Check your connection and try again.", true); }
+      var out = await window.ERPCheckout.start("/api/rig-checkout", { email: v });
+      if (out.embedded) { btn.disabled = false; msg.hidden = true; }
+    } catch (x) {
+      btn.disabled = false; var j = x.data;
+      if (j && j.login) { var a = document.createElement("a"); a.href = "/login/"; a.textContent = "Log in"; return say(j.error, false, a); }
+      say(j ? x.message : "We couldn't reach checkout. Check your connection and try again.", true);
+    }
   });
 })();
 </script>
 <script type="module">
-// Gym terms: a short definition on hover or tap, in the sections that explain FormTrackCheck.Ai and training (not the buy box).
+// Gym terms: a short definition on hover or tap, in the sections that explain FormTrackCheck.ai and training (not the buy box).
 import { glossObserve } from "./app/glossary.js";
 ["formtrackcheck", "programs", "faq"].forEach((id) => { const el = document.getElementById(id); if (el) glossObserve(el); });
 </script>

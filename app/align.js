@@ -1,4 +1,4 @@
-// FormTrackCheck.Ai line-up: steps 3 and 4 of a form check. The client's own video, with the sample figure of the
+// FormTrackCheck.ai line-up: steps 3 and 4 of a form check. The client's own video, with the sample figure of the
 // exercise laid over it as a light see-through ghost. They drag it onto their body, set its size and the way it
 // faces, pause at the bottom of a rep and drag the 3 white dots onto their own joints. The angle between the dots is
 // measured against the exercise's full-depth standard (app/move-guide.js), with the rest of the checklist to tick.
@@ -11,7 +11,7 @@
 //   mountAligner(container, src, opts) -> { destroy() }
 //   opts: move (start sample: one of the 7 movements, or an exercise built on them), saved (a saved assessment:
 //         tracking.lineup), canEdit (default true), onSave(manual) (async), onAI(sample, btn) (optional "Check with
-//         FormTrackCheck.Ai"; sample is null unless it was picked, so the tracker can work the movement out; may
+//         FormTrackCheck.ai"; sample is null unless it was picked, so the tracker can work the movement out; may
 //         return a promise: the button stays off until it settles), who ("your" / "Jamie's"),
 //         onEdit() (the first change since mounting or the last save)
 import { GUIDE, sampleOf } from "/app/move-guide.js";
@@ -299,7 +299,7 @@ export function mountAligner(box, src, opts = {}) {
       aiBusy = true; aiB.disabled = true;
       let p; try { p = opts.onAI(picked ? key : null, aiB); } catch (e) { p = null; }
       Promise.resolve(p).catch(() => {}).then(() => { aiBusy = false; const b = result.querySelector(".al-ai"); if (b) b.disabled = false; });
-    } }, "Check with FormTrackCheck.Ai") : null;
+    } }, "Check with FormTrackCheck.ai") : null;
     if (aiB) aiB.classList.add("al-ai");
     // the dots are still on the sample's own joints: no reading yet (the sample is always at full depth)
     const unplaced = attached;
@@ -312,7 +312,7 @@ export function mountAligner(box, src, opts = {}) {
       el("h4", { text: "Check the rest of " + who + " set" }), list,
       ...selfPart,
       saveB || aiB ? el("div", { class: "actions" }, saveB, aiB) : null,
-      aiB ? el("p", { class: "muted al-ai-note", text: "Optional: FormTrackCheck.Ai can also track every rep automatically. It downloads about 19 MB the first time and can take a few minutes on a phone." }) : null].filter(Boolean));
+      aiB ? el("p", { class: "muted al-ai-note", text: "Optional: FormTrackCheck.ai can also track every rep automatically. It downloads about 19 MB the first time and can take a few minutes on a phone." }) : null].filter(Boolean));
   }
   // move: the movement (one of the 7) the exercise is read as; ex and name: the sample itself. at: the moment of
   // the video the dots were placed on. speed: the sample's speed.

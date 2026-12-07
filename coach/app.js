@@ -5,7 +5,7 @@
   var root = document.getElementById("app");
   var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], leads = [], leadsMissing = false, view = "client", unread = {}, openThread = null;
   var LIVE = ["trialing", "active", "past_due"];
-  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["health", "Health"], ["goals", "Goals"], ["form", "FormTrackCheck.Ai"], ["details", "Details"]];
+  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["health", "Health"], ["goals", "Goals"], ["form", "FormTrackCheck.ai"], ["details", "Details"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   async function start() {
@@ -93,7 +93,7 @@
     function opt(c) { return h("option", { value: c.id, selected: cur && c.id === cur.id, text: c.full_name + (c.plan === "rig" && LIVE.indexOf(c.sub_status) < 0 ? " (ended)" : "") + (c.user_id ? "" : " (not signed in yet)") + (c.active ? "" : " · inactive") }); }
     var coaching = clients.filter(function (c) { return c.plan !== "rig"; }), rigs = clients.filter(function (c) { return c.plan === "rig"; });
     // coaching clients first; RIG members ($19.99, AI only) in their own group so they don't bury them
-    var picker = h("select", { id: "client-picker", "aria-label": "Switch client" }, rigs.length ? [h("optgroup", { label: "Coaching" }, coaching.map(opt)), h("optgroup", { label: "FormTrackCheck.Ai members" }, rigs.map(opt))] : coaching.map(opt));
+    var picker = h("select", { id: "client-picker", "aria-label": "Switch client" }, rigs.length ? [h("optgroup", { label: "Coaching" }, coaching.map(opt)), h("optgroup", { label: "FormTrackCheck.ai members" }, rigs.map(opt))] : coaching.map(opt));
     picker.addEventListener("change", async function () { window.MSPLoader && MSPLoader.show(); cur = clients.find(function (c) { return c.id === picker.value; }); store("msp-coach-client", cur.id); await loadClient(); render(); window.MSPLoader && MSPLoader.hide(420); });
     // Top card. First the coach's three inboxes, each a count that opens its list. Then the open client: how many
     // there are, Switch and Add, the name and their details, directly above that client's tabs. With a list open the
@@ -151,7 +151,7 @@
     var first = cur.sub_status === "trialing" && cur.trial_ends_at ? cur.trial_ends_at : null, end = first || cur.period_ends_at;
     var when = end ? (cur.cancel_at_period_end ? "ends " : first ? "first payment " : "renews ") + M.fmtDate(end.slice(0, 10)) : "";
     var btn = h("button", { class: "btn small", type: "button", onclick: async function () {
-      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 FormTrackCheck.Ai subscription is cancelled now (coaching includes FormTrackCheck.Ai). Set up their coaching billing as usual.")) return;
+      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 FormTrackCheck.ai subscription is cancelled now (coaching includes FormTrackCheck.ai). Set up their coaching billing as usual.")) return;
       btn.disabled = true;
       try {
         if (M.base) throw new Error("Not available in the demo.");
@@ -159,11 +159,11 @@
         var r = await fetch("/api/member-upgrade", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ client_id: cur.id }) });
         var j = await r.json().catch(function () { return {}; });
         if (!r.ok) throw new Error(j.error || "Error " + r.status);
-        M.toast(cur.full_name.split(" ")[0] + " is now a coaching client" + (j.canceled ? "; FormTrackCheck.Ai billing cancelled." : "."));
+        M.toast(cur.full_name.split(" ")[0] + " is now a coaching client" + (j.canceled ? "; FormTrackCheck.ai billing cancelled." : "."));
         await loadClients(); cur = clients.find(function (c) { return c.id === cur.id; }) || cur; render();
       } catch (ex) { btn.disabled = false; M.toast(ex.message); }
     } }, "Move to coaching");
-    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "FormTrackCheck.Ai" }), " Self-guided member · $19.99/mo · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
+    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "FormTrackCheck.ai" }), " Self-guided member · $19.99/mo · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
   }
 
   // The changelog is private: /api/changelog sends it only to the signed-in coach.
@@ -227,20 +227,20 @@
     return card;
   }
 
-  // ---------- Free analysis leads: emails entered at /rig/try for one free FormTrackCheck.Ai analysis (rig_demos).
+  // ---------- Free analysis leads: emails entered at /rig/try for one free FormTrackCheck.ai analysis (rig_demos).
   // The video never leaves their device, so all that's saved is the email, the dates and the exercise.
   function memberStatus(em) {
     em = String(em || "").toLowerCase();
     var c = clients.find(function (x) { return String(x.email || "").toLowerCase() === em; });
     if (!c) return null;
-    if (c.plan === "rig") return LIVE.indexOf(c.sub_status) >= 0 ? ["FormTrackCheck.Ai member", true] : ["FormTrackCheck.Ai, ended", false];
+    if (c.plan === "rig") return LIVE.indexOf(c.sub_status) >= 0 ? ["FormTrackCheck.ai member", true] : ["FormTrackCheck.ai, ended", false];
     return c.active ? ["Coaching client", true] : ["Coaching, inactive", false];
   }
   function leadsView() {
     var joined = leads.filter(function (l) { var m = memberStatus(l.email); return m && m[1]; }).length;
     var card = h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Free analysis leads" }),
         h("span", { class: "muted mono", text: leads.length + " total · " + joined + " joined" })),
-      h("p", { class: "muted", text: "People who entered their email on the free analysis page (/rig/try) to run FormTrackCheck.Ai once. The video stays on their device, so only the email, the dates and the exercise are saved. The page tells them the email is kept so it stays one free analysis per email." }));
+      h("p", { class: "muted", text: "People who entered their email on the free analysis page (/rig/try) to run FormTrackCheck.ai once. The video stays on their device, so only the email, the dates and the exercise are saved. The page tells them the email is kept so it stays one free analysis per email." }));
     if (leadsMissing) { card.appendChild(h("p", { class: "trial-note", role: "status", text: "Free analysis leads need supabase/rig-demo.sql. Run it once in the Supabase SQL editor and they show up here." })); return card; }
     if (!leads.length) { card.appendChild(h("div", { class: "empty", text: "No free analyses yet. They show up here as soon as someone enters their email on the free analysis page." })); return card; }
     // one row per lead: email, then requested / used (+ exercise); membership on the right
@@ -298,7 +298,7 @@
     data.routines.concat([{ id: null, name: "", body: "" }]).forEach(function (r) {
       var ai = r.id ? MSPRoutines.aiMeta(r.body) : null;
       p.appendChild(MSPRoutines.editor({ routine: r, workouts: data.workouts,
-        note: ai ? "Built by FormTrackCheck.Ai from " + cur.full_name.split(" ")[0] + "'s answers" + (MSPRoutines.aiSummary(ai.q) ? ": " + MSPRoutines.aiSummary(ai.q) : "") + (ai.q && ai.q.notes ? ". In their words: \u201c" + ai.q.notes + "\u201d" : "") + ". Save a change and it becomes your routine." : "",
+        note: ai ? "Built by FormTrackCheck.ai from " + cur.full_name.split(" ")[0] + "'s answers" + (MSPRoutines.aiSummary(ai.q) ? ": " + MSPRoutines.aiSummary(ai.q) : "") + (ai.q && ai.q.notes ? ". In their words: \u201c" + ai.q.notes + "\u201d" : "") + ". Save a change and it becomes your routine." : "",
         onSave: async function (name, body) {
           if (r.id) M.check(await sb.from("routines").update({ name: name, body: body, updated_at: new Date().toISOString() }).eq("id", r.id));
           else M.check(await sb.from("routines").insert({ client_id: cur.id, name: name, body: body, position: data.routines.length }));
@@ -383,7 +383,7 @@
     return card;
   }
 
-  // Videos waiting for a review (coaching clients only: RIG members get FormTrackCheck.Ai, no coach review).
+  // Videos waiting for a review (coaching clients only: RIG members get FormTrackCheck.ai, no coach review).
   // A client can turn the review off for a video (tracking.coach_review === false); those aren't counted.
   function toReview() { return cur && cur.plan !== "rig" ? (data.videos || []).filter(function (v) { return v.status !== "reviewed" && !(v.tracking && v.tracking.coach_review === false); }).length : 0; }
   // Form videos: the ones to review first, then the rest; recording a set for the client is folded away below.

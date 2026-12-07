@@ -1,4 +1,4 @@
-// The free FormTrackCheck.Ai analysis at /rig/try: one per email, unlocked by entering an email first.
+// The free FormTrackCheck.ai analysis at /rig/try: one per email, unlocked by entering an email first.
 // The analysis runs on the visitor's own device (MediaPipe in the browser) and the video is
 // never uploaded, so "one per email" is a soft limit: it stops casual repeats, nothing more.
 //
@@ -74,7 +74,7 @@ module.exports = async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
     if (limited("ip:" + ip, 10, 10 * 60e3)) return R.json(res, 429, { error: "Too many tries from here. Wait a few minutes and try again." });
     key();
-    if (await isMember(email)) return R.json(res, 409, { error: "You're already a member. Log in to use FormTrackCheck.Ai.", login: true });
+    if (await isMember(email)) return R.json(res, 409, { error: "You're already a member. Log in to use FormTrackCheck.ai.", login: true });
     const find = async () => (await R.db("GET", "rig_demos?select=id,email,used_at&email=eq." + encodeURIComponent(email)))[0];
     let row = await find();
     if (!row) {

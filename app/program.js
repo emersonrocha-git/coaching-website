@@ -1,4 +1,4 @@
-// FormTrackCheck.Ai program builder, member side: 5 quick questions, one per screen, then api/program.js has Claude
+// FormTrackCheck.ai program builder, member side: 5 quick questions, one per screen, then api/program.js has Claude
 // write a program from the answers plus the member's profile, saved as their routines (one per training day).
 // The demo builds a labelled sample in the browser instead, since it has no account to call the server with.
 (function () {
@@ -10,7 +10,7 @@
   var MINUTES = [[30, "30"], [45, "45"], [60, "60"], [75, "75"]];
   var EQUIPMENT = [["gym", "Full gym", "Barbells, dumbbells, machines and cables"], ["dumbbells", "Dumbbells at home", "Dumbbells and a bench, plus a pull-up bar if you have one"], ["bodyweight", "Bodyweight only", "No equipment. A pull-up bar or sturdy table helps"]];
   var LEVEL_TXT = { beginner: "Under 1 year of training", intermediate: "1 to 3 years of training", advanced: "3+ years of training" };
-  var STATUS = "FormTrackCheck.Ai is writing your program…";
+  var STATUS = "FormTrackCheck.ai is writing your program…";
   // The build in progress. It's kept here, outside the tab, so leaving Routines and coming back shows it
   // still being written instead of offering a second build. live = the Routines tab on screen now.
   var job = null, live = null, uid = 0;
@@ -24,7 +24,7 @@
       var lock = await keepAwake();
       M.status(STATUS);
       try {
-        var n = M.base ? await demoBuild(sb, opts, a) : await serverBuild(sb, a, { clientId: opts.clientId, prevAt: prevAt, onLost: function () { me.note = "The connection dropped while FormTrackCheck.Ai was writing. Checking whether your program was saved…"; live && live.refresh(); } });
+        var n = M.base ? await demoBuild(sb, opts, a) : await serverBuild(sb, a, { clientId: opts.clientId, prevAt: prevAt, onLost: function () { me.note = "The connection dropped while FormTrackCheck.ai was writing. Checking whether your program was saved…"; live && live.refresh(); } });
         job = null; clearStatus();
         M.toast("Your program is ready: " + n + " training days" + (live && live.visible() ? "." : ", in Routines."));
         if (live && live.onBuilt) await live.onBuilt();
@@ -36,7 +36,7 @@
     })();
   }
 
-  // opts: routines (the member's FormTrackCheck.Ai routines), workouts, profile, coaching, onBuilt(), onStart(name, parsed)
+  // opts: routines (the member's FormTrackCheck.ai routines), workouts, profile, coaching, onBuilt(), onStart(name, parsed)
   function section(sb, opts) {
     var box = h("div", { class: "list pg" });
     var ai = (opts.routines || []).slice().sort(function (a, b) { return a.position - b.position; });
@@ -53,26 +53,26 @@
       clear(box).appendChild(h("section", { class: "card ob pg-ob" }, h("div", { class: "pg-wait", role: "status" },
         h("div", { class: "loader-mark", "aria-hidden": "true" }),
         h("h1", { class: "ob-q", text: "Writing your program" }),
-        h("p", { class: "muted", text: job.note || "FormTrackCheck.Ai is fitting " + R.aiSummary(job.answers).toLowerCase() + " to your details. This can take a minute or two. Keep this page open and your screen on." }))));
+        h("p", { class: "muted", text: job.note || "FormTrackCheck.ai is fitting " + R.aiSummary(job.answers).toLowerCase() + " to your details. This can take a minute or two. Keep this page open and your screen on." }))));
     }
     function home() {
       clear(box);
       if (job) return waiting();
       if (!ai.length) {
         box.appendChild(h("section", { class: "card pg-intro" },
-          h("p", { class: "eyebrow", text: "FormTrackCheck.Ai · Program builder" }),
+          h("p", { class: "eyebrow", text: "FormTrackCheck.ai · Program builder" }),
           h("h2", { text: "Build your program" }),
-          h("p", { text: "Answer 5 quick questions. FormTrackCheck.Ai writes a program around your goal, schedule and equipment, built around the 7 major movements." + (opts.coaching ? " Emerson can see it and adjust it." : "") }),
+          h("p", { text: "Answer 5 quick questions. FormTrackCheck.ai writes a program around your goal, schedule and equipment, built around the 7 major movements." + (opts.coaching ? " Emerson can see it and adjust it." : "") }),
           h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: function () { ask(0); } }, "Build my program"))));
         return;
       }
       var planned = Number(meta.q.days) || ai.length, moved = Math.max(0, planned - ai.length);
       box.appendChild(h("section", { class: "card pg-head" },
-        h("p", { class: "eyebrow", text: "FormTrackCheck.Ai · Your program" }),
+        h("p", { class: "eyebrow", text: "FormTrackCheck.ai · Your program" }),
         h("h2", { text: planned + "-day program" }),
         h("p", { class: "muted mono", text: R.aiSummary(meta.q) + (meta.at ? " · built " + M.fmtDate(meta.at) : "") }),
         moved ? h("p", { class: "muted", text: moved === 1 ? "Emerson has adjusted 1 day. It's with his routines above." : "Emerson has adjusted " + moved + " days. They're with his routines above." }) : null,
-        meta.demo ? h("p", { class: "trial-note", text: "Demo: a sample program made in this browser. On the live site, FormTrackCheck.Ai writes it from your answers and your profile." }) : null,
+        meta.demo ? h("p", { class: "trial-note", text: "Demo: a sample program made in this browser. On the live site, FormTrackCheck.ai writes it from your answers and your profile." }) : null,
         h("p", { class: "muted pg-fine", text: "Written by AI from your answers" + (opts.coaching ? ". Emerson can adjust it." : ".") + " Not medical advice: stop any exercise that causes pain." }),
         h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { if (window.confirm("Answer again? Your new program replaces this one." + (opts.coaching ? " Days Emerson has adjusted stay." : ""))) ask(0); } }, "Answer again"))));
       ai.forEach(function (r) { box.appendChild(R.view(r, { workouts: opts.workouts, onStart: opts.onStart })); });
@@ -160,7 +160,7 @@
       if (!r.ok) throw new Error(j.error || "Couldn't build the program (error " + r.status + "). Try again in a minute.");
       return j.days;
     } catch (ex) {
-      if (ex && ex.name === "AbortError") throw new Error("FormTrackCheck.Ai took too long. Try again in a minute.");
+      if (ex && ex.name === "AbortError") throw new Error("FormTrackCheck.ai took too long. Try again in a minute.");
       if (!(ex instanceof TypeError)) throw ex;
       // The connection dropped (a locked screen, another app, a weak signal). The server carries on, so look for
       // the program in the routines until it would have finished.
@@ -222,7 +222,7 @@
     await new Promise(function (r) { setTimeout(r, 1200); });
     var at = new Date().toISOString(), q = { goal: a.goal, days: a.days, minutes: a.minutes, equipment: a.equipment, notes: String(a.notes || "").trim().slice(0, 300) };
     var rows = demoProgram(q).map(function (d, i) {
-      return { client_id: opts.clientId, name: d.name, position: 100 + i, updated_at: at, body: R.TAG + JSON.stringify({ items: d.items, notes: i === 0 ? "Warm up with a light set of the first exercise. When every set reaches the top of the rep range, add a little weight next time. Film one set from the side so FormTrackCheck.Ai can check your depth." : "", src: "ai", demo: true, at: at, q: q }) };
+      return { client_id: opts.clientId, name: d.name, position: 100 + i, updated_at: at, body: R.TAG + JSON.stringify({ items: d.items, notes: i === 0 ? "Warm up with a light set of the first exercise. When every set reaches the top of the rep range, add a little weight next time. Film one set from the side so FormTrackCheck.ai can check your depth." : "", src: "ai", demo: true, at: at, q: q }) };
     });
     M.check(await sb.from("routines").insert(rows));
     for (var k = 0; k < (opts.routines || []).length; k++) M.check(await sb.from("routines").delete().eq("id", opts.routines[k].id));

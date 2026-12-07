@@ -392,7 +392,7 @@ select.hl-span { width: auto; padding: 6px 10px; font-size: .875rem; }
 .formula .formula-moves { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .formula .formula-moves li { padding: 9px 12px; }
 
-/* FormTrackCheck.Ai simple result: reps + one tip, details folded away */
+/* FormTrackCheck.ai simple result: reps + one tip, details folded away */
 .pf-simple { display: grid; gap: 12px; }
 .pf-simple-head { margin: 0; font-weight: 700; font-size: 1.0625rem; }
 .pf-reps { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -504,7 +504,7 @@ select.hl-span { width: auto; padding: 6px 10px; font-size: .875rem; }
 .wi-table td:last-child { text-align: right; }
 .pf-summary { font-size: .875rem; }
 
-/* FormTrackCheck.Ai: weight used */
+/* FormTrackCheck.ai: weight used */
 .load-field { display: grid; gap: 6px; font-weight: 600; font-size: .875rem; min-width: 0; }
 .load-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 8px; }
 .load-hint { font-size: .8125rem; align-self: end; }
@@ -517,7 +517,7 @@ select.hl-span { width: auto; padding: 6px 10px; font-size: .875rem; }
 .fold > summary { padding: 16px 20px; cursor: pointer; font-weight: 600; }
 .fold > .card { border: 0; box-shadow: none; margin: 0; }
 
-/* FormTrackCheck.Ai movement guide (app/move-guide-ui.js): sample videos without/with the rig, the flexion point
+/* FormTrackCheck.ai movement guide (app/move-guide-ui.js): sample videos without/with the rig, the flexion point
    in a side checklist, how to get into position. */
 .mg { container-type: inline-size; display: grid; gap: 16px; min-width: 0; }
 .mg-head { display: grid; gap: 6px; }
@@ -672,7 +672,7 @@ select.hl-span { width: auto; padding: 6px 10px; font-size: .875rem; }
 .pf-rules li b { font-size: .9375rem; }
 .pf-rules li span { color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .pf-before .consent { margin: 0; }
-/* coaching clients: the coach review on top of FormTrackCheck.Ai, with its switch */
+/* coaching clients: the coach review on top of FormTrackCheck.ai, with its switch */
 .pf-review { display: grid; gap: 8px; padding: 14px; border-radius: 10px; border: 1.5px solid rgb(255 255 255 / .55); background: rgb(255 255 255 / .04); }
 .pf-review p { margin: 0; }
 .pf-review-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
@@ -730,7 +730,7 @@ select.hl-span { width: auto; padding: 6px 10px; font-size: .875rem; }
 .al-skip .linkish { padding: 6px 0; }
 .al-result .actions { margin-top: 6px; }
 
-/* FormTrackCheck.Ai program builder (app/program.js): the questions reuse the first-time questionnaire's look */
+/* FormTrackCheck.ai program builder (app/program.js): the questions reuse the first-time questionnaire's look */
 .ob-choices.row4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .row4 .ob-choice { text-align: center; justify-items: center; font-size: 1.375rem; padding: 18px 8px; }
 .pg-unit { margin: -4px 0 0; text-align: center; }

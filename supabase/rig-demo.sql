@@ -1,4 +1,4 @@
--- RIG free analysis: one FormTrackCheck.Ai exercise analysis per email, before subscribing (/rig/try).
+-- RIG free analysis: one FormTrackCheck.ai exercise analysis per email, before subscribing (/rig/try).
 -- Run after schema.sql. Safe to run again. Also included in setup-all-in-one.sql.
 --
 -- api/rig-demo.js writes here with the service key. One row per email (lower-cased and trimmed);

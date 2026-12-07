@@ -31,7 +31,7 @@
     var items = r.items.filter(function (x) { return x.name.trim(); }).map(function (x) { return { name: x.name.trim(), sets: x.sets, reps: String(x.reps || "").trim(), load: String(x.load || "").trim(), rest: x.rest, note: String(x.note || "").trim() }; });
     return TAG + JSON.stringify({ items: items, notes: (r.notes || "").trim() });
   }
-  // A routine from the FormTrackCheck.Ai program builder (api/program.js) carries src "ai", when it was built (at)
+  // A routine from the FormTrackCheck.ai program builder (api/program.js) carries src "ai", when it was built (at)
   // and the questionnaire answers (q). Saving it in the builder drops these, so a coach's edit makes it a normal routine.
   function aiMeta(body) {
     var b = String(body || "");

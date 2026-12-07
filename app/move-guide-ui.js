@@ -1,5 +1,5 @@
-// FormTrackCheck.Ai movement guide, rendered: for one sample (one of the 7 major movements, or one of the exercises
-// built on them), the side-view sample video without and with the FormTrackCheck.Ai overlay (played in sync, at the
+// FormTrackCheck.ai movement guide, rendered: for one sample (one of the 7 major movements, or one of the exercises
+// built on them), the side-view sample video without and with the FormTrackCheck.ai overlay (played in sync, at the
 // speed the member picks), the optimal flexion point at the top of a side checklist, how to get into position and
 // how to film it. Used in step 1 of a member's upload, with a picker for every sample, and folded under the
 // movement picker of the free analysis (the homepage shows one sample video and nothing else). Also the two pieces
@@ -168,8 +168,8 @@ function syncedPair(key, name) {
       disablepictureinpicture: true, disableremoteplayback: true, width: 720, height: 900,
       poster: VIDEO_DIR + key + (rig ? "-rig" : "") + ".jpg",
       "aria-label": rig
-        ? name + " sample, side view, with FormTrackCheck.Ai: the measured joint angle on every rep and the line it has to reach."
-        : name + " sample, side view, without FormTrackCheck.Ai: the movement as it looks on camera.",
+        ? name + " sample, side view, with FormTrackCheck.ai: the measured joint angle on every rep and the line it has to reach."
+        : name + " sample, side view, without FormTrackCheck.ai: the movement as it looks on camera.",
     });
     v.muted = true; v.playsInline = true; v.loop = true;
     v.dataset.src = VIDEO_DIR + key + (rig ? "-rig" : "") + ".mp4";
@@ -300,7 +300,7 @@ export function renderGuide(container, key, opts = {}) {
   const fig = (v, label, cls) => el("figure", { class: "mg-clip " + cls },
     el("figcaption", { class: "mg-tag", text: label }), el("div", { class: "mg-frame" }, v));
   const compare = el("div", { class: "mg-compare" },
-    fig(pair.a, "Without FormTrackCheck.Ai", "is-plain"), fig(pair.b, "With FormTrackCheck.Ai", "is-rig"));
+    fig(pair.a, "Without FormTrackCheck.ai", "is-plain"), fig(pair.b, "With FormTrackCheck.ai", "is-rig"));
   // speed: both videos together, so the sample can be set to the tempo of your own reps
   const speed = speedControl({ value: RATE, onInput: setRate });
   const onRate = (v) => { speed.set(v); pair.setSpeed(v); };
@@ -308,7 +308,7 @@ export function renderGuide(container, key, opts = {}) {
   // start: both videos from the lowering, the hold or the lift of the first rep
   const from = phaseControl({ onPick: (k) => pair.startAt(phaseOf(k).at) });
   const controls = el("div", { class: "mg-controls" }, pair.btn, speed.el, from.el);
-  const cap = el("p", { class: "mg-cap", text: "Film your set like this: from the side, with your whole body in view. Right: what FormTrackCheck.Ai then shows. Set the speed to the tempo of your own reps." });
+  const cap = el("p", { class: "mg-cap", text: "Film your set like this: from the side, with your whole body in view. Right: what FormTrackCheck.ai then shows. Set the speed to the tempo of your own reps." });
 
   const steps = el("ol", { class: "mg-steps" }, g.setup.map((s) => el("li", null, el("span", { text: s }))));
   const setup = el("div", { class: "mg-setup" },

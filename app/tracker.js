@@ -1,4 +1,4 @@
-// FormTrackCheck.Ai: the AI form tracker. Runs Google's MediaPipe pose model in the browser, so videos are
+// FormTrackCheck.ai: the AI form tracker. Runs Google's MediaPipe pose model in the browser, so videos are
 // analyzed on the client's own device; no video goes to a third party and nothing is used for training.
 // analyze() returns keypoints + measurements; compute() recalculates them (after rig corrections);
 // mountPlayer() draws the rig on playback and hosts Configure.
@@ -11,7 +11,7 @@ const MAX_SECONDS = 60;
 // at most about 600 frames, which is every frame of a 20-second clip.
 const MAX_FRAMES = 600, MIN_FPS = 15;
 
-// The 7 major movements. FormTrackCheck.Ai judges one thing on every rep: did it reach full depth (full extension
+// The 7 major movements. FormTrackCheck.ai judges one thing on every rep: did it reach full depth (full extension
 // on pulls), read at the one joint that shows it. joint: the angle read. ecc: does the joint "close" (bend) or
 // "open" (straighten) while lowering. full: the full-depth standard in degrees (closing movements: at or below
 // it; opening movements: at or above it). Side view is the recommended camera view for all 7.
@@ -111,7 +111,7 @@ const ADVICE = {
 };
 export function fit(plane, persp) { return (FIT[plane] || FIT.sagittal)[persp] || "fair"; }
 // How well each camera view shows depth. Facing the camera or from behind, the joints bend toward the lens.
-const VIEWFIT = {}; // FormTrackCheck.Ai reads depth from the side view: side good, diagonal usable, front and back not read
+const VIEWFIT = {}; // FormTrackCheck.ai reads depth from the side view: side good, diagonal usable, front and back not read
 ["squat", "hinge", "lunge", "hpush", "vpush", "hpull", "vpull"].forEach((k) => { VIEWFIT[k] = { side: "good", oblique: "fair", front: "poor", rear: "poor" }; });
 const viewOf = (persp) => persp === "left" || persp === "right" ? "side" : persp || "side";
 export function fitOf(cfg, persp, plane) {
@@ -157,7 +157,7 @@ const sizeOf = (res, url) => +res.headers.get("content-length") || SIZES[String(
 function loadModel(url, onLoad) {
   if (!modelBytes[url]) modelBytes[url] = (async () => {
     const res = await fetch(url);
-    if (!res.ok) throw new Error("FormTrackCheck.Ai couldn't load. Check your connection and try again.");
+    if (!res.ok) throw new Error("FormTrackCheck.ai couldn't load. Check your connection and try again.");
     const total = sizeOf(res, url);
     if (!res.body || !total) return new Uint8Array(await res.arrayBuffer());
     let out = new Uint8Array(total); const rd = res.body.getReader(); let got = 0;
@@ -196,13 +196,13 @@ async function getLandmarker(mode = "VIDEO", model, poses = 1, minConf = 0.5, on
   const both = () => { if (!setup) shown = true; const t = Math.min(1, (fm + fw) / 2); if (onLoad && (shown || t >= 1)) onLoad(t); };
   const engine = filesetPromise.then((fs) => warm(fs.wasmBinaryPath, (f) => { fw = f; both(); }).then(() => { fw = 1; both(); return fs; }));
   const modelP = loadModel(model || MODEL, (f) => { fm = f; both(); }); setup = false;
-  const [fileset, bytes] = await within(Promise.all([engine, modelP]), 180000, "FormTrackCheck.Ai took too long to load. Check your connection and try again.");
+  const [fileset, bytes] = await within(Promise.all([engine, modelP]), 180000, "FormTrackCheck.ai took too long to load. Check your connection and try again.");
   const opts = (delegate) => ({ baseOptions: { modelAssetBuffer: bytes, delegate }, runningMode: mode, numPoses: poses,
     minPoseDetectionConfidence: minConf, minPosePresenceConfidence: minConf, minTrackingConfidence: 0.5 });
   // the graphics chip first; if that fails or hangs, the processor (slower, but works everywhere)
   const gpu = PoseLandmarker.createFromOptions(fileset, opts("GPU"));
   try { return await within(gpu, 20000, "gpu timeout"); }
-  catch (e) { gpu.then((lm) => { try { lm.close(); } catch (x) {} }, () => {}); return await within(PoseLandmarker.createFromOptions(fileset, opts("CPU")), 60000, "FormTrackCheck.Ai couldn't start on this device. Close other apps and try again."); }
+  catch (e) { gpu.then((lm) => { try { lm.close(); } catch (x) {} }, () => {}); return await within(PoseLandmarker.createFromOptions(fileset, opts("CPU")), 60000, "FormTrackCheck.ai couldn't start on this device. Close other apps and try again."); }
 }
 
 // ------------------------------------------------------------------ geometry + signal helpers
@@ -457,12 +457,12 @@ async function readFrames(video, lm, duration, fps, pad, onProgress, probe, inv,
       // upside down for real: the head (nose) is below the hips too, not just a close-up misread
       upsides++; upside[i] = { p: poses[k].map(map), w: wl ? wl.map((q) => [q.x, q.y, q.z]) : null };
     }
-    if (i % 3 === 0) onProgress && onProgress(i / total, (pad > 1 || crop ? "Taking a closer look at your video · frame " : "Setting up FormTrackCheck.Ai to your video · frame ") + i + " of " + total);
+    if (i % 3 === 0) onProgress && onProgress(i / total, (pad > 1 || crop ? "Taking a closer look at your video · frame " : "Setting up FormTrackCheck.ai to your video · frame ") + i + " of " + total);
   }
   return { samples, times, hits, tried, dups, dup, upside, upsides };
 }
 
-// An exercise FormTrackCheck.Ai doesn't know (no cfg): the rig sets itself up from the video, measuring the
+// An exercise FormTrackCheck.ai doesn't know (no cfg): the rig sets itself up from the video, measuring the
 // joint that moved the most. Reps are counted; depth isn't graded, because there's no standard for it.
 export function pickJoint(motion) {
   // biggest range (degrees) of a joint on either side, where it was in view at least half the time and made a rep
@@ -621,7 +621,7 @@ export function discard(video) { if (!video) return; try { video.pause(); video.
 // last resort when the phone still won't open the video: a real tap always may
 function tapToStart(onTap) {
   const b = document.createElement("button");
-  b.type = "button"; b.textContent = "Tap to start FormTrackCheck.Ai"; b.className = "pf-tap";
+  b.type = "button"; b.textContent = "Tap to start FormTrackCheck.ai"; b.className = "pf-tap";
   b.style.cssText = "position:fixed;left:50%;bottom:calc(156px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);z-index:2147483000;padding:16px 24px;border-radius:999px;border:0;background:linear-gradient(180deg,#F7F7F7,#B9B9B9);color:#0A0A0A;font:600 1rem/1 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap";
   b.addEventListener("click", () => { onTap(); b.remove(); });
   document.body.appendChild(b);
@@ -663,13 +663,13 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     const full = await fixDuration(video, opts.duration), duration = Math.min(full, MAX_SECONDS);
     if (!duration) throw new Error("The video has no length.");
     const aspect = video.videoWidth / video.videoHeight, fps = opts.fps || Math.min(SAMPLE_FPS, Math.max(MIN_FPS, Math.floor(MAX_FRAMES / duration)));
-    onProgress && onProgress(0, "Setting up FormTrackCheck.Ai to your video");
+    onProgress && onProgress(0, "Setting up FormTrackCheck.ai to your video");
     // the detailed (heavy) model is steadier and reads a straight arm more accurately; on a device where it
     // takes over 150 ms a frame, the full model is used instead so analysis doesn't take minutes
     // (once found too slow on this device, later videos in the same visit start with the full model)
     let model = opts.model || (heavyTooSlow ? MODEL_LIVE : MODEL), lm;
     // the model is downloaded the first time (about 10 MB on a phone), with progress shown
-    const loading = (f) => onProgress && onProgress(f >= 1 ? 0 : f, f >= 1 ? "Starting FormTrackCheck.Ai" : "Loading FormTrackCheck.Ai (first time only) · " + Math.round(f * 100) + "%");
+    const loading = (f) => onProgress && onProgress(f >= 1 ? 0 : f, f >= 1 ? "Starting FormTrackCheck.ai" : "Loading FormTrackCheck.ai (first time only) · " + Math.round(f * 100) + "%");
     try { lm = await getLandmarker("VIDEO", model, 2, 0.5, loading); }
     catch (e) { if (opts.model || model === MODEL_LIVE) throw e; model = MODEL_LIVE; lm = await getLandmarker("VIDEO", model, 2, 0.5, loading); } // model file unavailable
     // every pass closes its landmarker, even when reading fails partway (browsers allow only a few at once)
@@ -708,7 +708,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
       }
     }
     read = upright(read);
-    if (found(read) < 0.5) throw new Error(read.hits ? "FormTrackCheck.Ai couldn't find you in most of the video. Film from the side, 2–3 m away, with your whole body in view, then try again." : "FormTrackCheck.Ai couldn't find a person in this video. Film from the side, 2–3 m away, with your whole body in view, then try again.");
+    if (found(read) < 0.5) throw new Error(read.hits ? "FormTrackCheck.ai couldn't find you in most of the video. Film from the side, 2–3 m away, with your whole body in view, then try again." : "FormTrackCheck.ai couldn't find a person in this video. Film from the side, 2–3 m away, with your whole body in view, then try again.");
     const base = { aspect, duration, fps, exercise, width: video.videoWidth, height: video.videoHeight, smooth: opts.smooth, padded: !!read.padded, model, dups: read.dups, dup: read.dup };
     // a clip over 60 s: only the first 60 s are read
     const extra = (res) => { if (full > MAX_SECONDS + 0.5) res.truncated = Math.round(full); if (read.zoomed) res.zoomed = true; if (read.inverted) res.inverted = true; if (opts.debug) { res._samples = read.samples; res._times = read.times; } return res; };
@@ -717,9 +717,9 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
       onProgress && onProgress(1, "Checking form and depth");
       return extra(buildTracking(read.samples, read.times, Object.assign({ cfg }, base)));
     }
-    // No movement picked: FormTrackCheck.Ai sets itself up to the video. The tracking doesn't depend on the movement,
+    // No movement picked: FormTrackCheck.ai sets itself up to the video. The tracking doesn't depend on the movement,
     // so it is built once; the movement is read from it (detectMove) and only the measurements are redone.
-    onProgress && onProgress(1, "Setting up FormTrackCheck.Ai to your video");
+    onProgress && onProgress(1, "Setting up FormTrackCheck.ai to your video");
     const res = buildTracking(read.samples, read.times, Object.assign({ cfg }, base)), det = detectMove(res);
     // upside down with the arms doing the work: a pike or handstand push-up, a vertical push
     if (read.inverted) Object.assign(det, { move: "vpush", confidence: Math.max(det.confidence || 0, 0.6), why: "hips above the shoulders for most of the set: a pike or handstand push-up", alt: det.move && det.move !== "vpush" ? det.move : det.alt });
@@ -729,7 +729,7 @@ export async function analyze(file, exercise, onProgress, opts = {}) {
     if (!mv) {
       // not one of the 7, or too unclear: measure the joint that moved most and count reps; the movement is picked in Configure
       const j = pickJoint(res.motion);
-      if (!j) throw new Error("FormTrackCheck.Ai couldn't see a clear movement in this video. Film one set with your whole body in view, then try again.");
+      if (!j) throw new Error("FormTrackCheck.ai couldn't see a clear movement in this video. Film one set with your whole body in view, then try again.");
       cfg = Object.assign({}, JOINT_DEFAULT[j], { full: null, auto: true });
     } else cfg = moveCfg(mv, read.inverted ? { auto: true, inverted: true } : { auto: true });
     res.detect = { move: det.move, confidence: det.confidence, why: det.why, alt: det.alt || null };
@@ -1135,9 +1135,9 @@ export function compute(t) {
   if (t.view_label) F.push(`Camera angle: ${t.view_label}${t.turning && !/^Turns/.test(t.view_label) ? " (you turn during the clip)" : ""}.`);
   if (missing.length) F.push(`Out of view for much of the video: ${metrics.missing.join(", ").toLowerCase()}. Keep ${missing.length > 1 ? "them" : "it"} in frame for this exercise.`);
   if (pointing) F.push("Your body points toward the camera, so joint angles are rough estimates and per-rep verdicts aren't given. For push-ups, planks and other floor exercises, film side-on.");
-  if (M.jumpy) F.push(`The ${jl} point jumped between frames ${M.metrics.jumps} times, so FormTrackCheck.Ai probably lost the joint at moments. Check the tracking with Configure or film again with the joint in clear view.`);
+  if (M.jumpy) F.push(`The ${jl} point jumped between frames ${M.metrics.jumps} times, so FormTrackCheck.ai probably lost the joint at moments. Check the tracking with Configure or film again with the joint in clear view.`);
   if (M.hidden.length) F.push(`Hard to see: ${M.hidden.join(", ")}. Measurements involving ${M.hidden.length > 1 ? "these joints" : "this joint"} are less reliable.`);
-  if (fitness === "poor") F.push(mv ? `FormTrackCheck.Ai reads depth from the side view only, so the reps in this ${PERSPECTIVES[persp].toLowerCase()} video aren't graded. ${adviceOf(cfg, plane)}`
+  if (fitness === "poor") F.push(mv ? `FormTrackCheck.ai reads depth from the side view only, so the reps in this ${PERSPECTIVES[persp].toLowerCase()} video aren't graded. ${adviceOf(cfg, plane)}`
     : `This camera angle (${PERSPECTIVES[persp]}) can't measure ${(PLANES[plane] || "this").toLowerCase()}-plane movement reliably. ${adviceOf(cfg, plane)}`);
   else if (fitness === "good" && !pointing) F.push("Camera angle: right for this exercise.");
   else if (fitness === "fair") F.push(`Camera angle is usable but not ideal. ${adviceOf(cfg, plane)}`);
@@ -1148,11 +1148,11 @@ export function compute(t) {
   return Object.assign(t, { plane, angles: M.ang.map(Math.round), eccentric: M.ecc, concentric: M.con, reps: M.reps, metrics, findings: F });
 }
 
-// What FormTrackCheck.Ai read the set as, when it set itself up to the video (no movement picked).
+// What FormTrackCheck.ai read the set as, when it set itself up to the video (no movement picked).
 export function readAs(t, cfg) {
   cfg = cfg || (t && t.cfg); if (!cfg || !cfg.auto) return "";
   const mv = cfg.move && MOVES[cfg.move];
-  if (!mv) return "Reps counted. FormTrackCheck.Ai couldn't tell which of the 7 movements this is. If it is one of them, pick it in Configure to check depth.";
+  if (!mv) return "Reps counted. FormTrackCheck.ai couldn't tell which of the 7 movements this is. If it is one of them, pick it in Configure to check depth.";
   const guess = t && t.detect && t.detect.move === cfg.move && t.detect.confidence < 0.6;
   return `${guess ? "Best guess: read as a " : "Read as a "}${mv.name.toLowerCase()}. Change it in Configure if that's wrong.`;
 }
@@ -1253,7 +1253,7 @@ function holdResult(t, cfg, S, M, metrics, fitness, plane, persp) {
   const F = [`Held for about ${t.duration} s.`, `${J} angle averages ${av}° and stays within ${spread}° (10th–90th percentile)${fitness === "poor" ? " (estimate)" : ""}.`];
   F.push(spread <= 8 ? "Very steady position." : spread <= 15 ? "Mostly steady, with some movement." : "The position shifts noticeably during the hold.");
   if (metrics.confidence !== "low" && leanSpread > 8) F.push(`Torso angle changes ${leanSpread}° during the hold.`);
-  if (M.jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames, so FormTrackCheck.Ai probably lost the joint at moments.`);
+  if (M.jumpy) F.push(`The ${J.toLowerCase()} point jumped between frames, so FormTrackCheck.ai probably lost the joint at moments.`);
   if (M.hidden.length) F.push(`Hard to see: ${M.hidden.join(", ")}.`);
   if (fitness === "poor") F.push(`This camera angle (${PERSPECTIVES[persp]}) can't measure this position reliably. ${adviceOf(cfg, plane)}`);
   return Object.assign(t, { plane, angles: ang.map(Math.round), eccentric: [], concentric: [], reps: [], metrics, findings: F });
@@ -1261,7 +1261,7 @@ function holdResult(t, cfg, S, M, metrics, fitness, plane, persp) {
 
 // The verdict shows on screen from the bottom of the lowering phase until the end of the lift.
 const NEAR = 10; // within 10° of the standard counts as near-full
-// Lockout is no longer checked: FormTrackCheck.Ai judges full depth / full extension only, so every lockout
+// Lockout is no longer checked: FormTrackCheck.ai judges full depth / full extension only, so every lockout
 // branch below (rep verdicts, playback banner) stays off.
 function lockOf() { return null; }
 // at(i): the angle at turning point i (see measureSide)
@@ -1317,15 +1317,15 @@ export function simpleSummary(t) {
   const list = Array.isArray(t.reps) ? t.reps : [];
   const reps = !reliable || cfg.hold ? [] : list.map((r, i) => ({ n: i + 1, grade: gradeOf(r) })).filter((x) => x.grade);
   const count = list.length || Number(m.reps) || 0;
-  // a name FormTrackCheck.Ai set from the video follows the movement (also after it is changed in Configure)
+  // a name FormTrackCheck.ai set from the video follows the movement (also after it is changed in Configure)
   const named = t.detect && cfg.move && MOVES[cfg.move] && (!t.exercise || MOVE_KEYS.some((k) => MOVES[k].name === t.exercise));
   const out = { exercise: named ? MOVES[cfg.move].name : t.exercise || "", hold: !!cfg.hold, count, duration: t.duration, reps, tip: "", read: cfg.move ? readAs(t, cfg) : "" };
   const tip = (x, kind = "fix") => { out.tip = x; out.kind = kind; return out; };
   if (t.match && t.match.text) return tip(t.match.text, "note");
   if (m.missing && m.missing.length) return tip(`Film with your ${m.missing.join(" and ").toLowerCase()} in frame for the whole set.`);
-  if (m.pointing) return tip("Film side-on for this exercise so FormTrackCheck.Ai can measure it.");
+  if (m.pointing) return tip("Film side-on for this exercise so FormTrackCheck.ai can measure it.");
   if (m.fit === "poor") return tip(adviceOf(cfg, t.plane || cfg.plane));
-  if (m.jumpy) return tip(`Film again with your ${J} in clear view so FormTrackCheck.Ai can follow it.`);
+  if (m.jumpy) return tip(`Film again with your ${J} in clear view so FormTrackCheck.ai can follow it.`);
   const leanD = Array.isArray(m.lean) ? m.lean[1] - m.lean[0] : 0;
   if (cfg.hold) {
     if (m.angle_spread > 15) return tip("Hold the position stiller.");
@@ -1687,7 +1687,7 @@ export function mountPlayer(container, src, tracking, opts = {}) {
     try {
       const c = document.createElement("canvas"), k = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight));
       c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k); c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
-      const p = await detectImage(c, inverted(tracking.cfg, tracking.exercise)); if (!p) { note.textContent = "FormTrackCheck.Ai couldn't find a body on this frame. Drag the joints by hand."; return; }
+      const p = await detectImage(c, inverted(tracking.cfg, tracking.exercise)); if (!p) { note.textContent = "FormTrackCheck.ai couldn't find a body on this frame. Drag the joints by hand."; return; }
       const f = tracking.frames[cur].map((q) => q.slice()), one = tracking.side === "right" ? 1 : 0, target = f.map((_, j) => { const q = p[IDX[KEYS[j % NK]][f.length > NK ? Math.floor(j / NK) : one]]; return [q.x, q.y]; });
       push(); const saveScope = scope.value; scope.value = "near";
       applyDelta((pt, j, i) => { const dx = target[j][0] - f[j][0], dy = target[j][1] - f[j][1]; return [pt[0] + dx, pt[1] + dy]; }, ALL());
