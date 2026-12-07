@@ -84,7 +84,7 @@ Google login skips the email confirmation step. Everyone still enters their auth
 
 ## Demo login
 
-emersonrochaperformance.com/demo runs the real dashboard and portal on sample data stored only in the visitor's browser (no Supabase needed). Tap **Try as coach** or **Try as client**, any password, code **123456**. **Reset demo** in the black bar restores the sample data.
+emersonrochaperformance.com/demo runs the real dashboard and portal on sample data stored only in the visitor's browser (no Supabase needed). Tap **Login as Coach** or **Login as Client**, any password, code **123456**.
 
 The header's **Log in** button opens the real login. The tour's **Try the live demo** button opens the demo.
 
