@@ -35,7 +35,7 @@
     var list = form.closest(".list").parentNode;
     function go(email) { document.getElementById("li-email").value = email; document.getElementById("li-pw").value = "demo"; document.querySelector('button[type="submit"]').click(); }
     var wrap = document.createElement("div"); wrap.className = "demo-pick";
-    [["Try as coach", "coach@demo.com"], ["Try as client", "client@demo.com"]].forEach(function (x) {
+    [["Login as Coach", "coach@demo.com"], ["Login as Client", "client@demo.com"]].forEach(function (x) {
       var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = x[0]; b.onclick = function () { go(x[1]); }; wrap.appendChild(b);
     });
     list.insertBefore(wrap, list.firstChild);
