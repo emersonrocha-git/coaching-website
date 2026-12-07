@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.29.1 — 2026-12-07
+
+- **Checkout fix.** Stripe's current API version renamed the in-page checkout mode from `embedded` to `embedded_page` and rejects the old name, so membership and deposit checkout said "We couldn't start checkout." Both now use `embedded_page` (`api/rig-checkout.js`, `api/deposit-checkout.js`).
+
 ## 1.29.0 — 2026-12-07
 
 - **Menu down the left side.** In the member and coach portals, the row of tabs becomes a menu down the left side on screens 900px and wider (`app/styles.css`, "Portal sidebar"). It stays in view while you scroll, and a new page slides in from above or below. Phones keep the row of tabs.
