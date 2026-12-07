@@ -27,6 +27,9 @@ const PER_DAY = 3; // programs a member can build in 24 hours
 function fail(code, msg) { return Object.assign(new Error(msg), { code, public: msg }); }
 function clean(s, max) { return String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max); }
 
+const SPLITS = { auto: "", full: "Full body: every session trains the whole body.", upper_lower: "Upper and lower: alternate upper-body and lower-body days.", ppl: "Push, pull, legs: separate pushing, pulling and leg days (repeat or combine them to fill the days)." };
+const FOCUS = { chest: "chest", back: "back", shoulders: "shoulders", arms: "arms", legs: "legs", glutes: "glutes", core: "core" };
+const PER_SESSION = [0, 4, 5, 6];
 // The questionnaire as sent by the page: only the listed choices get through.
 function cleanAnswers(a) {
   a = a && typeof a === "object" ? a : {};
@@ -35,7 +38,10 @@ function cleanAnswers(a) {
   if (!DAYS.includes(days)) throw fail(400, "Pick how many days a week.");
   if (!MINUTES.includes(minutes)) throw fail(400, "Pick how long a session can be.");
   if (!EQUIPMENT[equipment]) throw fail(400, "Pick the equipment you have.");
-  return { goal, days, minutes, equipment, notes: clean(a.notes, 300) };
+  const split = SPLITS[a.split] !== undefined ? String(a.split) : "auto";
+  const focus = Array.isArray(a.focus) ? [...new Set(a.focus.map(String).filter((f) => FOCUS[f]))].slice(0, 3) : [];
+  const per_day = PER_SESSION.includes(Number(a.per_day)) ? Number(a.per_day) : 0;
+  return { goal, days, minutes, equipment, split, focus, per_day, notes: clean(a.notes, 300) };
 }
 
 function exercisesFor(equipment) { const tag = EQUIPMENT[equipment][1]; return LIBRARY.filter((x) => x[2].includes(tag)); }
@@ -77,7 +83,7 @@ How Emerson trains people:
 
 Fit the program to the member:
 - Days: write exactly ${answers.days} training days. 2 or 3 days: full-body sessions. 4 days: upper and lower body twice. 5 days: upper, lower, push, pull and legs, or a similar split that still trains every movement.
-- Time: every session must fit in ${answers.minutes} minutes. The app estimates a session as 5 minutes of warm-up plus, for each exercise, 1 minute to set up, 45 seconds per set and the rest between sets.
+${answers.split && SPLITS[answers.split] ? "- Split: the member chose it, so use it instead of the default above. " + SPLITS[answers.split] + "\n" : ""}${answers.focus && answers.focus.length ? "- Focus: give extra sets or an extra exercise to the " + answers.focus.map((f) => FOCUS[f]).join(", ") + ", without dropping any of the 7 movements.\n" : ""}${answers.per_day ? "- Exercises: exactly " + answers.per_day + " exercises per session (still within the time limit).\n" : ""}- Time: every session must fit in ${answers.minutes} minutes. The app estimates a session as 5 minutes of warm-up plus, for each exercise, 1 minute to set up, 45 seconds per set and the rest between sets.
 - Goal. Build muscle: mostly 6-12 reps, 3-4 sets. Get stronger: main lifts 3-6 reps with 2-4 minutes of rest, other exercises 6-10 reps. Lose fat: 8-15 reps with 60-90 seconds of rest, and keep the main lifts heavy enough to hold on to muscle. Fit and healthy: 8-12 reps with moderate rest.
 - Experience. Under 1 year: 2-3 sets, simpler variations and fewer exercises. 1 to 3 years: 3-4 sets. 3+ years: 3-5 sets on the main lifts.
 - Injuries or pain: pick exercises that don't load the area named, and say in the notes that pain is a signal to stop and to check with a doctor or physiotherapist. Never diagnose or give medical advice.
@@ -109,6 +115,9 @@ function userPrompt(answers, profile, today) {
     "- Training days per week: " + answers.days,
     "- Time per session: " + answers.minutes + " minutes",
     "- Equipment: " + EQUIPMENT[answers.equipment][0],
+    "- Split: " + (SPLITS[answers.split] || "their choice: let the builder pick"),
+    "- Muscles to bring up: " + (answers.focus && answers.focus.length ? answers.focus.join(", ") : "none, balanced"),
+    "- Exercises per session: " + (answers.per_day || "builder's choice"),
     "- In their own words: " + (answers.notes ? JSON.stringify(answers.notes) : "nothing added"),
     "",
     "Profile:",

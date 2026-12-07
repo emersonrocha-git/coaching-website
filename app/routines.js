@@ -39,6 +39,11 @@
     try { var o = JSON.parse(b.slice(TAG.length)); return o && o.src === "ai" ? { at: o.at || "", q: o.q || {}, demo: !!o.demo } : null; } catch (e) { return null; }
   }
   function isAI(rt) { return !!aiMeta(rt && rt.body); }
+  // a routine the member built themselves ("Build your own", saved by api/my-routine.js)
+  function isSelf(rt) {
+    var b = String(rt && rt.body || ""); if (b.indexOf(TAG) !== 0) return false;
+    try { return JSON.parse(b.slice(TAG.length)).src === "self"; } catch (e) { return false; }
+  }
   var GOAL_TXT = { muscle: "Build muscle", strength: "Get stronger", fat: "Lose fat", health: "Fit and healthy" };
   var EQUIP_TXT = { gym: "Full gym", dumbbells: "Dumbbells at home", bodyweight: "Bodyweight only" };
   // "Build muscle · 3 days a week · 45 min · Full gym"
@@ -202,5 +207,5 @@
   }
 
   window.MSPRoutines = { parse: parse, serialize: serialize, editor: editor, view: view, toDraft: toDraft, startDraft: startDraft, suggest: suggest, restFor: restFor, summary: summary, SPLITS: SPLITS, TAG: TAG,
-    aiMeta: aiMeta, isAI: isAI, aiSummary: aiSummary, GOAL_TXT: GOAL_TXT, EQUIP_TXT: EQUIP_TXT };
+    aiMeta: aiMeta, isAI: isAI, isSelf: isSelf, aiSummary: aiSummary, GOAL_TXT: GOAL_TXT, EQUIP_TXT: EQUIP_TXT };
 })();

@@ -2,6 +2,12 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.28.0 — 2026-12-07
+
+- **Routines: Build your own or Use AI.** Members can build their own routines (exercises, sets, reps, load, rest and a cue for each) and edit or delete them; they're saved through `api/my-routine.js`. The AI builder now has 9 steps the member controls: goal, days, session length, equipment, split, muscles to bring up, exercises per session, notes, and a review page where any step can be changed.
+- **Sample videos start right away.** They load before they scroll into view, so there's no still frame first.
+- **Smoother portal.** Tab pages slide in from the side of the tab you tapped; buttons, tabs and choices ease on hover and press. Off under "reduce motion".
+
 ## 1.27.1 — 2026-12-07
 
 - **New name.** The form check is now called FormTrackCheck.ai. Videos saved under the old name keep working.

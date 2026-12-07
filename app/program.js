@@ -9,6 +9,9 @@
   var DAYS = [[2, "2"], [3, "3"], [4, "4"], [5, "5"]];
   var MINUTES = [[30, "30"], [45, "45"], [60, "60"], [75, "75"]];
   var EQUIPMENT = [["gym", "Full gym", "Barbells, dumbbells, machines and cables"], ["dumbbells", "Dumbbells at home", "Dumbbells and a bench, plus a pull-up bar if you have one"], ["bodyweight", "Bodyweight only", "No equipment. A pull-up bar or sturdy table helps"]];
+  var SPLITS = [["auto", "Let FormTrackCheck.ai pick", "Fitted to your days a week"], ["full", "Full body", "Every session trains the whole body"], ["upper_lower", "Upper and lower", "Alternate upper-body and lower-body days"], ["ppl", "Push, pull, legs", "One day each for pushing, pulling and legs"]];
+  var FOCUS = [["chest", "Chest"], ["back", "Back"], ["shoulders", "Shoulders"], ["arms", "Arms"], ["legs", "Legs"], ["glutes", "Glutes"], ["core", "Core"]];
+  var PER_DAY = [[0, "AI picks"], [4, "4"], [5, "5"], [6, "6"]];
   var LEVEL_TXT = { beginner: "Under 1 year of training", intermediate: "1 to 3 years of training", advanced: "3+ years of training" };
   var STATUS = "FormTrackCheck.ai is writing your program…";
   // The build in progress. It's kept here, outside the tab, so leaving Routines and coming back shows it
@@ -17,7 +20,7 @@
   function clearStatus() { var el = document.querySelector(".status-chip"); if (el && !el.hidden && el.firstChild && el.firstChild.textContent === STATUS) M.status(null); }
   async function keepAwake() { try { return navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) { return null; } }
   function startBuild(sb, opts, answers, prevAt) {
-    var a = { goal: answers.goal, days: answers.days, minutes: answers.minutes, equipment: answers.equipment, notes: String(answers.notes || "").trim().slice(0, 300) };
+    var a = { goal: answers.goal, days: answers.days, minutes: answers.minutes, equipment: answers.equipment, split: answers.split || "auto", focus: (answers.focus || []).slice(0, 3), per_day: Number(answers.per_day) || 0, notes: String(answers.notes || "").trim().slice(0, 300) };
     job = { answers: a, note: "" };
     var me = job;
     me.done = (async function () {
@@ -43,7 +46,7 @@
     // the newest program, if two were briefly saved side by side
     var meta = ai.map(function (r) { return R.aiMeta(r.body); }).reduce(function (m, x) { return !m || String(x.at) > String(m.at) ? x : m; }, null);
     if (meta) ai = ai.filter(function (r) { return R.aiMeta(r.body).at === meta.at; });
-    var answers = Object.assign({ goal: "", days: 0, minutes: 0, equipment: "", notes: "" }, meta ? meta.q : {});
+    var answers = Object.assign({ goal: "", days: 0, minutes: 0, equipment: "", split: "auto", focus: [], per_day: 0, notes: "" }, meta ? meta.q : {});
     var auto = function () {};
     live = { onBuilt: opts.onBuilt, visible: function () { return document.body.contains(box); },
       refresh: function () { if (document.body.contains(box) && job) waiting(); },
@@ -59,6 +62,7 @@
       clear(box);
       if (job) return waiting();
       if (!ai.length) {
+        if (opts.intro === false) return;
         box.appendChild(h("section", { class: "card pg-intro" },
           h("p", { class: "eyebrow", text: "FormTrackCheck.ai · Program builder" }),
           h("h2", { text: "Build your program" }),
@@ -79,8 +83,9 @@
     }
 
     // ---------- the questionnaire (same look as the first-time questions)
-    var steps = [goal, days, minutes, equipment, notes];
-    function ask(start) {
+    var steps = [goal, days, minutes, equipment, split, focus, perDay, notes, review];
+    // back: from the review, go back to it once the changed step is answered
+    function ask(start, back2review) {
       var i = start, cur = null, busy = false, timer = null;
       var bar = h("i"), count = h("span", { class: "eyebrow ob-count" }), stage = h("div", { class: "ob-stage" });
       function stop() { clearTimeout(timer); timer = null; }
@@ -103,6 +108,7 @@
         stop();
         if (busy || !cur || job) return;
         var err = cur.check && cur.check(); if (err) { form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake"); return M.toast(err); }
+        if (back2review && i < steps.length - 1) return go(steps.length - 1, true);
         if (i < steps.length - 1) return go(i + 1, true);
         busy = true; startBuild(sb, opts, answers, meta ? meta.at : ""); waiting();
       }
@@ -141,10 +147,36 @@
       t.addEventListener("input", function () { answers.notes = t.value; });
       var p = opts.profile || {}, age = window.MSPProfile && MSPProfile.age ? MSPProfile.age(p.birth_date) : null;
       var uses = [LEVEL_TXT[p.experience], age != null && age > 0 ? age + " years old" : "", p.injuries ? "the injuries you noted" : ""].filter(Boolean);
-      return { last: true, el: h("div", null, q.el, t,
+      return { el: h("div", null, q.el, t,
         uses.length ? h("p", { class: "muted pg-uses", text: "Also using your details: " + uses.join(" · ") + "." }) : null) };
     }
+    function split() { var q = head("How should the week be split?"); return { el: h("div", null, q.el, choices(SPLITS, "split", q.id)) }; }
+    function focus() {
+      var q = head("Any muscles to bring up?", "Pick up to 3, or none for a balanced program.");
+      var group = h("div", { class: "ob-choices chips", role: "group", "aria-labelledby": q.id });
+      FOCUS.forEach(function (o) {
+        var b = h("button", { type: "button", class: "ob-choice", "aria-pressed": String(answers.focus.indexOf(o[0]) >= 0), onclick: function () {
+          var k = answers.focus.indexOf(o[0]);
+          if (k >= 0) answers.focus.splice(k, 1); else if (answers.focus.length < 3) answers.focus.push(o[0]); else return M.toast("Pick up to 3.");
+          b.setAttribute("aria-pressed", String(answers.focus.indexOf(o[0]) >= 0));
+        } }, h("b", { text: o[1] }));
+        group.appendChild(b);
+      });
+      return { el: h("div", null, q.el, group) };
+    }
+    function perDay() { var q = head("How many exercises per session?"); return { el: h("div", null, q.el, choices(PER_DAY, "per_day", q.id, "row4"), h("p", { class: "muted ob-sub pg-unit", text: "exercises" })) }; }
+    function txt(list, v) { var x = list.find(function (o) { return o[0] === v; }); return x ? x[1] : "—"; }
+    function review() {
+      var q = head("Check your answers", "Change any step, then build.");
+      var rows = [["Goal", txt(GOALS, answers.goal), 0], ["Days a week", answers.days, 1], ["Session length", answers.minutes + " min", 2], ["Equipment", txt(EQUIPMENT, answers.equipment), 3],
+        ["Split", txt(SPLITS, answers.split), 4], ["Focus", answers.focus.length ? answers.focus.map(function (f) { return txt(FOCUS, f); }).join(", ") : "Balanced", 5],
+        ["Exercises per session", answers.per_day ? answers.per_day : "AI picks", 6], ["Notes", answers.notes ? answers.notes : "None", 7]];
+      return { last: true, el: h("div", null, q.el, h("dl", { class: "pg-review" }, rows.map(function (r) {
+        return h("div", { class: "pg-row" }, h("dt", { text: r[0] }), h("dd", { text: String(r[1]) }), h("button", { class: "btn ghost small", type: "button", onclick: function () { ask(r[2], true); } }, "Change"));
+      }))) };
+    }
     home();
+    box.start = function () { ask(0); };
     return box;
   }
 

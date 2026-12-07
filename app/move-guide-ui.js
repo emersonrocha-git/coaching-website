@@ -260,7 +260,7 @@ function syncedPair(key, name) {
 
   const onVis = () => { if (document.hidden) stop(); else start(); };
   document.addEventListener("visibilitychange", onVis);
-  let io = null;
+  let io = null, pre = null;
   function observe(target) {
     if (!("IntersectionObserver" in window)) { inView = true; load(); start(); return; }
     io = new IntersectionObserver((ents) => {
@@ -270,12 +270,21 @@ function syncedPair(key, name) {
       if (near) start(); else stop();
     }, { rootMargin: "120px 0px" });
     io.observe(target);
+    // fetch the videos well before they scroll into view, so they start moving the moment they're seen
+    // (no still poster while they load). Not under reduced motion: nothing loads until play is tapped.
+    if (!reducedMotion()) {
+      pre = new IntersectionObserver((ents) => {
+        if (!ents[ents.length - 1].isIntersecting) return;
+        load(); vids.forEach((v) => { v.preload = "auto"; }); pre.disconnect(); pre = null;
+      }, { rootMargin: "1200px 0px" });
+      pre.observe(target);
+    }
   }
   paint();
   return {
     a, b, btn, observe, setSpeed, startAt,
     destroy() {
-      destroyed = true; if (io) io.disconnect(); document.removeEventListener("visibilitychange", onVis); offRM();
+      destroyed = true; if (io) io.disconnect(); if (pre) pre.disconnect(); document.removeEventListener("visibilitychange", onVis); offRM();
       vids.forEach((v) => { v.pause(); });
     },
   };

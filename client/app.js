@@ -123,13 +123,17 @@
   // back into view.
   function showTab(bar) { var s = bar && bar.querySelector('[aria-selected="true"]'); if (s) bar.scrollLeft += s.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - s.offsetWidth) / 2; }
 
+  var slideDir = 0;
+  function tabIndex(k) { return tabs().map(function (t) { return t[0]; }).indexOf(k); }
   function render() {
     if (!tabs().some(function (t) { return t[0] === tab; })) tab = "dashboard";
     var tabBar = h("div", { class: "tabs", role: "tablist" }, tabs().map(function (t) {
-      return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
+      return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); slideDir = tabIndex(t[0]) >= tabIndex(tab) ? 1 : -1; tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
     }));
     openThread = null;
     var panel = h("div", { class: "list" });
+    // the new tab's content slides in from the side of the tab that was tapped (left or right of the open one)
+    if (slideDir) { panel.classList.add("pane-in"); panel.style.setProperty("--dir", slideDir); slideDir = 0; }
     ({ formula: function (p) { p.appendChild(V.formula()); }, dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, health: healthTab, goals: goalsTab, form: formTab })[tab](panel);
     var label = isRig() ? "FormTrackCheck.ai" : "Client portal";
     clear(root).append(M.topbar(label, signOut, me.email),
@@ -152,14 +156,67 @@
       if (!MSPRoutines.startDraft("msp-draft-self-" + me.id, name, parsed)) return;
       tab = "log"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); M.toast("Routine loaded. Fill in what you actually did.");
     }
-    // isAI is missing only from an old cached routines.js in the first visit after a release: show plain routines then
-    var isAI = MSPRoutines.isAI || function () { return false; };
-    var own = data.routines.filter(function (r) { return !isAI(r); }), ai = data.routines.filter(isAI);
-    if (!isRig() && !own.length) p.appendChild(h("div", { class: "empty", text: "Emerson will add routines for the days you train on your own." }));
-    own.forEach(function (r) { p.appendChild(MSPRoutines.view(r, { workouts: data.workouts, onStart: onStart })); });
-    if (window.MSPProgram && MSPRoutines.aiSummary) p.appendChild(MSPProgram.section(sb, { clientId: me.id, routines: ai, workouts: data.workouts, profile: data.profile, coaching: !isRig(), onStart: onStart,
+    // isAI / isSelf are missing only from an old cached routines.js in the first visit after a release: show plain routines then
+    var isAI = MSPRoutines.isAI || function () { return false; }, isSelf = MSPRoutines.isSelf || function () { return false; };
+    var coachMade = data.routines.filter(function (r) { return !isAI(r) && !isSelf(r); }), mine = data.routines.filter(isSelf), ai = data.routines.filter(isAI);
+    var slot = h("div", { class: "list" });
+
+    // ---------- Build your own: saved through api/my-routine.js (members can only read routines in the database)
+    async function saveOwn(rt, name, body) {
+      if (M.base) { // demo: straight into the demo database
+        var b2 = body.replace(/\}\s*$/, ',"src":"self"}');
+        if (rt.id) M.check(await sb.from("routines").update({ name: name, body: b2 }).eq("id", rt.id));
+        else M.check(await sb.from("routines").insert({ client_id: me.id, name: name, body: b2, position: data.routines.length + 1 }));
+      } else {
+        var tok = (await sb.auth.getSession()).data.session.access_token;
+        var r = await fetch("/api/my-routine", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ action: "save", id: rt.id || null, name: name, body: body }) });
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok) throw new Error(j.error || "Couldn't save. Try again.");
+      }
+      M.toast(rt.id ? "Routine saved" : "Routine added"); await load(); render();
+    }
+    async function deleteOwn(rt) {
+      if (!window.confirm("Delete " + rt.name + "?")) return;
+      try {
+        if (M.base) M.check(await sb.from("routines").delete().eq("id", rt.id));
+        else {
+          var tok = (await sb.auth.getSession()).data.session.access_token;
+          var r = await fetch("/api/my-routine", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id: rt.id }) });
+          if (!r.ok) throw new Error(((await r.json().catch(function () { return {}; })).error) || "Couldn't delete.");
+        }
+        M.toast("Deleted"); await load(); render();
+      } catch (ex) { M.toast(ex.message); }
+    }
+    function openEditor(rt) {
+      var ed = MSPRoutines.editor({ routine: rt || {}, workouts: data.workouts, onSave: function (name, body) { return saveOwn(rt || {}, name, body); } });
+      var cancel = h("button", { class: "btn ghost", type: "button", onclick: function () { render(); } }, "Cancel");
+      var acts = ed.querySelectorAll(".actions"); acts[acts.length - 1].appendChild(cancel);
+      clear(slot).appendChild(ed); M.reveal && M.reveal(ed);
+      try { ed.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    }
+
+    var program = window.MSPProgram && MSPRoutines.aiSummary ? MSPProgram.section(sb, { clientId: me.id, routines: ai, workouts: data.workouts, profile: data.profile, coaching: !isRig(), onStart: onStart, intro: false,
       // the build can finish while another tab is open: refresh the data, and redraw only if Routines is showing
-      onBuilt: async function () { await load(); if (tab === "routines") render(); } }));
+      onBuilt: async function () { await load(); if (tab === "routines") render(); } }) : null;
+
+    p.appendChild(h("section", { class: "card rt-choose" },
+      h("p", { class: "eyebrow", text: "New routine" }),
+      h("h2", { text: "Build a routine" }),
+      h("div", { class: "rt-options" },
+        h("button", { class: "rt-option", type: "button", onclick: function () { openEditor(null); } },
+          h("b", { text: "Build your own" }), h("small", { text: "Pick each exercise, then set the sets, reps, load and rest." })),
+        program ? h("button", { class: "rt-option", type: "button", onclick: function () { clear(slot); program.start(); } },
+          h("b", { text: "Use AI" }), h("small", { text: "FormTrackCheck.ai builds it from your goal. You choose every step: days, time, equipment, split, focus and exercises per session." })) : null)));
+    p.appendChild(slot);
+    if (program) p.appendChild(program);
+    mine.forEach(function (r) {
+      var v = MSPRoutines.view(r, { workouts: data.workouts, onStart: onStart });
+      var acts = v.querySelector(".actions") || v.appendChild(h("div", { class: "actions" }));
+      acts.append(h("button", { class: "btn ghost", type: "button", onclick: function () { openEditor(r); } }, "Edit"), h("button", { class: "btn ghost", type: "button", onclick: function () { deleteOwn(r); } }, "Delete"));
+      p.appendChild(v);
+    });
+    if (coachMade.length) p.appendChild(h("p", { class: "eyebrow rt-from", text: "From Emerson" }));
+    coachMade.forEach(function (r) { p.appendChild(MSPRoutines.view(r, { workouts: data.workouts, onStart: onStart })); });
   }
 
   function nutritionTab(p) {
