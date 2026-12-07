@@ -78,6 +78,23 @@ module.exports = async (req, res) => {
       if (!m.ok) console.error("confirmation email failed", m.status, await m.text().catch(() => ""));
     } catch (e) { console.error("confirmation email failed", e.message); }
   }
+  // Tell the coach. NOTIFY_EMAIL in Vercel: one address, or several separated by commas. Bots that filled the spam trap are skipped.
+  const notify = (process.env.NOTIFY_EMAIL || "").split(",").map((x) => x.trim()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  if (process.env.RESEND_API_KEY && notify.length && !row.website) {
+    try {
+      const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const lines = [["Name", row.full_name], ["Email", row.email], ["Plan", row.plan], ["Focus", row.focus.join(", ")], ["Experience", row.experience],
+        ["Time zone", row.timezone], ["Call times", row.call_times.join(", ")], ["Goal", row.goal]].filter((l) => l[1]);
+      const m = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: FROM, to: notify, reply_to: row.email, subject: "New consult request: " + row.full_name,
+          text: lines.map((l) => l[0] + ": " + l[1]).join("\n"),
+          html: lines.map((l) => "<p><b>" + l[0] + ":</b> " + esc(l[1]).replace(/\n/g, "<br>") + "</p>").join("") }),
+      });
+      if (!m.ok) console.error("coach notification failed", m.status, await m.text().catch(() => ""));
+    } catch (e) { console.error("coach notification failed", e.message); }
+  }
   send(200, { ok: true, emailed });
 };
 module.exports.confirmationEmail = confirmationEmail;

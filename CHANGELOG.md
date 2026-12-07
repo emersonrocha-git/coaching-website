@@ -2,6 +2,13 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.27.1 — 2026-12-07
+
+- **New name.** The form check is now called FormTrackCheck.ai. Videos saved under the old name keep working.
+- **Checkout in the page.** Joining FormTrackCheck.ai and paying the $50 consult deposit now open Stripe's secure checkout in a window on the site, so buyers never leave it. It needs `STRIPE_PUBLISHABLE_KEY` (pk_...) in Vercel next to `STRIPE_SECRET_KEY`; without it, checkout opens Stripe's own page as before, and the deposit keeps its Payment Link.
+- **Consult requests email you.** Every consult request is emailed to the address in `NOTIFY_EMAIL` (Vercel), with the answers; reply goes straight to the person.
+- **Homepage.** New line: "The intersection between fitness, science, & the future of AI". A real squat video, tracked by FormTrackCheck.ai, sits under the sample. The method now follows the coaching prices, and the Philosophy section is gone.
+
 ## 1.27.0 — 2026-12-07
 
 - **Health tab.** Members keep their daily steps, sleep, resting heart rate and active calories in a new Health tab, typed in or imported from Apple Health. Four tiles show the average of the last 7 days; a tap on one shows its trend over 30 days, 90 days or 12 months. Every day is listed and can be changed or deleted, and "Delete all my health data" removes all of it. The coach has the same tiles, trend and days for each client, read-only. To switch it on, run `supabase/health.sql` in the Supabase SQL editor (it is in `setup-all-in-one.sql` too): until then members don't see the tab, and the coach's Health tab says what to run.

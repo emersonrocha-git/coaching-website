@@ -46,7 +46,7 @@
       h("p", { class: "muted", text: "Heaviest set per session." }), holder);
   }
 
-  // Form check in 4 steps (FormTrackCheck.Ai is upload only: no live or in-app recording):
+  // Form check in 4 steps (FormTrackCheck.ai is upload only: no live or in-app recording):
   // 1. the filming guidelines, right above the button  2. upload the video (saved to the profile in the background)
   // 3. line the sample figure up on the body and place its 3 joints (app/align.js)  4. assess form: the angle at the
   // bottom of a rep against the movement's standard, plus its checklist. Automatic tracking is an optional extra.
@@ -71,16 +71,16 @@
   var REVIEW_ETA = "within 24 hours";
   function reviewOff(v) { return !!(v.tracking && v.tracking.coach_review === false); }
   function hasAssessment(v) { return !!(v.tracking && (v.tracking.lineup || v.tracking.findings)); }
-  var PLACEHOLDER = "FormTrackCheck.Ai"; // a video's saved name until its movement is known
+  var PLACEHOLDER = "FormTrackCheck.ai"; // a video's saved name until its movement is known
   // Videos saved under the product's earlier name still count as unnamed: they show today's name and take the
   // movement once it is picked or found.
-  var OLD_PLACEHOLDERS = ["PerfectForm.Ai"];
+  var OLD_PLACEHOLDERS = ["PerfectForm.Ai", "FormTrackCheck.Ai"];
   function unnamed(n) { return n === PLACEHOLDER || OLD_PLACEHOLDERS.indexOf(n) >= 0; }
   function videoName(v) { return unnamed(v.exercise) ? PLACEHOLDER : v.exercise; }
   // Writes to a video's tracking go one after another, each built on the latest saved tracking (from this page,
-  // whichever copy of the row made it), so a line-up saved while FormTrackCheck.Ai is writing doesn't drop either one.
+  // whichever copy of the row made it), so a line-up saved while FormTrackCheck.ai is writing doesn't drop either one.
   // A freshly loaded list replaces that base (see videoSection), so changes saved elsewhere aren't written over.
-  // opt: exercise (set it), name (only while the video is still named FormTrackCheck.Ai), track (status uploaded ->
+  // opt: exercise (set it), name (only while the video is still named FormTrackCheck.ai), track (status uploaded ->
   // tracked). Those two are checked on the server, since this copy of the row may be older than a coach's review.
   var writes = {}, latest = {}, pending = {}, seen = new WeakSet(), noop = function () {};
   function writeTracking(sb, row, build, opt) {
@@ -102,7 +102,7 @@
   // runs fn once this video's tracking writes are done (a Save waiting on the upload is queued a moment after it)
   function afterWrites(id, fn) { setTimeout(function () { Promise.resolve(writes[id]).catch(noop).then(fn); }, 0); }
   // A page refresh (the whole list re-rendered) waits while a line-up is in progress (in the uploader, or changed
-  // and not saved in the viewer) or the Form tab isn't showing, so a late upload or FormTrackCheck.Ai result doesn't
+  // and not saved in the viewer) or the Form tab isn't showing, so a late upload or FormTrackCheck.ai result doesn't
   // wipe it. The last one owed runs when the line-up is done, or when the Form tab is drawn again.
   var lines = [], owed = null, shownList = null, reopen = null;
   function busy() { lines = lines.filter(function (el) { return el.isConnected; }); return lines.length > 0; }
@@ -118,11 +118,11 @@
   function track(el, destroy) { mounted.push({ el: el, destroy: destroy }); }
   function sweep() { mounted = mounted.filter(function (m) { if (m.el.isConnected) return true; try { m.destroy(); } catch (e) {} return false; }); }
   // Optional automatic tracking: reads every frame on this device and counts reps. The lined-up assessment is kept.
-  // move: the movement picked in the line-up, or null to let FormTrackCheck.Ai find it. One check at a time on the page.
+  // move: the movement picked in the line-up, or null to let FormTrackCheck.ai find it. One check at a time on the page.
   var aiOn = null, trkMod = null;
   function aiBusy(id) {
     if (!aiOn) return false;
-    M.toast(aiOn === id ? "FormTrackCheck.Ai is already checking this video." : "FormTrackCheck.Ai is checking another video. Try again when it's done.");
+    M.toast(aiOn === id ? "FormTrackCheck.ai is already checking this video." : "FormTrackCheck.ai is checking another video. Try again when it's done.");
     return true;
   }
   async function runAI(sb, row, file, move, vid, btn) {
@@ -138,19 +138,19 @@
       // its own name and standard (a Romanian deadlift is a hinge checked at 110°).
       var smp = move ? (await import("/app/move-guide.js")).sampleOf(move) : null;
       var res = smp && MOVE_NAMES[smp.move] ? mod.resolveExercise(smp.major ? "" : smp.name, { move: smp.move }) : null;
-      M.status("FormTrackCheck.Ai: opening the video…", 0);
+      M.status("FormTrackCheck.ai: opening the video…", 0);
       var tracking = await mod.analyze(file, res ? res.name : "", function (p, label) {
-        M.status("FormTrackCheck.Ai: " + String(label || "reading the video").replace(/^Setting up FormTrackCheck\.Ai to your video/, "reading the video") + "…", p);
+        M.status("FormTrackCheck.ai: " + String(label || "reading the video").replace(/^Setting up FormTrackCheck\.(?:ai|Ai) to your video/, "reading the video") + "…", p);
       }, Object.assign(res ? { cfg: res.cfg } : {}, vid ? { video: vid } : {}));
-      // a video still named FormTrackCheck.Ai takes the movement that was picked or found
+      // a video still named FormTrackCheck.ai takes the movement that was picked or found
       var name = smp && !smp.major ? smp.name : tracking.cfg && MOVE_NAMES[tracking.cfg.move];
       await writeTracking(sb, row, function (cur) { return keep(cur, tracking); }, { track: true, name: name });
       var n = tracking.metrics.reps;
-      M.status(null); M.toast("FormTrackCheck.Ai tracked " + n + " rep" + (n === 1 ? "" : "s") + (tracking.truncated ? " (the first 60 seconds)" : "") + ". Open the video to see each one.");
+      M.status(null); M.toast("FormTrackCheck.ai tracked " + n + " rep" + (n === 1 ? "" : "s") + (tracking.truncated ? " (the first 60 seconds)" : "") + ". Open the video to see each one.");
       return true;
     } catch (ex) {
       var why = ex && typeof ex.message === "string" && /video|formtrackcheck|film|frame/i.test(ex.message) ? " " + ex.message : "";
-      M.status(null); M.toast("FormTrackCheck.Ai couldn't track this video. Your line-up is kept." + why);
+      M.status(null); M.toast("FormTrackCheck.ai couldn't track this video. Your line-up is kept." + why);
       return false;
     } finally { aiOn = null; if (btn) btn.disabled = false; }
   }
@@ -183,7 +183,7 @@
     ];
     var pick = h("input", { id: "fv-file", type: "file", accept: "video/mp4,video/quicktime,video/webm,video/*", "aria-label": "Choose a video" });
     pick.addEventListener("change", function () { var f = pick.files[0]; pick.value = ""; if (f) start(f); });
-    // coaching clients: a coach review on top of FormTrackCheck.Ai, on unless they turn it off (opts.review)
+    // coaching clients: a coach review on top of FormTrackCheck.ai, on unless they turn it off (opts.review)
     var allow = null, reviewBox = null;
     if (opts.review) {
       allow = h("input", { id: "fv-review", type: "checkbox", checked: true });
@@ -191,7 +191,7 @@
       allow.addEventListener("change", function () { allowNote.hidden = allow.checked; reviewBox.classList.toggle("off", !allow.checked); });
       reviewBox = h("div", { class: "pf-review" },
         h("p", { class: "pf-review-h" }, h("b", { text: "Every video gets an extra expert assessment" }), h("span", { class: "pill solid", text: "Coach review · " + REVIEW_ETA })),
-        h("p", { text: "On top of FormTrackCheck.Ai, Emerson reviews your form and adds cues for your next session." }),
+        h("p", { text: "On top of FormTrackCheck.ai, Emerson reviews your form and adds cues for your next session." }),
         h("label", { class: "pf-switch", for: "fv-review" }, allow, h("span", { text: "Allow coach review" })), allowNote);
     }
     var before = h("div", { class: "pf-before" },
@@ -288,7 +288,7 @@
     }
     at(1);
     var root = h("section", { class: "card pf-card" },
-      h("div", { class: "card-head" }, h("h2", { text: opts.title || "FormTrackCheck.Ai" }), h("span", { class: "pill", "data-no-gloss": true, text: "7 major movements · side view" })),
+      h("div", { class: "card-head" }, h("h2", { text: opts.title || "FormTrackCheck.ai" }), h("span", { class: "pill", "data-no-gloss": true, text: "7 major movements · side view" })),
       steps, before, work, extras);
     return root;
   }
@@ -410,13 +410,13 @@
       var ll = loadLine(v, function () { dateEls[v.id] && (dateEls[v.id].textContent = dateText(v)); renderFindings(); });
       if (ll) right.appendChild(ll);
       var auto = !!(tr && tr.findings);
-      right.appendChild(h("p", { class: "eyebrow" }, "FormTrackCheck.Ai result", auto ? h("span", { class: "ai-tag", text: "Automated" }) : null));
+      right.appendChild(h("p", { class: "eyebrow" }, "FormTrackCheck.ai result", auto ? h("span", { class: "ai-tag", text: "Automated" }) : null));
       var aiBox = h("div"); right.appendChild(aiBox);
       function renderFindings() {
         clear(aiBox); tr = live || (v.tracking && !v.tracking.failed ? v.tracking : null); m = tr && tr.metrics;
         var mn = v.tracking && v.tracking.lineup;
         if (mn) aiBox.appendChild(h("p", { class: "pf-manual" }, h("b", { text: manualText(mn) }), h("span", { class: "muted", text: " · lined up by hand" + (Array.isArray(mn.checked) ? " · " + mn.checked.length + " checklist item" + (mn.checked.length === 1 ? "" : "s") + " ticked" : "") })));
-        if (!tr || !tr.findings) { aiBox.appendChild(h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "FormTrackCheck.Ai couldn't follow this video (it works best with the whole body in frame)." + (opts.review && !reviewOff(v) ? " Emerson reviews it by eye." : "") : mn ? "Automatic rep tracking wasn't run. It's optional: use Check with FormTrackCheck.Ai under the video." : canEdit ? "Not lined up yet. Line the sample up on the video and place the 3 joints to measure the bottom of a rep." : "Not lined up." })); return; }
+        if (!tr || !tr.findings) { aiBox.appendChild(h("p", { class: "muted", text: v.tracking && v.tracking.failed ? "FormTrackCheck.ai couldn't follow this video (it works best with the whole body in frame)." + (opts.review && !reviewOff(v) ? " Emerson reviews it by eye." : "") : mn ? "Automatic rep tracking wasn't run. It's optional: use Check with FormTrackCheck.ai under the video." : canEdit ? "Not lined up yet. Line the sample up on the video and place the 3 joints to measure the bottom of a rep." : "Not lined up." })); return; }
         // older analyses still hold left vs right lines, which are no longer shown
         var lr = /^(Both sides (tracked|measured)|(Left|Right)[: ]|Strength estimate|No left\/right|Left and right )|left and right aren't compared|left vs right|\(left and right\)|on the (left|right) side[;,.]/i;
         var det = [h("ul", { class: "findings" }, tr.findings.filter(function (f) { return !lr.test(f); }).map(function (f) { return h("li", null, h("span", { text: f })); }))];
@@ -428,7 +428,7 @@
       }
       renderFindings(); refresh = renderFindings;
       right.appendChild(h("p", { class: "muted", style: "font-size:.8125rem", text: auto
-        ? "FormTrackCheck.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side; use Configure to correct the skeleton."
+        ? "FormTrackCheck.ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side; use Configure to correct the skeleton."
         : "Line-up measurements come from where the 3 dots were placed on a 2D video, not a medical assessment. They're most accurate filmed from the side." }));
       // coach review: coaching clients' videos (and any video that already has one)
       var showReview = opts.coach || opts.review || v.status === "reviewed" || !!v.coach_notes;
@@ -579,7 +579,7 @@
         h("ul", { class: "formula-moves" }, FORMULA_MOVES.map(function (m) { return h("li", null, h("b", { text: m })); }))].concat(ps([
         "Master the fundamentals before introducing unnecessary complexity. Adapt your movements to your individual goals, preferences and capabilities."]))),
       step("04", "Progress With Intention", ps([
-        "Apply progressive overload gradually and use FormTrackCheck.Ai to track your performance, recognize patterns and evaluate your development each week.",
+        "Apply progressive overload gradually and use FormTrackCheck.ai to track your performance, recognize patterns and evaluate your development each week.",
         "Respect the science, but understand that progress is individual and rarely linear.",
         "Consistency, recovery and intelligent adjustments matter more than perfection."])),
       step("05", "Master the Psychology", ps([
@@ -594,7 +594,7 @@
       h("p", { class: "formula-sign", text: "— Emerson Rocha Performance" }));
   }
 
-  // Gym terms in the FormTrackCheck.Ai tab: a short definition on hover or tap (app/glossary.js), also for the
+  // Gym terms in the FormTrackCheck.ai tab: a short definition on hover or tap (app/glossary.js), also for the
   // guide and results that are added later.
   function gloss(el) {
     import("/app/glossary.js").then(function (m) { m.glossObserve(el); }).catch(function () {});

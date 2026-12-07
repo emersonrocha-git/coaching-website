@@ -14,5 +14,9 @@ module.exports = (req, res) => {
   // Accepts the variable under a few names, in case it was saved without underscores.
   const depositLink = [process.env.DEPOSIT_PAYMENT_LINK, process.env.DEPOSITPAYMENTLINK, process.env.Deposit]
     .map((v) => (v || "").trim()).find((v) => /^https:\/\//.test(v)) || "";
-  res.end(JSON.stringify({ url, anonKey, depositLink }));
+  // Stripe's publishable key (pk_...) is public by design: it opens checkout in our own page (app/checkout.js).
+  const stripeKey = /^pk_/.test((process.env.STRIPE_PUBLISHABLE_KEY || "").trim()) ? process.env.STRIPE_PUBLISHABLE_KEY.trim() : "";
+  // the $50 deposit can be paid in the page once Stripe is connected (api/deposit-checkout.js)
+  const depositInApp = !!(stripeKey && process.env.STRIPE_SECRET_KEY);
+  res.end(JSON.stringify({ url, anonKey, depositLink, stripeKey, depositInApp }));
 };

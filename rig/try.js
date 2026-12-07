@@ -1,4 +1,4 @@
-// Free FormTrackCheck.Ai analysis at /rig/try: one per email. The email unlocks a signed token from /api/rig-demo
+// Free FormTrackCheck.ai analysis at /rig/try: one per email. The email unlocks a signed token from /api/rig-demo
 // (kept in sessionStorage); the video is analyzed on this device with the portal's engine and is never
 // uploaded. "done" is sent once, only after an analysis succeeds, so a video that can't be read
 // doesn't use up the free try.
@@ -89,12 +89,12 @@ function emailStep(note, noteErr) {
 }
 
 function setupStep(email, token) {
-  // Auto-detect by default: FormTrackCheck.Ai reads which of the 7 movements the set is. Picking one overrides it.
+  // Auto-detect by default: FormTrackCheck.ai reads which of the 7 movements the set is. Picking one overrides it.
   const ex = h("select", { id: "try-exercise", "aria-label": "Movement" },
     h("option", { value: "", text: "Auto-detect (recommended)" }), ...T.MOVE_KEYS.map((k) => h("option", { value: k, text: T.MOVES[k].name })));
   const info = h("p", { class: "muted", "aria-live": "polite", hidden: true });
   const resolved = () => (ex.value ? T.resolveExercise("", { move: ex.value }) : null);
-  // The movement guide under the picker: sample videos without/with FormTrackCheck.Ai, the flexion point (the
+  // The movement guide under the picker: sample videos without/with FormTrackCheck.ai, the flexion point (the
   // exercise's own, e.g. 110° for an RDL), how to get into position. Closed by default on phones.
   const guide = guideFold();
   function update() {
@@ -127,7 +127,7 @@ function setupStep(email, token) {
 
   const go = h("button", { class: "btn go", type: "button", disabled: true }, "Analyze my set");
   const runMsg = h("p", { class: "msg", role: "status", hidden: true });
-  const progLabel = h("span", { text: "Setting up FormTrackCheck.Ai to your video" }), progPct = h("span", { text: "0%" }), bar = h("i");
+  const progLabel = h("span", { text: "Setting up FormTrackCheck.ai to your video" }), progPct = h("span", { text: "0%" }), bar = h("i");
   const prog = h("div", { class: "prog", hidden: true, role: "status" }, h("div", { class: "prog-row" }, progLabel, progPct),
     h("div", { class: "progress" }, bar), h("p", { class: "fine", text: "Keep this page open and on screen until it finishes." }));
   function ready() { go.disabled = busy || !file; }
@@ -138,7 +138,7 @@ function setupStep(email, token) {
   const fields = [ex, pick, other];
   function setBusy(on) {
     busy = on; fields.forEach((x) => { x.disabled = on; }); prog.hidden = !on; go.hidden = on; hint.hidden = on; ready();
-    if (on) { bar.style.width = "0%"; progPct.textContent = "0%"; progLabel.textContent = "Setting up FormTrackCheck.Ai to your video"; }
+    if (on) { bar.style.width = "0%"; progPct.textContent = "0%"; progLabel.textContent = "Setting up FormTrackCheck.ai to your video"; }
   }
   go.addEventListener("click", async () => {
     const r = resolved();
@@ -146,7 +146,7 @@ function setupStep(email, token) {
     setBusy(true); say(runMsg, "");
     let tracking;
     try {
-      // a picked movement is used as is; otherwise FormTrackCheck.Ai sets itself up to the video
+      // a picked movement is used as is; otherwise FormTrackCheck.ai sets itself up to the video
       tracking = await T.analyze(file, r ? r.name : "", (p, label) => {
         const pct = Math.max(0, Math.min(100, Math.round((p || 0) * 100)));
         bar.style.width = pct + "%"; progPct.textContent = pct + "%";
@@ -155,7 +155,7 @@ function setupStep(email, token) {
     } catch (x) {
       setBusy(false);
       // the engine's own messages are written for people ("Film with your whole body in frame"); anything else isn't
-      const why = x && typeof x.message === "string" && /video|formtrackcheck|frame/i.test(x.message) ? x.message : "FormTrackCheck.Ai couldn't analyze this video.";
+      const why = x && typeof x.message === "string" && /video|formtrackcheck|frame/i.test(x.message) ? x.message : "FormTrackCheck.ai couldn't analyze this video.";
       return say(runMsg, why + " Your free analysis hasn't been used, so you can try another video.", true);
     }
     // Success: the free analysis now counts. Sent once; the results show without waiting for it.
@@ -191,60 +191,60 @@ function resultsStep(email, name, file, tracking) {
   function renderFindings() {
     clear(aiBox);
     const f = tracking.findings || [], m = tracking.metrics, det = [];
-    det.push(f.length ? h("ul", { class: "findings" }, f.map((x) => h("li", null, h("span", { text: x })))) : h("p", { class: "muted", text: "FormTrackCheck.Ai tracked the video but has no notes on this set." }));
+    det.push(f.length ? h("ul", { class: "findings" }, f.map((x) => h("li", null, h("span", { text: x })))) : h("p", { class: "muted", text: "FormTrackCheck.ai tracked the video but has no notes on this set." }));
     if (typeof T.FULL_RANGE_NOTE === "string" && T.FULL_RANGE_NOTE && !(tracking.cfg && tracking.cfg.hold)) det.push(h("p", { class: "range-note", text: T.FULL_RANGE_NOTE }));
     if (m) det.push(h("p", { class: "muted mono", style: "font-size:.8125rem", text: "Tracked " + tracking.duration + " s · confidence " + (m.confidence || "") + " (" + m.visibility + "% joint visibility)" }));
     aiBox.append(typeof T.simpleView === "function" ? T.simpleView(tracking, det) : h("div", null, ...det));
   }
   renderFindings();
-  right.append(h("p", { class: "eyebrow" }, "FormTrackCheck.Ai result", h("span", { class: "ai-tag", text: "Automated" })), aiBox);
-  right.append(h("p", { class: "fine", text: "FormTrackCheck.Ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side." }));
+  right.append(h("p", { class: "eyebrow" }, "FormTrackCheck.ai result", h("span", { class: "ai-tag", text: "Automated" })), aiBox);
+  right.append(h("p", { class: "fine", text: "FormTrackCheck.ai measurements are estimates from 2D video, not a medical assessment. They can be off when equipment hides a joint or the video isn't filmed from the side." }));
 
   show(h("div", { class: "card-head" }, h("div", { style: "display:grid;gap:6px" }, h("p", { class: "eyebrow", text: "Your free analysis" }), h("h2", { text: name }))),
     h("div", { class: "grid2 results" }, left, right),
-    h("p", { class: "gone", text: "That was your free analysis. Your video wasn't uploaded or saved, so these results are gone when you leave this page. FormTrackCheck.Ai members keep every video and its results." }),
-    joinCard(email, "Use FormTrackCheck.Ai on every set"));
+    h("p", { class: "gone", text: "That was your free analysis. Your video wasn't uploaded or saved, so these results are gone when you leave this page. FormTrackCheck.ai members keep every video and its results." }),
+    joinCard(email, "Use FormTrackCheck.ai on every set"));
 }
 
 function usedStep(email) {
   show(h("section", { class: "card narrow" },
       h("h2", { text: "You've used your free analysis" }),
-      h("p", { class: "muted", text: "Each email gets one free FormTrackCheck.Ai analysis" + (email ? ", and " + email + " has used its one." : ".") + " Join FormTrackCheck.Ai to use it on every set and keep your results." })),
-    joinCard(email, "Use FormTrackCheck.Ai on every set"));
+      h("p", { class: "muted", text: "Each email gets one free FormTrackCheck.ai analysis" + (email ? ", and " + email + " has used its one." : ".") + " Join FormTrackCheck.ai to use it on every set and keep your results." })),
+    joinCard(email, "Use FormTrackCheck.ai on every set"));
 }
 
 function memberStep() {
   show(h("section", { class: "card narrow" },
     h("h2", { text: "You're already a member" }),
-    h("p", { class: "muted", text: "FormTrackCheck.Ai is part of your membership. Log in to use it on every set." }),
+    h("p", { class: "muted", text: "FormTrackCheck.ai is part of your membership. Log in to use it on every set." }),
     h("a", { class: "btn go", href: "/login/" }, "Log in"),
     h("p", { class: "fine" }, "Not your email? ", h("button", { class: "btn ghost small", type: "button", onclick: () => { store.set(null); emailStep(); } }, "Use a different email"))));
 }
 
-// FormTrackCheck.Ai membership: $19.99/month, billed from the day you join. Email -> Stripe Checkout, as on the homepage.
+// FormTrackCheck.ai membership: $19.99/month, billed from the day you join. Email -> Stripe Checkout, as on the homepage.
 function joinCard(email, title) {
   const input = h("input", { id: "join-email", type: "email", autocomplete: "email", inputmode: "email", placeholder: "you@example.com", value: email || "" });
-  const btn = h("button", { class: "btn", type: "submit" }, "Join FormTrackCheck.Ai");
+  const btn = h("button", { class: "btn", type: "submit" }, "Join FormTrackCheck.ai");
   const msg = h("p", { class: "msg", role: "status", hidden: true });
   const form = h("form", { class: "join-form", novalidate: true, onsubmit: async (e) => {
     e.preventDefault();
     const v = input.value.trim().toLowerCase();
-    if (!EMAIL_RE.test(v)) { input.focus(); return say(msg, "Enter your email to join FormTrackCheck.Ai.", true); }
+    if (!EMAIL_RE.test(v)) { input.focus(); return say(msg, "Enter your email to join FormTrackCheck.ai.", true); }
     btn.disabled = true; say(msg, "Opening secure checkout…");
     try {
-      const r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.url) return location.assign(j.url);
-      btn.disabled = false;
-      if (j.login) return say(msg, j.error || "This email already has a membership.", false, ["/login/", "Log in"]);
-      say(msg, j.error || "We couldn't start checkout. Try again in a minute.", true);
-    } catch (x) { btn.disabled = false; say(msg, "We couldn't reach checkout. Check your connection and try again.", true); }
+      const out = await window.ERPCheckout.start("/api/rig-checkout", { email: v });
+      if (out.embedded) { btn.disabled = false; msg.hidden = true; }
+    } catch (x) {
+      btn.disabled = false; const j = x.data;
+      if (j && j.login) return say(msg, j.error || "This email already has a membership.", false, ["/login/", "Log in"]);
+      say(msg, j ? x.message : "We couldn't reach checkout. Check your connection and try again.", true);
+    }
   } }, h("label", { class: "f" }, "Email", input), btn, msg);
   return h("section", { class: "card join", id: "join" },
     h("div", { class: "join-copy" },
-      h("p", { class: "eyebrow", text: "FormTrackCheck.Ai membership" }),
+      h("p", { class: "eyebrow", text: "FormTrackCheck.ai membership" }),
       h("h2", { text: title }),
-      h("p", { class: "muted", text: "FormTrackCheck.Ai on every video, workout logging, goals and habits, and your progress over time. Self-guided, on phone and desktop." }),
+      h("p", { class: "muted", text: "FormTrackCheck.ai on every video, workout logging, goals and habits, and your progress over time. Self-guided, on phone and desktop." }),
       h("div", { class: "price" }, h("b", { text: "$19.99" }), h("span", { text: "/ month" })),
       h("p", { class: "fine", text: "Billed monthly from the day you join, until you cancel. Cancel any time from your account and keep access to the end of the month you've paid for." })),
     h("div", { class: "join-copy" }, form,

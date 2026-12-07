@@ -1,5 +1,5 @@
 // Member portal. Coaching clients: everything Emerson logs plus their own tracking and messages.
-// FormTrackCheck.Ai members (plan "rig", self-guided, $19.99/month): their own dashboard, workouts, goals, habits, nutrition
+// FormTrackCheck.ai members (plan "rig", self-guided, $19.99/month): their own dashboard, workouts, goals, habits, nutrition
 // and form tracking, plus membership billing. No messaging (that's part of coaching).
 (function () {
   "use strict";
@@ -8,8 +8,8 @@
   var sb, me, data = {}, tab = "dashboard", session;
   try { tab = localStorage.getItem("msp-client-tab") || tab; } catch (e) {}
 
-  var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["health", "Health"], ["goals", "Goals"], ["habits", "Habits"], ["form", "FormTrackCheck.Ai"], ["formula", "The Formula"], ["account", "Account"]];
-  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["routines", "Routines"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["health", "Health"], ["form", "FormTrackCheck.Ai"], ["formula", "The Formula"], ["account", "Account"]];
+  var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["health", "Health"], ["goals", "Goals"], ["habits", "Habits"], ["form", "FormTrackCheck.ai"], ["formula", "The Formula"], ["account", "Account"]];
+  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["routines", "Routines"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["health", "Health"], ["form", "FormTrackCheck.ai"], ["formula", "The Formula"], ["account", "Account"]];
   var LIVE = ["trialing", "active", "past_due"];
   function isRig() { return me.plan === "rig"; }
   function live() { return !isRig() || LIVE.indexOf(me.sub_status) >= 0; }
@@ -38,7 +38,7 @@
   // so progress is measured from day one. Skipped if the client_profiles table isn't set up yet.
   function needsSetup() { return !data.profileMissing && !MSPProfile.complete(data.profile, data.logs); }
   function setup() {
-    clear(root).append(M.topbar(isRig() ? "FormTrackCheck.Ai" : "Client portal", signOut, me.email), h("main", { class: "wrap setup" },
+    clear(root).append(M.topbar(isRig() ? "FormTrackCheck.ai" : "Client portal", signOut, me.email), h("main", { class: "wrap setup" },
       MSPProfile.onboard(sb, me.id, { profile: data.profile, logs: data.logs, onDone: async function () {
         await load();
         if (needsSetup()) return setup();
@@ -48,10 +48,10 @@
   // A short hello between the questionnaire and the workflow, shown once.
   function welcome() {
     var items = [["Log", "Every set you lift, with last time's numbers right beside it."],
-      ["Check", "FormTrackCheck.Ai reads your form from a side-view video, rep by rep."],
+      ["Check", "FormTrackCheck.ai reads your form from a side-view video, rep by rep."],
       [isRig() ? "Progress" : "Coach", isRig() ? "Weight, strength and goals, measured from today." : "Emerson builds your program, reviews your form and answers your messages."]];
     var go = h("button", { class: "btn", type: "button", onclick: async function () { go.disabled = true; tab = "dashboard"; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} await begin(); } }, "Enter your workflow");
-    clear(root).append(M.topbar(isRig() ? "FormTrackCheck.Ai" : "Client portal", signOut, me.email), h("main", { class: "wrap setup" },
+    clear(root).append(M.topbar(isRig() ? "FormTrackCheck.ai" : "Client portal", signOut, me.email), h("main", { class: "wrap setup" },
       h("section", { class: "card welcome" },
         h("p", { class: "eyebrow", text: "Starting point saved" }),
         h("h1", { class: "ob-hero" }, "Welcome to ", h("span", { class: "shine-text", text: "Emerson Rocha Performance." })),
@@ -95,21 +95,21 @@
 
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the portal" }), h("p", { text: msg })))); }
   // Signed in, but this email has no membership: join RIG with it (checkout uses the same email,
-  // so the membership links to this login) or try FormTrackCheck.Ai once for free first.
+  // so the membership links to this login) or try FormTrackCheck.ai once for free first.
   function notSetUp(email) {
-    var join = h("button", { class: "btn", type: "button", onclick: function () { checkout(join, email); } }, "Join FormTrackCheck.Ai");
+    var join = h("button", { class: "btn", type: "button", onclick: function () { checkout(join, email); } }, "Join FormTrackCheck.ai");
     clear(root).append(M.topbar("Client portal", signOut, email), h("main", { class: "wrap" }, h("div", { class: "card" },
       h("h1", { text: "No membership on this email yet" }),
       h("p", null, "You're signed in as ", h("b", { text: email }), "."),
-      h("p", { class: "muted", text: "Joined FormTrackCheck.Ai? Log in with the same email you used at checkout. Coaching client? Ask Emerson to add this email to your profile, then sign in again." }),
-      h("p", { text: "The FormTrackCheck.Ai membership is $19.99/month, billed from the day you join until you cancel. Want to see it first? Run one free analysis on a video of your own." }),
+      h("p", { class: "muted", text: "Joined FormTrackCheck.ai? Log in with the same email you used at checkout. Coaching client? Ask Emerson to add this email to your profile, then sign in again." }),
+      h("p", { text: "The FormTrackCheck.ai membership is $19.99/month, billed from the day you join until you cancel. Want to see it first? Run one free analysis on a video of your own." }),
       h("div", { class: "actions" }, join, h("a", { class: "btn ghost", href: "/rig/try" }, "Try one free analysis"), h("button", { class: "btn ghost", type: "button", onclick: signOut }, "Use a different email")))));
   }
   var unread = 0, openThread = null;
   async function loadUnread() { var r = await sb.from("messages").select("id").eq("client_id", me.id).eq("sender", "coach").is("read_at", null); unread = (r.data || []).length; }
   function updateBadge() {
     var t = document.querySelector('.tab[data-tab="messages"]'); if (t) t.textContent = "Messages" + (unread ? " (" + unread + ")" : "");
-    document.title = (unread ? "(" + unread + ") " : "") + (me && isRig() ? "FormTrackCheck.Ai" : "Client Portal") + " · Emerson Rocha Performance";
+    document.title = (unread ? "(" + unread + ") " : "") + (me && isRig() ? "FormTrackCheck.ai" : "Client Portal") + " · Emerson Rocha Performance";
   }
   function messagesTab(p) {
     openThread = MSPMessages.thread(sb, me.id, "client", { title: "Message Emerson", subtitle: "Replies show up here", onChange: async function () { await loadUnread(); updateBadge(); } });
@@ -131,9 +131,9 @@
     openThread = null;
     var panel = h("div", { class: "list" });
     ({ formula: function (p) { p.appendChild(V.formula()); }, dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, health: healthTab, goals: goalsTab, form: formTab })[tab](panel);
-    var label = isRig() ? "FormTrackCheck.Ai" : "Client portal";
+    var label = isRig() ? "FormTrackCheck.ai" : "Client portal";
     clear(root).append(M.topbar(label, signOut, me.email),
-      h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: isRig() ? "FormTrackCheck.Ai · Self-guided" : "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), memberNote(), tabBar, panel));
+      h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: isRig() ? "FormTrackCheck.ai · Self-guided" : "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), memberNote(), tabBar, panel));
     showTab(tabBar);
     updateBadge();
   }
@@ -146,7 +146,7 @@
       onDelete: async function (w) { if (!confirmIt("Delete the " + M.fmtDate(w.performed_on) + " session?")) return; try { M.check(await sb.from("workouts").delete().eq("id", w.id)); M.toast("Session deleted"); await load(); render(); } catch (ex) { M.toast(ex.message); } } })));
   }
 
-  // Emerson's routines first (coaching), then the program FormTrackCheck.Ai built from the member's answers.
+  // Emerson's routines first (coaching), then the program FormTrackCheck.ai built from the member's answers.
   function routinesTab(p) {
     function onStart(name, parsed) {
       if (!MSPRoutines.startDraft("msp-draft-self-" + me.id, name, parsed)) return;
@@ -236,7 +236,7 @@
   function memberNote() {
     if (!isRig()) return null;
     var first = legacyTrial(me), ends = first || me.period_ends_at;
-    var msg = me.sub_status === "past_due" ? "We couldn't take your last payment. Update your card in Account to keep FormTrackCheck.Ai."
+    var msg = me.sub_status === "past_due" ? "We couldn't take your last payment. Update your card in Account to keep FormTrackCheck.ai."
       : me.cancel_at_period_end && ends ? "Your membership ends on " + fmtLong(ends) + "."
       : first ? "Your first $19.99 payment is on " + fmtLong(first) + "." : "";
     return msg ? h("p", { class: "trial-note" + (me.sub_status === "past_due" ? " warn" : ""), role: "status" }, msg, " ", h("button", { class: "linkish", type: "button", onclick: function () { tab = "account"; render(); } }, "Manage")) : null;
@@ -276,7 +276,7 @@
         pr == null ? null : h("div", { class: "bar", role: "img", "aria-label": Math.round(pr * 100) + "% of the way" }, h("i", { style: "width:" + Math.round(pr * 100) + "%" })));
     })));
     if (!data.workouts.length && !data.goals.length && isRig()) p.appendChild(h("section", { class: "card" }, h("h2", { text: "Get started" }),
-      h("ol", { class: "steps-list" }, h("li", { text: "Log your first workout." }), h("li", { text: "Set a goal with a target and a date." }), h("li", { text: "Add one or two daily habits." }), h("li", { text: "Upload a set filmed from the side in FormTrackCheck.Ai to see if every rep reaches full depth." }))));
+      h("ol", { class: "steps-list" }, h("li", { text: "Log your first workout." }), h("li", { text: "Set a goal with a target and a date." }), h("li", { text: "Add one or two daily habits." }), h("li", { text: "Upload a set filmed from the side in FormTrackCheck.ai to see if every rep reaches full depth." }))));
   }
 
   // ---------- Log workout (same logger Emerson uses)
@@ -368,10 +368,8 @@
     if (M.base) return M.toast("Checkout opens Stripe on the real site.");
     btn.disabled = true;
     try {
-      var r = await fetch("/api/rig-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email }) });
-      var j = await r.json().catch(function () { return {}; });
-      if (!r.ok || !j.url) throw new Error(j.error || "Error " + r.status);
-      location.assign(j.url);
+      var out = await window.ERPCheckout.start("/api/rig-checkout", { email: email });
+      if (out.embedded) btn.disabled = false;
     } catch (ex) { btn.disabled = false; M.toast(ex.message); }
   }
   function accountTab(p) {
@@ -382,18 +380,18 @@
       note: isRig() ? "Private to you. Emerson can see it for support." : "Only you and Emerson can see this.", onSaved: async function () { await load(); render(); } }));
     var billBtn = h("button", { class: "btn", type: "button", onclick: function () { openBilling(billBtn); } }, "Manage membership");
     if (isRig()) {
-      p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "FormTrackCheck.Ai · $19.99/month" }),
+      p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "FormTrackCheck.ai · $19.99/month" }),
         row("Status", status),
         row(me.cancel_at_period_end ? "Ends on" : first ? "First payment" : "Renews on", fmtLong(first || me.period_ends_at)),
         row("Email", me.email),
-        h("p", { class: "muted", text: "Billed monthly until you cancel. Change your card, see receipts or cancel in Stripe's secure billing page. If you cancel, you keep FormTrackCheck.Ai until the end of the month you've paid for." }),
+        h("p", { class: "muted", text: "Billed monthly until you cancel. Change your card, see receipts or cancel in Stripe's secure billing page. If you cancel, you keep FormTrackCheck.ai until the end of the month you've paid for." }),
         h("div", { class: "actions" }, billBtn)));
       p.appendChild(h("section", { class: "card upgrade" }, h("p", { class: "eyebrow", text: "Want a coach?" }), h("h2", { text: "Upgrade to personalized coaching" }),
-        h("p", { text: "Emerson builds your program, reviews your form, checks in every week and answers your messages. FormTrackCheck.Ai stays included, and everything you've logged comes with you." }),
+        h("p", { text: "Emerson builds your program, reviews your form, checks in every week and answers your messages. FormTrackCheck.ai stays included, and everything you've logged comes with you." }),
         h("div", { class: "actions" }, h("a", { class: "btn", href: (M.base || "") + "/#programs" }, "Explore Personalized Coaching"))));
     } else {
       p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "Personalized coaching" }),
-        h("p", { class: "muted", text: "FormTrackCheck.Ai is included with your coaching at no extra cost. Billing for coaching is handled directly with Emerson." }),
+        h("p", { class: "muted", text: "FormTrackCheck.ai is included with your coaching at no extra cost. Billing for coaching is handled directly with Emerson." }),
         row("Email", me.email), me.stripe_customer_id ? h("div", { class: "actions" }, billBtn) : null));
     }
     p.appendChild(h("section", { class: "card" }, h("h2", { text: "Your login" }), h("p", { class: "muted", text: "Signed in as " + me.email + ". To change your password, sign out and use Forgot password." }),
@@ -404,16 +402,16 @@
   function lapsed() {
     var go = h("button", { class: "btn", type: "button", onclick: function () { checkout(go, me.email); } }, "Restart membership");
     var bill = h("button", { class: "btn ghost", type: "button", onclick: function () { openBilling(bill); } }, "Billing and receipts");
-    clear(root).append(M.topbar("FormTrackCheck.Ai", signOut, me.email), h("main", { class: "wrap" }, h("div", { class: "card" },
-      h("p", { class: "eyebrow", text: "FormTrackCheck.Ai membership" }), h("h1", { text: me.sub_status === "unpaid" || me.sub_status === "past_due" ? "Your payment didn't go through" : "Your membership has ended" }),
-      h("p", { text: "Everything you logged is saved. Restart FormTrackCheck.Ai for $19.99/month to pick up where you left off, or apply for personalized coaching, which includes FormTrackCheck.Ai." }),
+    clear(root).append(M.topbar("FormTrackCheck.ai", signOut, me.email), h("main", { class: "wrap" }, h("div", { class: "card" },
+      h("p", { class: "eyebrow", text: "FormTrackCheck.ai membership" }), h("h1", { text: me.sub_status === "unpaid" || me.sub_status === "past_due" ? "Your payment didn't go through" : "Your membership has ended" }),
+      h("p", { text: "Everything you logged is saved. Restart FormTrackCheck.ai for $19.99/month to pick up where you left off, or apply for personalized coaching, which includes FormTrackCheck.ai." }),
       h("div", { class: "actions" }, go, bill, h("a", { class: "btn ghost", href: (M.base || "") + "/#programs" }, "Explore Personalized Coaching")))));
   }
 
   function formTab(p) {
     var u = MSPProfile.units(data.profile, data.logs);
     p.appendChild(V.videoUploader(sb, me.id, async function () { await load(); render(); }, { units: u, review: !isRig() }));
-    p.appendChild(V.videoSection(sb, data.videos, { units: u, profile: data.profile, review: !isRig(), title: "Your videos", emptyText: "Track your first set above." + (isRig() ? " FormTrackCheck.Ai checks every rep for full depth. (Coach reviews are part of personalized coaching.)" : ""), onChange: async function () { await load(); render(); } }));
+    p.appendChild(V.videoSection(sb, data.videos, { units: u, profile: data.profile, review: !isRig(), title: "Your videos", emptyText: "Track your first set above." + (isRig() ? " FormTrackCheck.ai checks every rep for full depth. (Coach reviews are part of personalized coaching.)" : ""), onChange: async function () { await load(); render(); } }));
     V.gloss(p);
   }
 

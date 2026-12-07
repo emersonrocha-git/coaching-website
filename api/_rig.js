@@ -98,7 +98,7 @@ function emailShell(paragraphs, button) {
   const p = (t, extra) => `<p style="margin:0 0 16px;${extra || ""}">${t}</p>`;
   return `<!doctype html><html><body style="margin:0;background:#0A0A0A;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#ECECEC">
 <div style="max-width:520px;margin:0 auto;background:#171717;border:1px solid #2a2a2a;border-radius:14px;padding:28px 24px;font-size:16px;line-height:1.55">
-<p style="margin:0 0 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#A6A6A6">Emerson Rocha Performance · FormTrackCheck.Ai</p>
+<p style="margin:0 0 20px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#A6A6A6">Emerson Rocha Performance · FormTrackCheck.ai</p>
 ${paragraphs.map((x) => (Array.isArray(x) ? p(x[0], x[1]) : p(x))).join("\n")}
 ${button ? `<p style="margin:0 0 16px"><a href="${esc(button[1])}" style="display:inline-block;background:#ECECEC;color:#0A0A0A;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px">${esc(button[0])}</a></p>` : ""}
 <p style="margin:20px 0 0;font-size:12px;color:#7a7a7a">Emerson Rocha Performance · emersonrochaperformance.com<br>This is an automatic message from a no-reply address, so replies aren't read.</p>

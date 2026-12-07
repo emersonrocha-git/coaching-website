@@ -1,4 +1,4 @@
-// FormTrackCheck.Ai program builder. POST {answers: {goal, days, minutes, equipment, notes}} with the member's token.
+// FormTrackCheck.ai program builder. POST {answers: {goal, days, minutes, equipment, notes}} with the member's token.
 // Claude writes a program from the answers plus the member's profile (experience, age, injuries), built on the
 // 7 major movements. It's checked (api/_program.js), then saved as the member's routines, one per training day,
 // replacing the last program it built. Coaching clients' programs show up in Emerson's Routines tab to adjust.
@@ -57,7 +57,7 @@ module.exports = async (req, res) => {
     const saved = await R.db("POST", "routines", P.toRoutines(program, answers, { clientId: id, at, start, hist: hist.concat([at]) }));
     if (build && build.id) await R.db("PATCH", "program_builds?id=eq." + build.id, { ok: true }, { Prefer: "return=minimal" }).catch((e) => console.error("program: mark ok", e.message));
     // Remove the programs it built before this one. Read again now: a routine Emerson saved while this one was
-    // being written is his now (no longer marked as built by FormTrackCheck.Ai) and stays, and so does a newer build.
+    // being written is his now (no longer marked as built by FormTrackCheck.ai) and stays, and so does a newer build.
     const mineNow = new Set((Array.isArray(saved) ? saved : []).map((r) => r.id));
     const old = (await R.db("GET", "routines?select=id,body&client_id=eq." + id)).filter((r) => {
       const m = P.meta(r.body);

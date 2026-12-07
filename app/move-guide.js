@@ -1,4 +1,4 @@
-// FormTrackCheck.Ai movement guide: for each of the 7 movements, the muscles it works, the optimal flexion point (the full-depth standard
+// FormTrackCheck.ai movement guide: for each of the 7 movements, the muscles it works, the optimal flexion point (the full-depth standard
 // the rig grades every rep against, the same numbers as MOVES in app/tracker.js), a side checklist, how to get
 // into position, and how to film it. Sample videos (illustrated, side view) live in /img/demo/<key>.mp4 (no rig)
 // and /img/demo/<key>-rig.mp4 (with the rig). Plain data: safe to import anywhere (no MediaPipe).
@@ -507,13 +507,13 @@ export function sampleOf(key) {
     { key, major: false, group: GROUP_OF[key].id, groupName: GROUP_OF[key].name, of: base.name }));
 }
 
-// Why these 7: shown only in the portal FormTrackCheck.Ai tab (and the IG carousel).
+// Why these 7: shown only in the portal FormTrackCheck.ai tab (and the IG carousel).
 export const WHY = {
   title: "Why the 7 major movements, from the side",
   lede: "Master the form on the 7 major movements and you unlock the fundamentals of every other exercise. They're your gateway to all of it.",
   points: [
     ["The 7 major movements", "They're the fundamentals. They're compound movements: each one works several muscles at once. The position you learn in each one prepares you for other exercises for the same muscles. Train them well, and in the long run you build a well-rounded physique."],
-    ["The side view", "From the side, FormTrackCheck.Ai can track the joints that show if you get the full stimulus. Lower body: hips, knees and ankles. Upper body: shoulders, elbows and wrists. Every movement: your torso."],
+    ["The side view", "From the side, FormTrackCheck.ai can track the joints that show if you get the full stimulus. Lower body: hips, knees and ankles. Upper body: shoulders, elbows and wrists. Every movement: your torso."],
     ["Full depth and full extension", "Lower to full depth and finish at full extension on every rep. This gives the muscle its full stimulus through your full range of motion (ROM). If you cut a rep short, you lose part of that stimulus."],
   ],
 };

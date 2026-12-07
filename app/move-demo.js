@@ -1,4 +1,4 @@
-// FormTrackCheck.Ai sample videos: an illustrated side view of each of the 7 movements, and of more exercises that
+// FormTrackCheck.ai sample videos: an illustrated side view of each of the 7 movements, and of more exercises that
 // follow them (grouped by Push, Pull, Curl, Hinge and Squat in app/move-guide.js), drawn in SVG in the same style
 // as the homepage cause-and-effect figure. Every loop is 3 reps that reach (or pass) the optimal flexion point from
 // app/move-guide.js. Drawn twice: without the rig (just the athlete) and with the rig (measured bones, joints, the
@@ -620,7 +620,7 @@ export function mountDemo(container, key, { rig = false, autoplay = true } = {})
   let reduce = false; try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   let t = reduce ? DEMO_STILL_T : 0, raf = 0, last = null, playing = autoplay && !reduce, inView = true, alive = true;
   const g = MOVES[key], b = info(key).bottoms, name = NAMES[key];
-  const aria = () => svg.setAttribute("aria-label", `${name} sample video, side view, ${rig ? "with FormTrackCheck.Ai tracking" : "without FormTrackCheck.Ai"}: 3 reps reaching the flexion point (${g.joint.toLowerCase()} ${g.open ? "at " + g.std + "° or more" : "at " + g.std + "° or less"}; reps at ${b.join("°, ")}°).`);
+  const aria = () => svg.setAttribute("aria-label", `${name} sample video, side view, ${rig ? "with FormTrackCheck.ai tracking" : "without FormTrackCheck.ai"}: 3 reps reaching the flexion point (${g.joint.toLowerCase()} ${g.open ? "at " + g.std + "° or more" : "at " + g.std + "° or less"}; reps at ${b.join("°, ")}°).`);
   const draw = () => drawDemo(svg, key, t, { rig });
   const tick = (ts) => { raf = 0; if (last != null) t = (t + Math.min(.1, (ts - last) / 1000)) % DEMO_DURATION; last = ts; draw(); loop(); };
   const loop = () => { if (alive && playing && inView && !document.hidden && !raf) raf = requestAnimationFrame(tick); };
