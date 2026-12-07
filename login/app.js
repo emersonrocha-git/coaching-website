@@ -37,8 +37,19 @@
       return totp ? verify(totp.id) : enroll();
     }
     var coach = (await sb.rpc("is_coach")).data;
+    // Someone who came here from buying FormTrackCheck.ai never ends up in the coach portal, even on a device where
+    // the coach is signed in: sign the coach out on this device and ask for the member's own login.
+    if (coach && memberMode()) {
+      try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+      return signIn("That's the coach's account. Log in, or tap Create account, with the email you paid with.", boughtEmail());
+    }
+    try { sessionStorage.removeItem("erp-member"); } catch (e) {}
     location.replace(M.base + (coach ? "/coach/" : "/client/"));
   }
+
+  // Set when this tab came from the purchase (welcome page, welcome email or checkout): see route().
+  function memberMode() { try { return sessionStorage.getItem("erp-member") === "1"; } catch (e) { return false; } }
+  function boughtEmail() { try { return (localStorage.getItem("erp-buy-email") || "").trim().toLowerCase(); } catch (e) { return ""; } }
 
   var GOOGLE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9z"/></svg>';
   async function google(btn) {
@@ -60,9 +71,9 @@
     return googleOn;
   }
 
-  function signIn(note) {
+  function signIn(note, prefill) {
     stepN = 0;
-    var email = h("input", { id: "li-email", type: "email", autocomplete: "email", placeholder: "you@example.com" });
+    var email = h("input", { id: "li-email", type: "email", autocomplete: "email", placeholder: "you@example.com", value: prefill || "" });
     var pw = h("input", { id: "li-pw", type: "password", autocomplete: "current-password" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Continue");
     var gbtn = h("button", { class: "btn ghost google-btn", type: "button", hidden: true, onclick: function () { google(gbtn); } }, h("span", { html: GOOGLE }), "Continue with Google");
@@ -87,7 +98,10 @@
     var email = h("input", { id: "su-email", type: "email", autocomplete: "email", value: prefill || "" });
     var pw = h("input", { id: "su-pw", type: "password", autocomplete: "new-password", minlength: "10" });
     var e = err(), btn = h("button", { class: "btn", type: "submit" }, "Create account");
-    screen("Create your account", "Use the email you gave Emerson. Password: 10 characters or more.",
+    // Straight after buying, this is the first thing they see: a short welcome, then the sign-up form.
+    var welcome = memberMode() && prefill;
+    screen(welcome ? "You're in. Create your login" : "Create your account",
+      (welcome ? "Your FormTrackCheck.ai membership is active and a confirmation is on its way to your email. Create your login with the email you paid with." : memberMode() ? "Use the email you paid with." : "Use the email you gave Emerson.") + " Password: 10 characters or more.",
       h("form", { class: "list", onsubmit: async function (ev) {
         ev.preventDefault(); e.hidden = true;
         if (pw.value.length < 10) return fail(e, "Use at least 10 characters.");
@@ -99,7 +113,7 @@
         if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) return fail(e, "You already have an account. Log in, or tap Forgot password.");
         screen("Check your email", "We sent a confirmation link to " + email.value.trim() + ". Open it on this device, then you'll set up your authenticator app. It can take a minute; check spam too.", h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "Back to log in")));
       } }, h("label", { class: "f" }, "Email", email), h("label", { class: "f" }, "Password", pw), e,
-        h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(); } }, "I have an account"))));
+        h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: function () { signIn(null, memberMode() ? email.value.trim() : ""); } }, "I already have an account"))));
   }
 
   function forgot(prefill) {
@@ -218,8 +232,21 @@
       return signIn(why);
     }
     if (/access_token=|type=signup/.test(location.hash)) history.replaceState(null, "", "/login/");
-    // From the RIG welcome page: go straight to "Create your account" unless already signed in.
-    if (q.get("signup") && !(await sb.auth.getSession()).data.session) { history.replaceState(null, "", "/login/"); return signUp(q.get("email") || ""); }
+    // From the welcome page after buying: go straight to "Create your account" for the email that paid. If this
+    // browser is signed in to a different account (an existing member, or the coach), sign that one out here first,
+    // so the new member isn't dropped into someone else's account. Same email: carry on into the account.
+    if (q.get("signup") || q.get("member")) { try { sessionStorage.setItem("erp-member", "1"); } catch (e) {} }
+    if (q.get("member")) history.replaceState(null, "", "/login/");
+    if (q.get("signup")) {
+      history.replaceState(null, "", "/login/");
+      var bought = (q.get("email") || boughtEmail()).trim().toLowerCase();
+      var cur = (await sb.auth.getSession()).data.session;
+      var curEmail = cur && cur.user && String(cur.user.email || "").toLowerCase();
+      if (!cur || (bought && curEmail !== bought) || !bought) {
+        if (cur) { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} }
+        return signUp(bought);
+      }
+    }
     try { await route(); } catch (e) { screen("Can't log in right now", "Error: " + (e && e.message ? e.message : String(e)), null); }
   })();
 })();

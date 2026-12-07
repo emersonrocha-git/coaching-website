@@ -14,7 +14,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(), microphone=(), payment=()"
+          "value": "geolocation=(), microphone=(), payment=(self \"https://js.stripe.com\")"
         }
       ]
     },

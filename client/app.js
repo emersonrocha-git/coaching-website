@@ -451,6 +451,7 @@
         h("p", { class: "muted", text: "FormTrackCheck.ai is included with your coaching at no extra cost. Billing for coaching is handled directly with Emerson." }),
         row("Email", me.email), me.stripe_customer_id ? h("div", { class: "actions" }, billBtn) : null));
     }
+    if (window.MSPSupport) p.appendChild(MSPSupport.card({ sb: sb, email: me.email }));
     p.appendChild(h("section", { class: "card" }, h("h2", { text: "Your login" }), h("p", { class: "muted", text: "Signed in as " + me.email + ". To change your password, sign out and use Forgot password." }),
       h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: signOut }, "Sign out"))));
   }

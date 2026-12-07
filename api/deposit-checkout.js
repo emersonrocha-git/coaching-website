@@ -20,10 +20,10 @@ module.exports = async (req, res) => {
       metadata: { product: "deposit" },
       custom_text: { submit: { message: "$50 today. It comes off your first month if you join, and is refunded in full if you attend and don't. Missed calls without 24 hours' notice aren't refunded." } },
     };
-    if (b.embedded === true) { params.ui_mode = "embedded_page"; params.return_url = done; }
+    if (b.embedded === true) { params.ui_mode = "embedded_page"; params.redirect_on_completion = "if_required"; params.return_url = done; }
     else { params.success_url = done; params.cancel_url = R.SITE + "/#apply"; }
     const s = await R.stripe("POST", "checkout/sessions", params);
-    R.json(res, 200, params.ui_mode ? { clientSecret: s.client_secret } : { url: s.url });
+    R.json(res, 200, params.ui_mode ? { clientSecret: s.client_secret, done: "/?deposit=paid#apply" } : { url: s.url });
   } catch (e) {
     console.error("deposit-checkout", e.message);
     R.json(res, e.code || 500, { error: e.code === 503 ? "Online payment opens soon. We'll email you a link for the deposit." : "We couldn't start checkout. Try again in a minute." });

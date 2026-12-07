@@ -81,13 +81,13 @@ async function asUser(token, method, path, body) {
 }
 function bearer(req) { const m = /^Bearer (.+)$/.exec(req.headers.authorization || ""); return m ? m[1] : ""; }
 
-async function email(to, subject, html, text) {
+async function email(to, subject, html, text, replyTo) {
   if (!process.env.RESEND_API_KEY) return false;
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: "Bearer " + process.env.RESEND_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [to], subject, html, text }),
+      body: JSON.stringify(Object.assign({ from: FROM, to: [to], subject, html, text }, replyTo ? { reply_to: replyTo } : {})),
     });
     if (!r.ok) console.error("email failed", r.status, await r.text().catch(() => ""));
     return r.ok;

@@ -31,13 +31,18 @@
   <h1>You're in.</h1>
   <p>Your membership is active and your first month is paid. We've sent a confirmation to your email.</p>
   <ol>
-    <li>Create your login using the <b>same email</b> you just used at checkout.</li>
+    <li>Create your login using the <b>same email</b> you just used at checkout<span id="buy-email"></span>.</li>
     <li>Confirm your email, then scan the QR code with an authenticator app.</li>
     <li>Log your first workout and set your first goal.</li>
   </ol>
   <a class="btn" href="/login/?signup=1">Create your login</a>
-  <a class="btn ghost" href="/login/">I already have a login</a>
-  <small>The FormTrackCheck.ai membership is $19.99/month, billed from today and on the same day each month until you cancel. Manage or cancel any time in your account under Manage membership; you keep access until the end of the month you've paid for. It's self-guided and doesn't include coaching; you can apply for personalized coaching from the homepage whenever you're ready.</small>
+  <a class="btn ghost" href="/login/?member=1">I already have a login</a>
+  <small>The FormTrackCheck.ai membership is $19.99/month, billed from today and on the same day each month until you cancel. Manage or cancel any time in your account under Manage membership; you keep access until the end of the month you've paid for. It's self-guided and doesn't include coaching; you can apply for personalized coaching from the homepage whenever you're ready. Need help? <a href="/support">Message support</a>.</small>
 </main>
+<script>
+// Show which email paid (saved by the checkout window on this device), so the login is made for the right one.
+try { sessionStorage.setItem("erp-member", "1"); } catch (x) {}
+try { var e = localStorage.getItem("erp-buy-email"); if (e) document.getElementById("buy-email").textContent = " (" + e + ")"; } catch (x) {}
+</script>
 </body>
 </html>

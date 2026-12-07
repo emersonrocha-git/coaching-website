@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
 
     const params = {
       mode: "subscription",
-      success_url: R.SITE + "/rig/welcome?session_id={CHECKOUT_SESSION_ID}",
+      success_url: R.SITE + "/login/?signup=1",
       cancel_url: R.SITE + "/#rig",
       client_reference_id: email,
       allow_promotion_codes: "true",
@@ -35,11 +35,12 @@ module.exports = async (req, res) => {
 
     if (R.readBody(req).embedded === true) {
       params.ui_mode = "embedded_page";
+      params.redirect_on_completion = "if_required";
       params.return_url = params.success_url;
       delete params.success_url; delete params.cancel_url;
     }
     const s = await R.stripe("POST", "checkout/sessions", params);
-    R.json(res, 200, s.client_secret && params.ui_mode ? { clientSecret: s.client_secret } : { url: s.url });
+    R.json(res, 200, s.client_secret && params.ui_mode ? { clientSecret: s.client_secret, done: "/login/?signup=1" } : { url: s.url });
   } catch (e) {
     console.error("rig-checkout", e.message);
     R.json(res, e.code || 500, { error: e.code === 503 ? "Memberships open soon. Check back shortly." : "We couldn't start checkout. Try again in a minute." });

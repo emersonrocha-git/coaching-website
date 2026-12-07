@@ -2,6 +2,13 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.29.2 — 2026-12-07
+
+- **Straight from paying to "Create your login".** When membership checkout finishes, the page goes to the sign-up screen ("You're in. Create your login") with the email that paid filled in, and an "I already have an account" button. Before, it relied on Stripe's redirect and could miss the welcome (`app/checkout.js`, `api/rig-checkout.js`, `redirect_on_completion: "if_required"`).
+- **Buyers never land in the coach's portal.** If this device was signed in to another account (the coach, or another member), the purchase signs it out on this device first. A tab that came from a purchase refuses the coach's login and asks for the member's own (`login/app.js`, `memberMode()`). Already signed in as the email that paid: straight into the member portal. The welcome email's button and the welcome page use the same flow.
+- **Support.** New "Message support" form in the member portal (Account) and on a public page at `/support` (linked in the footer, the welcome page and the welcome email). Messages are emailed to `SUPPORT_EMAIL` (or `NOTIFY_EMAIL`) in Vercel with Reply-To set to the sender; the page also shows `SUPPORT_EMAIL` as the support address (`api/support.js`, `app/support.js`, `support.html`).
+- Payment permissions in `vercel.json` now allow Stripe's in-page form.
+
 ## 1.29.1 — 2026-12-07
 
 - **Checkout fix.** Stripe's current API version renamed the in-page checkout mode from `embedded` to `embedded_page` and rejects the old name, so membership and deposit checkout said "We couldn't start checkout." Both now use `embedded_page` (`api/rig-checkout.js`, `api/deposit-checkout.js`).

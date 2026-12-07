@@ -37,6 +37,8 @@
   }
   async function start(endpoint, body) {
     var c = await cfg(), pk = c && c.stripeKey;
+    // the welcome page and sign-up use this to open "Create your account" for the email that paid
+    try { if (body && body.email) localStorage.setItem("erp-buy-email", String(body.email).trim().toLowerCase()); } catch (e) {}
     var r = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, body, { embedded: !!pk })) });
     var j = await r.json().catch(function () { return {}; });
     if (!r.ok) throw Object.assign(new Error(j.error || "We couldn't start checkout. Try again in a minute."), { data: j });
@@ -54,7 +56,11 @@
       document.addEventListener("keydown", key);
       document.body.appendChild(el); document.documentElement.classList.add("erp-co-on");
       var secret = j.clientSecret;
-      var co = await window.Stripe(pk).initEmbeddedCheckout({ fetchClientSecret: function () { return Promise.resolve(secret); } });
+      // Card payments finish in the window: go to the welcome (or "deposit paid") page ourselves. Payment methods
+      // that leave for their own site come back through Stripe's return_url instead.
+      var done = j.done;
+      var co = await window.Stripe(pk).initEmbeddedCheckout({ fetchClientSecret: function () { return Promise.resolve(secret); },
+        onComplete: function () { close(); if (done) location.assign(done); } });
       open = { el: el, co: co, key: key, back: document.activeElement };
       co.mount(mount); x.focus();
       return { embedded: true };

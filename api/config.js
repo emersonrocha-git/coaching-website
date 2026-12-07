@@ -18,5 +18,7 @@ module.exports = (req, res) => {
   const stripeKey = /^pk_/.test((process.env.STRIPE_PUBLISHABLE_KEY || "").trim()) ? process.env.STRIPE_PUBLISHABLE_KEY.trim() : "";
   // the $50 deposit can be paid in the page once Stripe is connected (api/deposit-checkout.js)
   const depositInApp = !!(stripeKey && process.env.STRIPE_SECRET_KEY);
-  res.end(JSON.stringify({ url, anonKey, depositLink, stripeKey, depositInApp }));
+  // support address shown on the site (SUPPORT_EMAIL in Vercel); messages sent from the site go to it too (api/support.js)
+  const supportEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((process.env.SUPPORT_EMAIL || "").trim()) ? process.env.SUPPORT_EMAIL.trim() : "";
+  res.end(JSON.stringify({ url, anonKey, depositLink, stripeKey, depositInApp, supportEmail }));
 };
