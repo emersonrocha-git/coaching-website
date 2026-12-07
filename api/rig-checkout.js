@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
     if (c && c.stripe_customer_id) params.customer = c.stripe_customer_id; else params.customer_email = email;
 
     if (R.readBody(req).embedded === true) {
-      params.ui_mode = "embedded";
+      params.ui_mode = "embedded_page";
       params.return_url = params.success_url;
       delete params.success_url; delete params.cancel_url;
     }
