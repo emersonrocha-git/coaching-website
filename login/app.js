@@ -184,7 +184,9 @@
 
   async function enroll() {
     stepN = 1;
-    var r = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "Emerson Rocha Performance", friendlyName: "Emerson Rocha Performance " + Date.now() });
+    // clear out set-ups that were started but never finished, so they don't pile up
+    try { var old = (await sb.auth.mfa.listFactors()).data || {}; for (var i = 0; i < (old.all || []).length; i++) { var o = old.all[i]; if (o.status !== "verified") await sb.auth.mfa.unenroll({ factorId: o.id }); } } catch (x) {}
+    var r = await sb.auth.mfa.enroll({ factorType: "totp", issuer: APP_NAME, friendlyName: APP_NAME + " " + Date.now() });
     if (r.error) return screen("Can't set up the authenticator", "Supabase said: \"" + r.error.message + "\". In Supabase, check that Authentication → Multi-Factor → TOTP is enabled.", null);
     var f = r.data, code = codeInput("mfa-new"), e = err();
     var secret = h("code", { class: "mono", style: "word-break:break-all", text: f.totp.secret });
@@ -194,10 +196,39 @@
         var v = await sb.auth.mfa.challengeAndVerify({ factorId: f.id, code: code.value.trim() });
         if (v.error) return fail(e, "Wrong code. Wait for a new one and try again.");
         route();
-      } }, h("img", { src: f.totp.qr_code, alt: "QR code for your authenticator app", width: "200", height: "200", style: "background:#fff;padding:10px;border-radius:8px;justify-self:start" }),
+      } }, h("img", { src: qrFor(f.totp), alt: "QR code for your authenticator app", width: "200", height: "200", style: "background:#fff;padding:10px;border-radius:8px;justify-self:start" }),
         h("p", { class: "muted", style: "font-size:.875rem" }, "Can't scan? Enter this key in the app: ", secret),
         h("label", { class: "f" }, "Code from the app", code), e, h("div", { class: "actions" }, h("button", { class: "btn", type: "submit" }, "Verify"))));
     code.focus();
+  }
+
+  // The authenticator app shows the account as "Emerson Rocha Performance" (Supabase's own QR code adds the email).
+  // Same secret and settings, only the name changes. Without the QR library, fall back to Supabase's code.
+  var APP_NAME = "Emerson Rocha Performance";
+  function qrFor(totp) {
+    try {
+      var uri = String(totp.uri || ""), qs = uri.split("?")[1];
+      if (!qs || !window.qrcode) return totp.qr_code;
+      var p = new URLSearchParams(qs); p.set("issuer", APP_NAME);
+      var named = "otpauth://totp/" + encodeURIComponent(APP_NAME) + "?" + p.toString().replace(/\+/g, "%20");
+      var q = window.qrcode(0, "M"); q.addData(named); q.make();
+      return q.createDataURL(6, 2);
+    } catch (x) { return totp.qr_code; }
+  }
+
+  // "Deleted your authenticator app?": we email a link (api/mfa-reset.js); opening it lets them scan a new QR code.
+  async function lostApp(btn) {
+    btn.disabled = true;
+    try {
+      if (M.base) throw new Error("In the demo nothing is emailed. On the real site you'd get a link to set up your authenticator again.");
+      var s = (await sb.auth.getSession()).data.session;
+      var r = await fetch("/api/mfa-reset", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (s && s.access_token) }, body: JSON.stringify({ action: "send" }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok) throw new Error(j.error || "Error " + r.status);
+      var who = s && s.user && s.user.email;
+      screen("Check your email", "We sent a link to " + (who || "your email") + ". Open it within 30 minutes, then log in and scan the new QR code with your authenticator app. Check spam too.",
+        h("div", { class: "actions" }, h("button", { class: "btn ghost", type: "button", onclick: async function () { await sb.auth.signOut({ scope: "local" }); signIn(); } }, "Back to log in")));
+    } catch (x) { btn.disabled = false; M.toast ? M.toast(x.message) : alert(x.message); }
   }
 
   function verify(factorId, then, intro) {
@@ -212,7 +243,9 @@
         then ? then() : route();
       } }, h("label", { class: "f" }, "Authenticator code", code), e,
         h("div", { class: "actions" }, btn, h("button", { class: "btn ghost", type: "button", onclick: async function () { await sb.auth.signOut(); signIn(); } }, "Use a different account")),
-        h("p", { class: "muted", style: "font-size:.8125rem", text: "Lost your phone? Ask Emerson to reset your authenticator." })));
+        then ? h("p", { class: "muted", style: "font-size:.8125rem", text: "Lost your phone? Contact support to reset your authenticator." })
+          : h("p", { class: "muted", style: "font-size:.8125rem" }, "Deleted the app or lost your phone? ",
+            h("button", { class: "linkish", type: "button", onclick: function (ev) { lostApp(ev.currentTarget); } }, "Set up your authenticator again"))));
     code.focus();
   }
 
@@ -221,6 +254,15 @@
     sb.auth.onAuthStateChange(function (event) { if (event === "PASSWORD_RECOVERY" && !recovering) newPassword(); });
     var link = new URLSearchParams(location.search);
     if (link.get("token_hash") && link.get("type") === "recovery") return recover(link.get("token_hash"));
+    // From the "Set up your authenticator again" email: remove the old one, then log in and scan a new QR code.
+    if (link.get("mfa_reset")) {
+      history.replaceState(null, "", "/login/"); M.loading(root);
+      var rr = await fetch("/api/mfa-reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "confirm", token: link.get("mfa_reset") }) }).catch(function () { return null; });
+      var rj = rr ? await rr.json().catch(function () { return {}; }) : {};
+      if (!rr || !rr.ok) return signIn(rj.error || "That didn't work. Check your connection and open the link again.");
+      try { await sb.auth.signOut({ scope: "local" }); } catch (x) {}
+      return signIn("Your old authenticator is removed. Log in, then scan the new QR code with your authenticator app.");
+    }
     if (/type=recovery/.test(location.hash)) return; // the PASSWORD_RECOVERY event shows the new-password form
     // A confirmation or reset link that failed comes back with an error in the address.
     var q = new URLSearchParams(location.hash.slice(1) + "&" + location.search.slice(1));

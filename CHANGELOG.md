@@ -2,6 +2,12 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.30.2 — 2026-12-07
+
+- **Deleted the authenticator app? Set it up again.** The code screen at login now has "Set up your authenticator again". It emails a link (good for 30 minutes) to the account's address; opening it removes the old authenticator, and the next login shows a new QR code. It needs both the password (the person is signed in, one step short of the code) and the email inbox, so a stolen password alone can't remove it (`api/mfa-reset.js`, `login/app.js`).
+- **The authenticator app shows "Emerson Rocha Performance"** as the account name for new setups (QR drawn on the page with `app/vendor/qrcode.js`, MIT). Existing entries keep their old name until they're set up again.
+- **Demo: no banner at the top.** The code box shows the demo code (123456) instead (`app/demo-supabase.js`).
+
 ## 1.30.1 — 2026-12-07
 
 - **Founding member offer removed** from the homepage (the card in Programs and the note on Transformation) and from the Terms.

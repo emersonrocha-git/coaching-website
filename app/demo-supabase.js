@@ -191,5 +191,8 @@
   window.supabase = { createClient: function () { return client; } };
   window.MSP_CONFIG = { url: "https://demo.invalid", anonKey: "demo" };
   window.MSP_BASE = "/demo";
+  // No banner: the code box itself says the demo code.
+  function hint() { document.querySelectorAll('input[autocomplete="one-time-code"]').forEach(function (i) { if (i.placeholder !== "Demo code: 123456") i.placeholder = "Demo code: 123456"; }); }
+  document.addEventListener("DOMContentLoaded", function () { hint(); new MutationObserver(hint).observe(document.body, { childList: true, subtree: true }); });
   window.MSPDemoReset = function () { try { localStorage.removeItem(KEY); localStorage.removeItem("msp-coach-client"); localStorage.removeItem("msp-coach-tab"); localStorage.removeItem("msp-client-tab"); } catch (e) {} setSession(null); location.href = "/demo/"; };
 })();
