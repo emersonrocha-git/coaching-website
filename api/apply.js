@@ -83,8 +83,8 @@ module.exports = async (req, res) => {
   if (process.env.RESEND_API_KEY && notify.length && !row.website) {
     try {
       const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      // Christmas sale (index.html): applications before midnight Eastern on New Year's get 50% off the first month
-      const sale = Date.now() < Date.UTC(2027, 0, 1, 5, 0, 0) ? "Christmas sale: 50% off the first month" : "";
+      // Christmas sale (index.html): applications before midnight Eastern on New Year's get 25% off the first month
+      const sale = Date.now() < Date.UTC(2027, 0, 1, 5, 0, 0) ? "Christmas sale: 25% off the first month" : "";
       const lines = [["Name", row.full_name], ["Email", row.email], ["Plan", row.plan], ["Offer", sale], ["Focus", row.focus.join(", ")], ["Experience", row.experience],
         ["Time zone", row.timezone], ["Call times", row.call_times.join(", ")], ["Goal", row.goal]].filter((l) => l[1]);
       const m = await fetch("https://api.resend.com/emails", {
