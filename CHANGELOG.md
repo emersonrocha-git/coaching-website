@@ -6,6 +6,7 @@ What changed on emersonrochaperformance.com, newest first. Add an entry with eve
 
 - **New name.** The form check is now called FormTrackCheck.ai. Videos saved under the old name keep working.
 - **Checkout in the page.** Joining FormTrackCheck.ai and paying the $50 consult deposit now open Stripe's secure checkout in a window on the site, so buyers never leave it. It needs `STRIPE_PUBLISHABLE_KEY` (pk_...) in Vercel next to `STRIPE_SECRET_KEY`; without it, checkout opens Stripe's own page as before, and the deposit keeps its Payment Link.
+- **Decline a consult application.** A Decline button on each application in the coach portal marks it declined and emails the applicant from the no-reply address (mentioning the $50 refund when they paid the deposit; refund it in Stripe).
 - **Consult requests email you.** Every consult request is emailed to the address in `NOTIFY_EMAIL` (Vercel), with the answers; reply goes straight to the person.
 - **Homepage.** New line: "The intersection between fitness, science, & the future of AI". A real squat video, tracked by FormTrackCheck.ai, sits under the sample. The method now follows the coaching prices, and the Philosophy section is gone.
 

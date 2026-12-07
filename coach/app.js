@@ -197,7 +197,7 @@
     });
   }
 
-  var APP_STATUS = [["new", "New"], ["deposit_paid", "Deposit paid"], ["booked", "Consult booked"], ["joined", "Joined"], ["declined", "Didn't join"], ["refunded", "Deposit refunded"]];
+  var APP_STATUS = [["new", "New"], ["deposit_paid", "Deposit paid"], ["booked", "Consult booked"], ["joined", "Joined"], ["declined", "Declined"], ["refunded", "Deposit refunded"]];
   function appsView() {
     var card = h("section", { class: "card" }, h("div", { class: "card-head" }, h("h2", { text: "Consult applications" }), h("span", { class: "muted mono", text: apps.length + " total" })),
       h("p", { class: "muted", text: "Check deposits in your Stripe dashboard, then update the status here. Refund deposits from Stripe for anyone who doesn't join." }));
@@ -215,6 +215,19 @@
           h("p", { class: "muted", text: [(a.focus && a.focus.length ? "Goals: " + a.focus.join(", ") : ""), a.experience, a.timezone, (a.call_times || []).join(", ")].filter(Boolean).join(" · ") }),
           h("div", { class: "actions" }, st, notes,
             h("button", { class: "btn small", type: "button", onclick: async function () { try { M.check(await sb.from("applications").update({ status: st.value, coach_notes: notes.value.trim() || null }).eq("id", a.id)); M.toast("Saved"); await loadApps(); render(); } catch (ex) { M.toast(ex.message); } } }, "Save"),
+            a.status === "declined" || isClient ? null : h("button", { class: "btn ghost small", type: "button", onclick: async function (ev) {
+              if (!confirm("Decline " + a.full_name + "? They'll get an email saying you can't take them on right now" + (a.status === "deposit_paid" || a.status === "booked" ? ", and that their $50 deposit will be refunded. Refund it in Stripe." : "."))) return;
+              var b = ev.currentTarget; b.disabled = true;
+              try {
+                if (M.base) { M.check(await sb.from("applications").update({ status: "declined" }).eq("id", a.id)); M.toast("Declined. In the demo no email is sent."); await loadApps(); render(); return; }
+                var tok = (await sb.auth.getSession()).data.session.access_token;
+                var r = await fetch("/api/app-decline", { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ id: a.id }) });
+                var j = await r.json().catch(function () { return {}; });
+                if (!r.ok) throw new Error(j.error || "Error " + r.status);
+                M.toast(j.emailed ? a.full_name + " declined and emailed" : a.full_name + " declined. The email didn't send.");
+                await loadApps(); render();
+              } catch (ex) { b.disabled = false; M.toast(ex.message); }
+            } }, "Decline"),
             isClient ? h("span", { class: "pill", text: "Already a client" }) : h("button", { class: "btn ghost small", type: "button", onclick: async function () {
               try {
                 var row = M.check(await sb.from("clients").insert({ full_name: a.full_name, email: a.email }).select().single());

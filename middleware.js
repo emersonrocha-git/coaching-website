@@ -8,7 +8,7 @@ export const config = {
 };
 
 const COOKIE = "erp_access";
-const OPEN = /^\/(login|client|coach)(\/|$)|^\/app\/|^\/(manifest\.webmanifest|sw\.js)$|^\/api\/(config|reset-request|changelog|billing-portal|member-upgrade|rig-checkout|deposit-checkout|program)$/;
+const OPEN = /^\/(login|client|coach)(\/|$)|^\/app\/|^\/(manifest\.webmanifest|sw\.js)$|^\/api\/(config|reset-request|changelog|billing-portal|member-upgrade|rig-checkout|deposit-checkout|app-decline|program)$/;
 
 async function sha(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("erp:" + s));
