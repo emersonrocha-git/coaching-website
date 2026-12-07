@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
 <title>Emerson Rocha Performance + FormTrackCheck.ai</title>
-<meta name="msp-version" content="1.30.0">
+<meta name="msp-version" content="1.30.1">
 <meta name="description" content="Emerson Rocha Performance + FormTrackCheck.ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.ai, which measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -218,8 +218,6 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .workflow-list div { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--bg) 25%, var(--ink)); }
 .workflow-list dt { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
 .workflow-list dd { margin: 0; font-size: .9375rem; color: color-mix(in srgb, var(--bg) 78%, var(--ink)); }
-.founding { display: grid; gap: 6px; margin-bottom: 20px; padding: 16px 20px; border: 1.5px dashed var(--ink); border-radius: 10px; }
-.founding p:last-child { max-width: 70ch; }
 .price-note { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .02em; margin-top: -8px; }
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 @media (max-width: 960px) { .plans { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
@@ -438,7 +436,7 @@ body { background:
 .method, .programs, .philosophy, .pf { background: linear-gradient(115deg, rgb(255 255 255 / .03) 0%, transparent 35%), linear-gradient(180deg, rgb(20 20 20 / .85) 0%, rgb(10 10 10 / .85) 100%); }
 .bar { background: rgb(10 10 10 / .78); border-bottom-color: var(--line); }
 .method, .programs, .philosophy, .pf { background: linear-gradient(180deg, #111111 0%, #0B0B0B 100%); border-block-color: var(--line); }
-.log, .plan, .quote, .track-card, .workflow, #apply-form, .success, .coach-note, .creds span, .founding {
+.log, .plan, .quote, .track-card, .workflow, #apply-form, .success, .coach-note, .creds span {
   background: var(--sheen); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .track-card.is-body, .track-card.is-mind { background: var(--sheen); }
 .plan.featured { border: 1px solid rgb(255 255 255 / .28); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 0 0 1px rgb(255 255 255 / .04), 0 30px 60px -28px rgb(255 255 255 / .12); }
@@ -470,7 +468,6 @@ footer { border-top-color: var(--line); }
 /* greyscale accents: charcoal bands and lighter graphite cards between the black */
 .pf, .philosophy { background: linear-gradient(115deg, rgb(255 255 255 / .05) 0%, transparent 40%), linear-gradient(180deg, #202020 0%, #171717 100%); }
 .log, .plan, .quote, .track-card, .workflow, .success, .coach-note, .creds span { background: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%); }
-.founding { background: linear-gradient(150deg, #303030 0%, #222222 55%, #1A1A1A 100%); border-color: rgb(255 255 255 / .14); }
 .plan.featured { background: linear-gradient(150deg, #2E2E2E 0%, #1F1F1F 50%, #151515 100%); }
 .value { border-bottom-color: rgb(255 255 255 / .12); }
 .values { border-top-color: #8A8A8A; }
@@ -478,14 +475,6 @@ footer { border-top-color: var(--line); }
 .msg.client { background: #2A2A2A; }
 :root { --muted: #A6A6A6; }
 
-/* founding member + comparison table */
-.founding { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 32px; padding: clamp(22px, 3vw, 32px); border-radius: 12px; border: 1px solid rgb(255 255 255 / .22) !important; }
-@media (max-width: 760px) { .founding { grid-template-columns: minmax(0, 1fr); } .founding .btn { width: 100%; } }
-.founding-copy { display: grid; gap: 10px; max-width: 64ch; }
-.founding h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.founding p { color: var(--muted); }
-.founding p b { color: var(--ink); }
-.founding .founding-fine { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
 .compare { margin-top: clamp(36px, 5vw, 56px); display: grid; gap: 16px; }
 .compare h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
 .compare-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(150deg, #262626 0%, #1A1A1A 45%, #121212 100%); }
@@ -749,17 +738,6 @@ footer { border-top-color: var(--line); }
         </div>
         <div class="cd-big" role="timer" aria-label="Time left in the Christmas sale"><div><b data-cd-d>0</b><span>Days</span></div><div><b data-cd-h>00</b><span>Hrs</span></div><div><b data-cd-m>00</b><span>Min</span></div><div><b data-cd-s>00</b><span>Sec</span></div></div>
       </div>
-      <div class="founding">
-        <div class="founding-copy">
-          <p class="eyebrow">Founding members · Limited to 10</p>
-          <h3>Become a Founding Member</h3>
-          <p>Be among the first 10 individuals to experience Emerson Rocha Performance.</p>
-          <p>Founding members receive full access to the Transformation program, FormTrackCheck.ai included, at an exclusive rate of <b>$199 per month for their first six months</b>, saving $300.</p>
-          <p>Your feedback will help shape the future of the coaching experience as we continue to develop our platform.</p>
-          <p class="founding-fine">No long-term commitment. Limited availability.</p>
-        </div>
-        <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply as a founding member</a>
-      </div>
       <div class="plans">
         <div class="plan">
           <span class="tag">Essential</span>
@@ -783,7 +761,6 @@ footer { border-top-color: var(--line); }
           <p class="plan-for">For changing your body and your habits, with a coach every week.</p>
           <div class="price"><b>$249</b><span>/ month</span></div>
           <p class="sale-price" data-sale hidden>Christmas sale: $186.75 for your first month</p>
-          <p class="price-note">Founding members: $199/month for six months</p>
           <ul>
             <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential, plus:</span></li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly check-in with Emerson</span></li>
@@ -1258,7 +1235,7 @@ footer { border-top-color: var(--line); }
 (function () {
   if (!("IntersectionObserver" in window)) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  var sel = ".tour-grid, .founding, .compare, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-about, .coach-why, .coach-quote, .value, .quote, .faq-list details, .apply-intro, #apply-form, .pf-grid > *, footer .wrap";
+  var sel = ".tour-grid, .compare, .section-head, .track-card, .blocks, .step, .workflow, .plan, .plans-note, .ba, .coach-about, .coach-why, .coach-quote, .value, .quote, .faq-list details, .apply-intro, #apply-form, .pf-grid > *, footer .wrap";
   var els = Array.prototype.slice.call(document.querySelectorAll(sel));
   var vh = window.innerHeight || 800;
   var io = new IntersectionObserver(function (entries) {

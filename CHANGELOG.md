@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.30.1 — 2026-12-07
+
+- **Founding member offer removed** from the homepage (the card in Programs and the note on Transformation) and from the Terms.
+
 ## 1.30.0 — 2026-12-07
 
 - **Christmas sale (coaching only).** 25% off the first month of Essential, Transformation or Private Coaching for anyone who applies before midnight Eastern on New Year's. A strip at the top of the homepage and a card in Programs count down to New Year's, and each coaching plan shows its first-month sale price. FormTrackCheck.ai on its own is unchanged. Everything hides itself at 05:00 UTC on Jan 1, 2027 (sale script at the bottom of `index.html`). Consult requests sent during the sale are marked "Offer: Christmas sale" in the coach's email (`api/apply.js`).
