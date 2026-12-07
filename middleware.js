@@ -15,8 +15,11 @@ async function sha(s) {
   return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+// The site is public. To go back to "Coming soon", set PRIVATE to true and redeploy (the keys are still in Vercel).
+const PRIVATE = false;
+
 export default async function middleware(request) {
-  const key = (process.env.SITE_ACCESS_KEY || "").trim();
+  const key = PRIVATE ? (process.env.SITE_ACCESS_KEY || "").trim() : "";
   if (!key) return new Response(null, { headers: { "x-middleware-next": "1" } }); // no key set: site is public
   const url = new URL(request.url);
   // the owner's key and the coach's key each unlock the site with their own cookie value

@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
 <title>Emerson Rocha Performance + FormTrackCheck.Ai</title>
-<meta name="msp-version" content="1.26.5">
+<meta name="msp-version" content="1.27.0">
 <meta name="description" content="Emerson Rocha Performance + FormTrackCheck.Ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.Ai, which measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -223,15 +223,17 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .price-note { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .02em; margin-top: -8px; }
 .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 @media (max-width: 960px) { .plans { grid-template-columns: minmax(0, 1fr); max-width: 560px; } }
-.plan { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.plan { display: flex; flex-direction: column; gap: 16px; padding: 28px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .plan.featured { border: 2px solid var(--body); background: var(--surface); box-shadow: var(--shadow); position: relative; }
-.plan .tag { justify-self: start; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; background: var(--sunk); color: var(--muted); }
+.plan .tag { align-self: flex-start; font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; background: var(--sunk); color: var(--muted); }
 .plan.featured .tag { background: var(--body); color: var(--on-accent); }
 .plan h3 { font-size: var(--step-2); font-stretch: 112%; font-weight: 800; }
 .price { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
 .price b { font-family: var(--f-display); font-size: 2.5rem; font-weight: 800; font-stretch: 100%; line-height: 1; }
 .price span { color: var(--muted); font-size: .9375rem; }
-.plan ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; align-content: start; font-size: .9375rem; }
+.plan ul { flex: 1 1 auto; margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; align-content: start; font-size: .9375rem; }
+.plan-for { margin-top: -8px; color: var(--muted); font-size: .9375rem; }
+.plan li.plus { font-weight: 700; }
 .plan li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; }
 .plan li svg { width: 16px; height: 16px; margin-top: 4px; color: var(--mind); }
 .plan .btn { width: 100%; }
@@ -502,6 +504,13 @@ footer { border-top-color: var(--line); }
   .compare th[scope="row"], .compare thead th:first-child { padding-left: 12px; width: 34%; }
   .compare thead th { font-size: .5625rem; letter-spacing: .02em; }
 }
+@media (max-width: 360px) { /* the smallest phones: the words in the plan columns still clear each other */
+  .compare table { font-size: .75rem; }
+  .compare th, .compare td { padding-left: 2px; padding-right: 2px; }
+  .compare th[scope="row"], .compare thead th:first-child { padding-left: 10px; width: 37%; }
+  .compare thead th { font-size: .5rem; letter-spacing: 0; }
+  .compare thead th:nth-child(3) { width: 24%; } /* the longest plan name gets the room */
+}
 
 /* product tour */
 .tour-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: clamp(28px, 5vw, 72px); align-items: center; }
@@ -768,42 +777,46 @@ footer { border-top-color: var(--line); }
         <div class="plan">
           <span class="tag">Essential</span>
           <h3>Essential</h3>
+          <p class="plan-for">For training on your own, with a program built for you.</p>
           <div class="price"><b>$149</b><span>/ month</span></div>
           <ul>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Personalized workout program</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Monthly program adjustments</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client profile</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>General nutritional guidance</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>FormTrackCheck.Ai movement analysis</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>FormTrackCheck.Ai membership included</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A program written for you by Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program updated every month</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A monthly check-in with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Nutrition guidelines for your goal</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Progress tracking in your client app</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>FormTrackCheck.Ai included: check your own form</span></li>
           </ul>
           <a class="btn btn-ghost" href="#apply" data-plan="Essential">Apply for Essential</a>
         </div>
         <div class="plan featured">
           <span class="tag">Recommended</span>
           <h3>Transformation</h3>
+          <p class="plan-for">For changing your body and your habits, with a coach every week.</p>
           <div class="price"><b>$249</b><span>/ month</span></div>
           <p class="price-note">Founding members: $199/month for six months</p>
           <ul>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly personal check-ins</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Habit and lifestyle coaching</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Coach-verified FormTrackCheck.Ai assessments and professional feedback</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Direct messaging support</span></li>
+            <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Essential, plus:</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly check-in with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Every form video reviewed by Emerson within 24 hours</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Direct messaging with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Habit and mindset coaching, with a daily check-in</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program and nutrition targets adjusted as you progress</span></li>
           </ul>
           <a class="btn btn-primary" href="#apply" data-plan="Transformation">Apply for Transformation</a>
         </div>
         <div class="plan">
           <span class="tag">Private</span>
           <h3>Private Coaching</h3>
-          <div class="price"><b>$449</b><span>/ month</span></div>
+          <p class="plan-for">For working with Emerson one to one, live every week.</p>
+          <div class="price"><b>$349</b><span>/ month</span></div>
           <ul>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Transformation</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Comprehensive performance assessments</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Weekly private video consultation</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Priority communication</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>More frequent program adjustments</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Enhanced accountability</span></li>
+            <li class="plus"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Everything in Transformation, plus:</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A weekly private video call with Emerson</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Program adjusted every week, on your call</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>Priority replies to your messages</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A full performance assessment every 4 weeks</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><span>A mid-week accountability check</span></li>
           </ul>
           <a class="btn btn-ghost" href="#apply" data-plan="Private Coaching">Apply for Private Coaching</a>
         </div>
@@ -815,16 +828,17 @@ footer { border-top-color: var(--line); }
           <table>
             <thead><tr><th scope="col">Benefits</th><th scope="col">Essential</th><th scope="col" class="hl">Transformation</th><th scope="col">Private</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Personalized training</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Program written for you</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
               <tr><th scope="row">FormTrackCheck.Ai membership</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Progress dashboard</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Nutritional guidance</th><td>Basic</td><td class="hl">Advanced</td><td>Advanced</td></tr>
-              <tr><th scope="row">FormTrackCheck.Ai movement analysis</th><td><span class="yes" aria-label="Included">✓</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Habit development</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Check-ins</th><td>Monthly</td><td class="hl">Weekly</td><td>Weekly</td></tr>
-              <tr><th scope="row">Direct messaging</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl">Standard</td><td>Priority</td></tr>
-              <tr><th scope="row">Private video calls</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
-              <tr><th scope="row">Program adjustments</th><td>Monthly</td><td class="hl">As needed</td><td>Priority</td></tr>
+              <tr><th scope="row">Program adjustments</th><td>Monthly</td><td class="hl">As you progress</td><td>Every week</td></tr>
+              <tr><th scope="row">Check-ins with Emerson</th><td>Monthly</td><td class="hl">Weekly</td><td>Weekly</td></tr>
+              <tr><th scope="row">Form videos</th><td>Self-check</td><td class="hl">Coach review</td><td>Coach review</td></tr>
+              <tr><th scope="row">Nutrition</th><td>Guidelines</td><td class="hl">Targets</td><td>Targets</td></tr>
+              <tr><th scope="row">Direct messaging</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td>Priority</td></tr>
+              <tr><th scope="row">Habit and mindset coaching</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="yes" aria-label="Included">✓</span></td><td><span class="yes" aria-label="Included">✓</span></td></tr>
+              <tr><th scope="row">Private video calls</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Weekly</td></tr>
+              <tr><th scope="row">Performance assessment</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Every 4 weeks</td></tr>
+              <tr><th scope="row">Accountability check</th><td><span class="no" aria-label="Not included">—</span></td><td class="hl"><span class="no" aria-label="Not included">—</span></td><td>Mid-week</td></tr>
             </tbody>
           </table>
         </div>
@@ -958,9 +972,9 @@ footer { border-top-color: var(--line); }
         <details><summary>Do I have to fit a set schedule?</summary><p>No. Your training regimen and training days are recommended around your schedule, not the other way around. Tell me which days and times work for you, and your program is built to fit them. If your week changes, we adjust.</p></details>
         <details><summary>How much time does it take each week?</summary><p>Most clients train 3 to 4 times a week for 45 to 60 minutes, plus about 2 minutes a day for check-ins and 15 minutes for the weekly review.</p></details>
         <details><summary>Why is there a $50 deposit?</summary><p>It holds your consult time. If you join, the $50 comes off your first month. If you attend and decide not to join, it's refunded in full. If you miss the call without 24 hours' notice, the deposit isn't refunded. Need to move it? Just reply to your booking email at least 24 hours ahead.</p></details>
-        <details><summary>What's the difference between the FormTrackCheck.Ai membership and coaching?</summary><p>The FormTrackCheck.Ai membership ($19.99/month) is the self-guided tracking platform. You log your workouts, set your goals and habits, and check your form on your own. Personalized coaching adds Emerson: a program built for you, form reviews, check-ins and messaging. Every coaching plan includes the membership. You can move from the membership to coaching any time and keep your history.</p></details>
+        <details><summary>What's the difference between the FormTrackCheck.Ai membership and coaching?</summary><p>The FormTrackCheck.Ai membership ($19.99/month) is the self-guided tracking platform. You log your workouts, set your goals and habits, and check your form on your own. Personalized coaching adds Emerson: a program built for you and check-ins, plus form reviews and messaging on Transformation and Private Coaching. Every coaching plan includes the membership. You can move from the membership to coaching any time and keep your history.</p></details>
         <details><summary>Can I try FormTrackCheck.Ai before I join?</summary><p>Yes. Enter your email on the <a href="/rig/try">free analysis page</a> and run FormTrackCheck.Ai on one video of your own, up to 60 seconds. It runs on your device, so the video never leaves your device. One free analysis per email, no card needed. There's no free trial. The FormTrackCheck.Ai membership is $19.99/month, billed from the day you join until you cancel. Cancel any time from your account. You keep access until the end of the month you've paid for.</p></details>
-        <details><summary>What is FormTrackCheck.Ai?</summary><p>FormTrackCheck.Ai is the form check built into Emerson Rocha Performance. Upload a video filmed from the side, at hip height, with your whole body in frame and good light. Lay the sample over it and line up three joints. It shows your angle at the bottom of the rep and whether you reached full depth. For coaching clients, every video also gets an expert coach review from Emerson within 24 hours.</p></details>
+        <details><summary>What is FormTrackCheck.Ai?</summary><p>FormTrackCheck.Ai is the form check built into Emerson Rocha Performance. Upload a video filmed from the side, at hip height, with your whole body in frame and good light. Lay the sample over it and line up three joints. It shows your angle at the bottom of the rep and whether you reached full depth. On the Transformation and Private Coaching plans, every video also gets an expert coach review from Emerson within 24 hours.</p></details>
         <details><summary>Is my video private?</summary><p>Tracking runs on your own device. Videos and measurements are stored only in your private profile. They are never used to train AI models. You can delete them at any time. See the <a href="/privacy.html">privacy page</a>.</p></details>
         <details><summary>Can I cancel?</summary><p>Yes. Plans are monthly and cancel any time before your next billing date.</p></details>
       </div>

@@ -293,6 +293,29 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .kv b { text-align: right; overflow-wrap: anywhere; }
 .steps-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+/* Health tab: the week's averages are buttons that pick the trend below them */
+.hl-week, .hl-fine { margin: 0; font-size: .8125rem; }
+.hl-tiles .stat { font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hl-tiles .stat[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.hl-tiles .stat:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+select.hl-span { width: auto; padding: 6px 10px; font-size: .875rem; }
+.hl-when { max-width: 16rem; }
+.hl-form .row { align-items: end; } /* a label that takes two lines doesn't stretch the field beside it */
+.hl-days, .hl-out { display: grid; gap: 12px; min-width: 0; }
+.hl-list { list-style: none; margin: 0; padding: 0; }
+.hl-day { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.hl-day:first-child { padding-top: 0; }
+.hl-day:last-child { border-bottom: 0; padding-bottom: 0; }
+.hl-date { grid-column: 1 / -1; font-weight: 600; }
+.hl-day.del .hl-date { grid-column: 1 / 4; } /* with a Delete button beside it */
+.hl-day .btn { grid-column: 4; grid-row: 1; justify-self: end; }
+.hl-n { display: grid; gap: 1px; min-width: 0; }
+.hl-n b, .hl-n small { white-space: nowrap; }
+.hl-n b { font-weight: 600; font-size: .9375rem; }
+.hl-n small { font-size: .6875rem; color: var(--muted); }
+@media (min-width: 720px) { .hl-day { grid-template-columns: 9.5em repeat(4, minmax(0, 1fr)) auto; } .hl-date, .hl-day.del .hl-date { grid-column: 1; } .hl-day .btn { grid-column: 6; } }
+.hl-out:empty, .hl-hint[hidden] { display: none; }
+.hl-fine .linkish { padding: 6px 0; font-weight: 500; color: var(--muted); }
 .card.upgrade { border-color: var(--ink); }
 .plan-tag { font-family: var(--f-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
 
@@ -550,7 +573,7 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .mg-film { font-size: .875rem; color: var(--muted); margin: 0; padding: 10px 12px; border-radius: 8px; background: #101010; border: 1px solid var(--line); }
 .mg-film b { color: var(--ink); font-weight: 600; }
 /* tabs (every sample, step 1 of an upload) */
-/* sample picker (app/move-guide-ui.js): the 7 major movements, then more exercises by Push, Pull, Hinge and Squat */
+/* sample picker (app/move-guide-ui.js): the 7 major movements, then more exercises by Push, Pull, Curl, Hinge and Squat */
 .sp { display: grid; gap: 12px; min-width: 0; }
 .sp-major, .sp-more { display: grid; gap: 8px; min-width: 0; }
 .sp-h { margin: 0; font-size: .8125rem; line-height: 1.4; color: var(--ink); }
@@ -579,6 +602,18 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .sp-speed-k { font-size: .8125rem; color: var(--muted); white-space: nowrap; }
 .sp-speed input { flex: 1 1 100%; width: 100%; min-width: 0; min-height: 28px; margin: 0; padding: 0; accent-color: #D9D9D9; }
 .sp-speed-v { font: 500 .75rem/1.2 var(--f-mono); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* where a sample starts: eccentric, isometric or concentric, three equal buttons under their label */
+.sp-phase { display: grid; gap: 6px; min-width: 0; }
+.sp-phase[hidden] { display: none; }
+.sp-phase-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sp-phase button { display: grid; gap: 3px; justify-items: center; min-width: 0; min-height: 44px; padding: 7px 4px; border-radius: 10px; border: 1.5px solid rgb(255 255 255 / .14); background: transparent; color: var(--ink); font: 600 .8125rem/1.1 var(--f-text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sp-phase button b { font-weight: 600; }
+.sp-phase button span { font: 500 .6875rem/1.1 var(--f-text); color: var(--muted); }
+.sp-phase button:hover { border-color: rgb(255 255 255 / .38); }
+.sp-phase button[aria-pressed="true"] { background: var(--silver); color: #0A0A0A; border-color: transparent; }
+.sp-phase button[aria-pressed="true"] span { color: #333; }
+.sp-phase button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mg-controls .sp-phase { flex: 1 1 100%; }
 .mg-tabbed { display: grid; gap: 18px; min-width: 0; }
 .mg-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; min-width: 0; }
 .mg-tabs::-webkit-scrollbar { display: none; }
@@ -657,7 +692,11 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .al { display: grid; gap: 12px; min-width: 0; }
 .al .eyebrow { margin: 0; }
 .al-help { margin: 0; color: var(--muted); font-size: .875rem; line-height: 1.5; }
-.al-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; margin: 0 auto; max-width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+/* The video's shape comes from the padding of ::before (--al-h: its height as a share of its width, set from the
+   video's own size), not from aspect-ratio: inside the nested grids of the saved-video view, an aspect-ratio box made
+   every layout take hundreds of milliseconds, so a playing video got about 5 frames a second. */
+.al-stage { position: relative; width: 100%; margin: 0 auto; max-width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+.al-stage::before { content: ""; display: block; padding-top: var(--al-h, 56.25%); }
 .al-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; display: block; }
 .al-over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
 .al-stage.edit .al-over { touch-action: none; cursor: grab; }
@@ -687,6 +726,8 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .al-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .al-checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; font-size: .875rem; }
 .al-checks input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: #D9D9D9; }
+.al-skip { font-size: .8125rem; color: var(--muted); }
+.al-skip .linkish { padding: 6px 0; }
 .al-result .actions { margin-top: 6px; }
 
 /* FormTrackCheck.Ai program builder (app/program.js): the questions reuse the first-time questionnaire's look */

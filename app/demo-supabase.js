@@ -9,7 +9,7 @@
   function day(daysAgo) { return iso(daysAgo).slice(0, 10); }
 
   function seed() {
-    var c1 = "demo-client-jamie", c2 = "demo-client-alex", db = { clients: [], workouts: [], workout_sets: [], routines: [], nutrition_targets: [], nutrition_logs: [], goals: [], form_videos: [], applications: [], messages: [], client_profiles: [], rig_demos: [] };
+    var c1 = "demo-client-jamie", c2 = "demo-client-alex", db = { clients: [], workouts: [], workout_sets: [], routines: [], nutrition_targets: [], nutrition_logs: [], goals: [], form_videos: [], applications: [], messages: [], client_profiles: [], rig_demos: [], health_days: [] };
     db.clients.push({ id: c1, email: "client@demo.com", full_name: "Jamie Cruz (sample)", active: true, user_id: "client@demo.com", created_at: iso(40) });
     db.clients.push({ id: c2, email: "alex@demo.com", full_name: "Alex Morgan (sample)", active: true, user_id: null, created_at: iso(10) });
     [[28, 115, 155], [21, 125, 165], [14, 130, 175], [7, 135, 180], [2, 140, 185]].forEach(function (r, i) {
@@ -28,6 +28,7 @@
     db.goals.push({ id: uuid(), client_id: c1, title: "Bodyweight to 175", start_value: 165, current_value: 169.4, target_value: 175, unit: "lb", due_on: day(-90), status: "active", updated_at: iso(1) });
     addProfileSamples(db);
     addLeadSamples(db);
+    addHealthSamples(db);
     db.messages.push({ id: uuid(), client_id: c1, sender: "coach", body: "Great session today. Remember: 3 seconds on the way down.", created_at: iso(2, 18), read_at: iso(2, 19) });
     db.messages.push({ id: uuid(), client_id: c1, sender: "client", body: "Thanks! Can we move Thursday to Friday morning?", created_at: iso(0, 9), read_at: null });
     db.applications.push({ id: uuid(), created_at: iso(1), full_name: "Taylor Reed (sample)", email: "taylor@demo.com", focus: ["Build muscle & size", "Wider shoulders & V-taper"], goal: "Naturally thin, want to add 15 lb of muscle.", experience: "Some experience, on and off", plan: "Transformation", timezone: "America/New_York", call_times: ["Evenings"], status: "new", coach_notes: null });
@@ -55,13 +56,26 @@
     return db;
   }
 
+  // Four weeks of health days for Jamie, as an Apple Health import leaves them (added in 1.27, same as above).
+  // The numbers follow a fixed pattern, so the demo looks the same every time.
+  function addHealthSamples(db) {
+    db.health_days = db.health_days || [];
+    for (var i = 28; i >= 1; i--) {
+      var w = (i * 7) % 13;
+      db.health_days.push({ client_id: "demo-client-jamie", day: day(i), steps: 6400 + w * 410 + (i % 7 === 2 ? 3200 : 0), sleep_hours: Math.round((6.4 + (w % 7) * 0.27) * 100) / 100,
+        resting_hr: 55 + (w % 5), active_kcal: 360 + w * 22, source: "apple", updated_at: iso(0) });
+    }
+    return db;
+  }
+
   function load() {
     try { var x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.clients) {
-      var older = !x.client_profiles || !x.rig_demos;
+      var older = !x.client_profiles || !x.rig_demos || !x.health_days;
       // the single-arm left/right sample sets were removed in 1.23, the sample curl in 1.26
       if (x.form_videos) { var n = x.form_videos.length; x.form_videos = x.form_videos.filter(function (v) { return !/demo-single-(left|right)-|\/demo-curl\.mp4$/.test(v.storage_path || ""); }); if (x.form_videos.length !== n) older = true; }
       if (!x.client_profiles) addProfileSamples(x);
       if (!x.rig_demos) addLeadSamples(x);
+      if (!x.health_days) addHealthSamples(x);
       // the curl, back squat and RDL lead samples were renamed to the 7 movements in 1.26
       var ren = { "Biceps curl": "Horizontal pull", "Back squat": "Squat", "Romanian deadlift": "Hinge" };
       (x.rig_demos || []).forEach(function (r) { if (ren[r.exercise]) { r.exercise = ren[r.exercise]; older = true; } });
@@ -84,7 +98,7 @@
   Q.prototype.upsert = function (p) { this.op = "upsert"; this.payload = p; return this; };
   Q.prototype.update = function (p) { this.op = "update"; this.payload = p; return this; };
   Q.prototype.delete = function () { this.op = "delete"; return this; };
-  ["eq", "is", "gt", "in"].forEach(function (k) { Q.prototype[k] = function (a, b) { this.f.push([a, b, k]); return this; }; });
+  ["eq", "is", "gt", "gte", "lte", "in"].forEach(function (k) { Q.prototype[k] = function (a, b) { this.f.push([a, b, k]); return this; }; });
   Q.prototype.order = function (k, o) { this.o = [k, !(o && o.ascending === false)]; return this; };
   Q.prototype.limit = function (n) { this.lim = n; return this; };
   Q.prototype.single = function () { this.one = true; return this; };
@@ -94,7 +108,7 @@
     db = load(); db[this.t] = db[this.t] || [];
     var rows = db[this.t], f = this.f, self = this;
     var match = function (r) { return f.every(function (x) { var v = r[x[0]];
-      if (x[2] === "is") return (v == null) === (x[1] == null); if (x[2] === "gt") return v > x[1]; if (x[2] === "in") return x[1].indexOf(v) >= 0; return String(v) === String(x[1]); }); };
+      if (x[2] === "is") return (v == null) === (x[1] == null); if (x[2] === "gt") return v > x[1]; if (x[2] === "gte") return v >= x[1]; if (x[2] === "lte") return v <= x[1]; if (x[2] === "in") return x[1].indexOf(v) >= 0; return String(v) === String(x[1]); }); };
     // a demo client only sees their own records
     var scope = function (r) {
       if (role() === "coach") return true;
@@ -113,7 +127,9 @@
       });
       if (this.t === "clients" && list.some(function (n) { return rows.some(function (r) { return r.email === n.email; }); })) throw new Error("duplicate key value violates unique constraint");
       var pk = this.t === "nutrition_targets" || this.t === "client_profiles" ? "client_id" : "id";
-      list.forEach(function (n) { var i = rows.findIndex(function (r) { return r[pk] === n[pk]; }); if (i >= 0) rows[i] = Object.assign(rows[i], n); else rows.push(n); });
+      // health days are one row per client per day
+      var same = this.t === "health_days" ? function (r, n) { return r.client_id === n.client_id && r.day === n.day; } : function (r, n) { return r[pk] === n[pk]; };
+      list.forEach(function (n) { var i = rows.findIndex(function (r) { return same(r, n); }); if (i >= 0) rows[i] = Object.assign(rows[i], n); else rows.push(n); });
       save(db); return { data: this.one ? list[0] : list, error: null };
     }
     if (this.op === "update") { var p = this.payload; rows.filter(match).filter(scope).forEach(function (r) { Object.assign(r, p); }); save(db); return { data: null, error: null }; }

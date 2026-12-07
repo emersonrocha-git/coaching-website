@@ -34,13 +34,17 @@ export function moveCfg(key, extra) {
 export const EXERCISES = {}, EXERCISE_GROUPS = { "The 7 movements": MOVE_KEYS.map((k) => MOVES[k].name) };
 MOVE_KEYS.forEach((k) => { EXERCISES[MOVES[k].name] = moveCfg(k); });
 // Any typed exercise name maps to its movement by keyword (first match wins: lunges before squats, leg press
-// before presses). A name that matches none (a curl, a raise, a plank) is set up from the video instead.
+// before presses). A name that matches none (a leg curl, a raise, a plank) is set up from the video instead.
+// An arm curl by name: read like a pull (the elbow, straight at the bottom), and called a curl in Configure.
+const ARM_CURL = /^(?!.*(leg|hamstring|nordic|wrist)).*\bcurls?\b/;
+const isCurl = (name) => ARM_CURL.test(String(name || "").toLowerCase());
 const WORDS = [
   [/lunge|split squat|bulgarian|step.?up|pistol|single[- ]?leg squat|skater|curtsy|cossack/, "lunge"],
   [/deadlift|\brdl\b|romanian|hinge|good ?morning|hip thrust|glute bridge|\bbridge\b|swing|pull.?through|back extension|hyperextension|\bclean\b|snatch/, "hinge"],
   [/squat|leg press|hack|thruster|wall ball|sit.?to.?stand|box jump/, "squat"],
   [/pull.?up|chin.?up|\bchins?\b|pull.?down|muscle.?up/, "vpull"],
   [/\brows?\b|rowing/, "hpull"],
+  [ARM_CURL, "hpull"],
   [/overhead|shoulder press|military|arnold|push press|jerk|handstand|pike|z.?press|landmine/, "vpush"],
   [/push.?up|press.?up|bench|\bdips?\b|chest press|floor press|\bpress\b/, "hpush"],
 ];
@@ -1580,13 +1584,13 @@ export function mountPlayer(container, src, tracking, opts = {}) {
   const note = el("p", { className: "muted rig-note" });
   const curCfg = () => cfgFor(tracking);
   function syncSelects() {
-    const c = curCfg(), lim = limOf(c), mv = c.move && MOVES[c.move];
-    move.replaceChildren(...(mv ? [] : [el("option", { value: "", textContent: "Not set (reps only)" })]), ...MOVE_KEYS.map((k) => el("option", { value: k, textContent: MOVES[k].name })));
+    const c = curCfg(), lim = limOf(c), mv = c.move && MOVES[c.move], curl = c.move === "hpull" && isCurl(tracking.exercise);
+    move.replaceChildren(...(mv ? [] : [el("option", { value: "", textContent: "Not set (reps only)" })]), ...MOVE_KEYS.map((k) => el("option", { value: k, textContent: curl && k === "hpull" ? "Curl (read as a pull)" : MOVES[k].name })));
     move.value = mv ? c.move : "";
     camView.value = viewOf(tracking.perspective || "left");
     fullIn.value = lim == null ? "" : lim; fullIn.disabled = lim == null; fullIn.placeholder = lim == null ? "Pick a movement" : "";
     const f = fitOf(c, tracking.perspective || "left", tracking.plane || c.plane), def = mv ? mv.full : null;
-    note.textContent = (mv ? `${mv.name} (${mv.eg}): reads the ${JOINT_NAME[c.joint].toLowerCase()}; full depth is ${stdOf(c)}${def != null && lim !== def ? ` (default ${def}°)` : ""}. ` : "Pick the movement to check depth on every rep. ") +
+    note.textContent = (mv ? `${curl ? "Curl" : `${mv.name} (${mv.eg})`}: reads the ${JOINT_NAME[c.joint].toLowerCase()}; full depth is ${stdOf(c)}${def != null && lim !== def ? ` (default ${def}°)` : ""}. ` : "Pick the movement to check depth on every rep. ") +
       (tracking.perspective_auto ? "Detected view: " + (VIEW_NAME[viewOf(tracking.perspective_auto)] || PERSPECTIVES[tracking.perspective_auto]).toLowerCase() + ". " : "") +
       (f === "good" ? "Side view: depth is checked on every rep." : f === "fair" ? "Angled side view: less exact. " + adviceOf(c, tracking.plane) : "Depth is read from the side view only. " + adviceOf(c, tracking.plane));
   }

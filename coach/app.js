@@ -5,7 +5,7 @@
   var root = document.getElementById("app");
   var sb, email, clients = [], cur = null, data = {}, tab = "log", apps = [], leads = [], leadsMissing = false, view = "client", unread = {}, openThread = null;
   var LIVE = ["trialing", "active", "past_due"];
-  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["form", "FormTrackCheck.Ai"], ["details", "Details"]];
+  var TABS = [["messages", "Messages"], ["log", "Log workout"], ["history", "History"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["health", "Health"], ["goals", "Goals"], ["form", "FormTrackCheck.Ai"], ["details", "Details"]];
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 
   async function start() {
@@ -58,10 +58,13 @@
       sb.from("goals").select("*").eq("client_id", id).order("updated_at", { ascending: false }),
       sb.from("form_videos").select("*").eq("client_id", id).order("created_at", { ascending: false }),
       sb.from("client_profiles").select("*").eq("client_id", id).maybeSingle(),
+      sb.from("health_days").select("*").eq("client_id", id).order("day", { ascending: false }).limit(400),
     ]);
     data = { workouts: M.check(r[0]), routines: M.check(r[1]), targets: M.check(r[2]), logs: M.check(r[3]), goals: M.check(r[4]), videos: M.check(r[5]),
       // client details need supabase/profile.sql; until it's run the rest of the dashboard works as before
-      profile: r[6].error ? null : r[6].data, profileMissing: !!r[6].error };
+      profile: r[6].error ? null : r[6].data, profileMissing: !!r[6].error,
+      // health data needs supabase/health.sql; until it's run the Health tab says so
+      health: r[7].error ? [] : r[7].data || [], healthMissing: !!r[7].error };
   }
   async function refresh() { await loadClient(); render(); }
 
@@ -124,15 +127,20 @@
     if (view === "msgs") { main.appendChild(inboxView()); clear(root).append(M.topbar("Coach", signOut, email), main); updateBadges(); return; }
     if (cur) {
       if (cur.plan === "rig" && tab === "messages") tab = "history";
-      main.appendChild(h("div", { class: "tabs", role: "tablist" }, TABS.filter(function (t) { return !(cur.plan === "rig" && t[0] === "messages"); }).map(function (t) {
+      main.appendChild(h("div", { class: "tabs", role: "tablist" }, TABS.filter(function (t) { return !(cur.plan === "rig" && t[0] === "messages") && !(t[0] === "health" && !window.MSPHealth); }).map(function (t) {
         return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; store("msp-coach-tab", tab); render(); } }, t[0] === "form" && toReview() ? t[1] + " (" + toReview() + ")" : t[1]);
       })));
       var panel = h("div", { class: "list" }); main.appendChild(panel);
-      (({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab, details: detailsTab })[tab] || logTab)(panel);
+      (({ messages: messagesTab, log: logTab, history: historyTab, routines: routinesTab, nutrition: nutritionTab, health: healthTab, goals: goalsTab, form: formTab, details: detailsTab })[tab] || logTab)(panel);
     }
     clear(root).append(M.topbar("Coach", signOut, email), main);
+    showTab(main.querySelector(".tabs"));
     updateBadges();
   }
+
+  // The tab strip is built again on every draw, which puts it back at its start: on a phone, bring the open tab
+  // back into view.
+  function showTab(bar) { var s = bar && bar.querySelector('[aria-selected="true"]'); if (s) bar.scrollLeft += s.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - s.offsetWidth) / 2; }
 
   // A self-guided RIG member ($19.99/month). Moving them to coaching cancels that subscription
   // (coaching includes RIG) and keeps everything they've logged.
@@ -319,6 +327,13 @@
     p.appendChild(h("section", { class: "card" }, h("h2", { text: "Client check-ins" }), data.logs.length ? h("div", { class: "table-scroll" }, h("table", { class: "sets" },
       h("thead", null, h("tr", null, ["Date", "Calories", "Protein", "Bodyweight", "Notes"].map(function (x) { return h("th", { text: x }); }))),
       h("tbody", null, data.logs.map(function (l) { return h("tr", null, h("td", { text: M.fmtDate(l.logged_on) }), h("td", { class: "mono", text: M.fmtNum(l.calories) }), h("td", { class: "mono", text: l.protein_g == null ? "–" : l.protein_g + "g" }), h("td", { class: "mono", text: l.bodyweight == null ? "–" : M.fmtNum(l.bodyweight) + " " + l.bw_unit }), h("td", { text: l.notes || "" })); })))) : h("p", { class: "muted", text: "No check-ins from this client yet." })));
+  }
+
+  // What the client typed in or imported from Apple Health: steps, sleep, resting heart rate, active calories (read-only).
+  // health.js is missing only from an old cached page in the first visit after a release.
+  function healthTab(p) {
+    if (!window.MSPHealth) return logTab(p);
+    p.appendChild(MSPHealth.coach({ days: data.health, name: cur.full_name.split(" ")[0], missing: data.healthMissing }));
   }
 
   function goalsTab(p) {

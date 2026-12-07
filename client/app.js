@@ -8,12 +8,14 @@
   var sb, me, data = {}, tab = "dashboard", session;
   try { tab = localStorage.getItem("msp-client-tab") || tab; } catch (e) {}
 
-  var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["goals", "Goals"], ["habits", "Habits"], ["form", "FormTrackCheck.Ai"], ["formula", "The Formula"], ["account", "Account"]];
-  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["routines", "Routines"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["form", "FormTrackCheck.Ai"], ["formula", "The Formula"], ["account", "Account"]];
+  var COACHING_TABS = [["dashboard", "Dashboard"], ["workouts", "Workouts"], ["messages", "Messages"], ["log", "Log workout"], ["routines", "Routines"], ["nutrition", "Nutrition"], ["health", "Health"], ["goals", "Goals"], ["habits", "Habits"], ["form", "FormTrackCheck.Ai"], ["formula", "The Formula"], ["account", "Account"]];
+  var RIG_TABS = [["dashboard", "Dashboard"], ["log", "Log workout"], ["routines", "Routines"], ["workouts", "Workouts"], ["goals", "Goals"], ["habits", "Habits"], ["nutrition", "Nutrition"], ["health", "Health"], ["form", "FormTrackCheck.Ai"], ["formula", "The Formula"], ["account", "Account"]];
   var LIVE = ["trialing", "active", "past_due"];
   function isRig() { return me.plan === "rig"; }
   function live() { return !isRig() || LIVE.indexOf(me.sub_status) >= 0; }
-  function tabs() { return isRig() ? RIG_TABS : COACHING_TABS; }
+  // Health shows once supabase/health.sql has been run (and health.js is loaded: in the first visit after a release
+  // an old cached page may not have it yet)
+  function tabs() { var t = isRig() ? RIG_TABS : COACHING_TABS; return window.MSPHealth && !data.healthMissing ? t : t.filter(function (x) { return x[0] !== "health"; }); }
 
   async function start() {
     try { sb = await M.connect(); } catch (e) { return fatal(e.message); }
@@ -82,10 +84,13 @@
       sb.from("form_videos").select("*").eq("client_id", id).order("created_at", { ascending: false }),
       sb.from("habits").select("*, habit_checks(done_on)").eq("client_id", id).eq("active", true).order("created_at"),
       sb.from("client_profiles").select("*").eq("client_id", id).maybeSingle(),
+      sb.from("health_days").select("*").eq("client_id", id).order("day", { ascending: false }).limit(400),
     ]);
     data = { workouts: M.check(res[0]), routines: M.check(res[1]), targets: M.check(res[2]), logs: M.check(res[3]), goals: M.check(res[4]), videos: M.check(res[5]), habits: res[6].error ? [] : res[6].data,
       // client details need supabase/profile.sql; until it's run the portal works as before
-      profile: res[7].error ? null : res[7].data, profileMissing: !!res[7].error };
+      profile: res[7].error ? null : res[7].data, profileMissing: !!res[7].error,
+      // health data needs supabase/health.sql; until it's run there is no Health tab
+      health: res[8].error ? [] : res[8].data || [], healthMissing: !!res[8].error };
   }
 
   function fatal(msg) { clear(root).appendChild(h("div", { class: "wrap signin" }, h("div", { class: "card" }, h("h1", { text: "Can't open the portal" }), h("p", { text: msg })))); }
@@ -114,16 +119,22 @@
 
   async function signOut() { await sb.auth.signOut(); location.replace(M.base ? M.base + "/" : "/login/"); }
 
+  // The tab strip is built again on every draw, which puts it back at its start: on a phone, bring the open tab
+  // back into view.
+  function showTab(bar) { var s = bar && bar.querySelector('[aria-selected="true"]'); if (s) bar.scrollLeft += s.getBoundingClientRect().left - bar.getBoundingClientRect().left - (bar.clientWidth - s.offsetWidth) / 2; }
+
   function render() {
+    if (!tabs().some(function (t) { return t[0] === tab; })) tab = "dashboard";
     var tabBar = h("div", { class: "tabs", role: "tablist" }, tabs().map(function (t) {
       return h("button", { class: "tab", role: "tab", type: "button", "data-tab": t[0], "aria-selected": String(tab === t[0]), onclick: function () { window.MSPLoader && MSPLoader.flash(); tab = t[0]; try { localStorage.setItem("msp-client-tab", tab); } catch (e) {} render(); } }, t[1]);
     }));
     openThread = null;
     var panel = h("div", { class: "list" });
-    ({ formula: function (p) { p.appendChild(V.formula()); }, dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, goals: goalsTab, form: formTab })[tab](panel);
+    ({ formula: function (p) { p.appendChild(V.formula()); }, dashboard: dashboardTab, log: logTab, habits: habitsTab, account: accountTab, messages: messagesTab, workouts: workoutsTab, routines: routinesTab, nutrition: nutritionTab, health: healthTab, goals: goalsTab, form: formTab })[tab](panel);
     var label = isRig() ? "FormTrackCheck.Ai" : "Client portal";
     clear(root).append(M.topbar(label, signOut, me.email),
       h("main", { class: "wrap" }, h("div", null, h("p", { class: "eyebrow", text: isRig() ? "FormTrackCheck.Ai · Self-guided" : "Your workflow" }), h("h1", { text: "Hi, " + me.full_name.split(" ")[0] })), memberNote(), tabBar, panel));
+    showTab(tabBar);
     updateBadge();
   }
 
@@ -185,6 +196,12 @@
           h("td", { class: "mono", text: l.bodyweight == null ? "–" : M.fmtNum(l.bodyweight) + " " + l.bw_unit }), h("td", { text: l.notes || "" }),
           h("td", null, h("button", { class: "btn ghost small", type: "button", "aria-label": "Delete check-in", onclick: async function () { try { M.check(await sb.from("nutrition_logs").delete().eq("id", l.id)); await load(); render(); } catch (ex) { M.toast(ex.message); } } }, "Delete")));
       })))) : h("p", { class: "muted", text: "No check-ins yet." })));
+  }
+
+  // Steps, sleep, resting heart rate and active calories: typed in, or imported from an Apple Health export
+  function healthTab(p) {
+    p.appendChild(MSPHealth.member(sb, me.id, { days: data.health, note: isRig() ? "Private to you. Emerson can see it for support." : "Only you and Emerson can see this.",
+      onChange: async function () { await load(); render(); } }));
   }
 
   function goalsTab(p) {

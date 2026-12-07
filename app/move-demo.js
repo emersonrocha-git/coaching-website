@@ -1,5 +1,5 @@
 // FormTrackCheck.Ai sample videos: an illustrated side view of each of the 7 movements, and of more exercises that
-// follow them (grouped by Push, Pull, Hinge and Squat in app/move-guide.js), drawn in SVG in the same style
+// follow them (grouped by Push, Pull, Curl, Hinge and Squat in app/move-guide.js), drawn in SVG in the same style
 // as the homepage cause-and-effect figure. Every loop is 3 reps that reach (or pass) the optimal flexion point from
 // app/move-guide.js. Drawn twice: without the rig (just the athlete) and with the rig (measured bones, joints, the
 // angle wedge, the full-depth guide, and the app's HUD and rep banner, all inside the SVG).
@@ -18,6 +18,9 @@ export const DEMO_DURATION = REP * REPS; // 9 s per loop
 export const DEMO_REP = REP; // seconds per rep at normal speed
 // the flexion-point frame of rep 1 (middle of the pause at the bottom): used for posters and reduced motion
 export const DEMO_STILL_T = 1.35; // DOWN + HOLD / 2
+// Where each part of a rep begins, in seconds into the rep at normal speed. Every sample lowers to its flexion point
+// first (eccentric), holds there (isometric), then lifts back (concentric).
+export const DEMO_PHASES = { ecc: 0, iso: DOWN, con: DOWN + HOLD };
 
 /* ---------- look (homepage figure) ---------- */
 const FLESH = "#383838", FLESH_O = "#595959", FAR = "#2B2B2B", FAR_O = "#444444";
@@ -83,7 +86,7 @@ const cable = (p, q) => ({ t: "l", p, q, w: 2.2, c: "#8A8A8A" });
 
 const NAMES = { squat: "Squat", hinge: "Deadlift", lunge: "Lunge", hpush: "Push-up", vpush: "Overhead press", hpull: "Bent-over row", vpull: "Pull-up",
   bench: "Bench press", incline: "Incline dumbbell press", dbpress: "Dumbbell shoulder press", dip: "Dip", pulldown: "Lat pulldown", cablerow: "Seated cable row",
-  dbrow: "One-arm dumbbell row", invrow: "Inverted row", rdl: "Romanian deadlift", hipthrust: "Hip thrust", goodmorning: "Good morning", goblet: "Goblet squat",
+  dbrow: "One-arm dumbbell row", invrow: "Inverted row", curl: "Barbell curl", hammer: "Hammer curl", preacher: "Preacher curl", rdl: "Romanian deadlift", hipthrust: "Hip thrust", goodmorning: "Good morning", goblet: "Goblet squat",
   fsquat: "Front squat", bulgarian: "Bulgarian split squat" };
 const MOVES = {
   squat: {
@@ -299,6 +302,41 @@ const MOVES = {
         back: [{ t: "l", p: [120, -196], q: [120, 2], w: 11, c: "#2C2C2C" }, { t: "l", p: B, q: [120, -160], w: 6, c: PLATE }],
         flesh: [["foot", add(A, [-3, 9]), pol(A, -100, 24), WD.foot], ...body({ A, K, H, S, hd, El, W: B }), ["hand", B, B, 13]], head: hd,
         equip: [grip(B)], tri: [S, El, B], dim: [[A, K], [K, H], [H, S]], dimJ: [A, K, H],
+      };
+    },
+  },
+  curl: { // standing barbell curl: the elbow stays at the side, the forearm lowers until the arm is straight
+    joint: "Elbow", std: 170, open: true, guide: "ghost", bottoms: [175, 176, 174], floorY: 392,
+    pose(d, b) {
+      const A = [0, 0], { K, H } = leg(A, 3, 172), S = [H[0] + TO * sin(5), H[1] - TO * cos(5)], hd = pol(S, -87, NK);
+      const El = pol(S, 97, UA), W = pol(El, 97 - (180 - lerp(48, b, d)), FA);
+      return {
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W }), head: hd,
+        equip: plate(W, 22), tri: [S, El, W], dim: [[S, H], [H, K], [K, A]], dimJ: [H, K, A],
+      };
+    },
+  },
+  hammer: { // hammer curl: the same path with dumbbells, palms facing in (the dumbbell is seen side-on)
+    joint: "Elbow", std: 170, open: true, guide: "ghost", bottoms: [176, 174, 175], floorY: 392,
+    pose(d, b) {
+      const A = [0, 0], { K, H } = leg(A, 3, 172), S = [H[0] + TO * sin(5), H[1] - TO * cos(5)], hd = pol(S, -87, NK);
+      const fa = 97 - (180 - lerp(54, b, d)), El = pol(S, 97, UA), W = pol(El, fa, FA);
+      return {
+        flesh: body({ A, heel: [-7, 1], toe: [29, 2], K, H, S, hd, El, W }), head: hd,
+        equip: dumbbell(W, fa + 90), tri: [S, El, W], dim: [[S, H], [H, K], [K, A]], dimJ: [H, K, A],
+      };
+    },
+  },
+  preacher: { // preacher curl: seated, the upper arm flat on the angled pad, the forearm lowers until the arm is straight
+    joint: "Elbow", std: 170, open: true, guide: "ghost", bottoms: [174, 175, 173], floorY: 392,
+    pose(d, b) {
+      const H = [0, -82], K = [80, -78], A = [82, 0], S = pol(H, -72, TO), hd = pol(S, -78, NK);
+      const El = pol(S, 42, UA), W = pol(El, 42 - (180 - lerp(52, b, d)), FA), P0 = pol(pol(S, 42, 6), 132, 14), P1 = pol(pol(El, 42, 8), 132, 14);
+      return {
+        back: [{ t: "l", p: [-24, -50], q: [-24, 2], w: 7, c: "#2C2C2C" }, { t: "l", p: [34, -50], q: [34, 2], w: 7, c: "#2C2C2C" }, { t: "l", p: [-30, -57], q: [44, -57], w: 14, c: PLATE },
+          { t: "l", p: lerpP(P0, P1, .55), q: [lerpP(P0, P1, .55)[0], 2], w: 9, c: "#2C2C2C" }, { t: "l", p: P0, q: P1, w: 13, c: PLATE }],
+        flesh: body({ A, heel: [75, 1], toe: [111, 2], K, H, S, hd, El, W }), head: hd,
+        equip: plate(W, 15), tri: [S, El, W], dim: [[S, H], [H, K], [K, A]], dimJ: [H, K, A],
       };
     },
   },

@@ -3,7 +3,7 @@
 // into position, and how to film it. Sample videos (illustrated, side view) live in /img/demo/<key>.mp4 (no rig)
 // and /img/demo/<key>-rig.mp4 (with the rig). Plain data: safe to import anywhere (no MediaPipe).
 // Below the 7: more exercises with a sample of their own (MORE), each read like its movement, and the groups every
-// sample picker shows them in (SAMPLE_GROUPS): the 7 major movements first, then Push, Pull, Hinge and Squat.
+// sample picker shows them in (SAMPLE_GROUPS): the 7 major movements first, then Push, Pull, Curl, Hinge and Squat.
 export const GUIDE_ORDER = ["squat", "hinge", "lunge", "hpush", "vpush", "hpull", "vpull"];
 
 export const GUIDE = {
@@ -309,6 +309,60 @@ export const MORE = {
     ],
     film: "Side view only: camera at the height of the bar, with your whole body and both hands in frame.",
   },
+  curl: {
+    name: "Barbell curl", move: "hpull",
+    flexion: "Full extension is the elbow at 170° or more at the bottom. Lower the bar until your arms are fully straight. Then curl again.",
+    checklist: [
+      "Flexion point: arms straight, elbow at 170° or more",
+      "Elbows stay at your sides",
+      "No swinging or leaning back",
+      "Wrists stay straight",
+      "Lower under control",
+    ],
+    setup: [
+      "Stand tall with the bar in front of your thighs, palms facing forward.",
+      "Keep your elbows at your sides and your chest up.",
+      "Curl the bar up toward your shoulders. Only your forearms move.",
+      "Lower under control until your arms are fully straight, elbows at 170° or more.",
+    ],
+    film: "Side view only: camera at elbow height, with your whole body and the bar in frame.",
+  },
+  hammer: {
+    name: "Hammer curl", move: "hpull",
+    flexion: "Full extension is the elbow at 170° or more at the bottom. Lower the dumbbells until your arms are fully straight. Then curl again.",
+    checklist: [
+      "Flexion point: arms straight, elbow at 170° or more",
+      "Palms face each other the whole way",
+      "Elbows stay at your sides",
+      "No swinging or leaning back",
+      "Lower under control",
+    ],
+    setup: [
+      "Stand tall with a dumbbell in each hand, palms facing your thighs.",
+      "Keep your elbows at your sides and your chest up.",
+      "Curl the dumbbells up toward your shoulders, thumbs on top.",
+      "Lower under control until your arms are fully straight, elbows at 170° or more.",
+    ],
+    film: "Side view only: camera at elbow height, with your whole body and the dumbbells in frame.",
+  },
+  preacher: {
+    name: "Preacher curl", move: "hpull",
+    flexion: "Full extension is the elbow at 170° or more at the bottom. Lower the bar until your arms are fully straight on the pad. Then curl again.",
+    checklist: [
+      "Flexion point: arms straight, elbow at 170° or more",
+      "Upper arms stay flat on the pad",
+      "Hips stay on the seat",
+      "Wrists stay straight",
+      "Lower under control",
+    ],
+    setup: [
+      "Set the seat so your armpits rest at the top of the pad.",
+      "Lay your upper arms flat on the pad and hold the bar, palms up.",
+      "Curl the bar up toward your shoulders. Your upper arms stay on the pad.",
+      "Lower under control until your arms are fully straight, elbows at 170° or more.",
+    ],
+    film: "Side view only: camera at pad height, with your whole body, the pad and the bar in frame.",
+  },
   rdl: {
     name: "Romanian deadlift", move: "hinge", angle: 110,
     flexion: "Full depth is the hip at 110° or less. Your hips push back until your hamstrings are fully stretched, with the bar just below your knees. Your back stays flat.",
@@ -430,11 +484,12 @@ export const MORE = {
   },
 };
 
-// How every sample picker groups them: the 7 major movements on their own, then the rest by Push, Pull, Hinge, Squat.
+// How every sample picker groups them: the 7 major movements on their own, then the rest by Push, Pull, Curl, Hinge, Squat.
 export const SAMPLE_GROUPS = [
   { id: "major", name: "The 7 major movements", note: "recommended to master these first", keys: GUIDE_ORDER },
   { id: "push", name: "Push", keys: ["bench", "incline", "dbpress", "dip"] },
   { id: "pull", name: "Pull", keys: ["pulldown", "cablerow", "dbrow", "invrow"] },
+  { id: "curl", name: "Curl", keys: ["curl", "hammer", "preacher"] },
   { id: "hinge", name: "Hinge", keys: ["rdl", "hipthrust", "goodmorning"] },
   { id: "squat", name: "Squat", keys: ["goblet", "fsquat", "bulgarian"] },
 ];

@@ -113,17 +113,31 @@
     input.focus();
   }
 
-  // ---------- progress chart: one series, best weight per session
+  // Three even steps of a round size (1, 2 or 5 times a power of ten) that cover lo..hi, never below zero.
+  function roundAxis(lo, hi) {
+    if (hi - lo < 1e-9) { var by = Math.max(1, Math.abs(hi) * 0.05); lo -= by; hi += by; }
+    lo = Math.max(0, lo);
+    var mag = Math.pow(10, Math.floor(Math.log(Math.max(hi - lo, 1e-9) / 3) / Math.LN10)), sizes = [1, 2, 5, 10, 20];
+    for (var i = 0; i < sizes.length; i++) { var st = sizes[i] * mag, a = Math.floor(lo / st + 1e-9) * st; if (a + 3 * st >= hi - 1e-9) return [a, a + 3 * st]; }
+    return [lo, hi];
+  }
+
+  // ---------- progress chart: one series (the best weight per session, a bodyweight, a day's steps)
+  // opts: unit, label (read out), empty (what to say with fewer than two points), round (round numbers on the
+  // axis, for values that aren't weights), fmt(value) (how a value reads in the label and the tooltip).
+  // A point may carry label: what the tooltip calls it in place of its date ("Week to Dec 7").
   function lineChart(points, opts) {
     opts = opts || {};
+    var say = opts.fmt || function (v) { return fmtNum(v) + (opts.unit ? " " + opts.unit : ""); };
     var W = Math.max(320, Math.min(640, (window.innerWidth || 640) - 80)), H = W < 480 ? 200 : 220, L = 44, R = 16, T = 16, B = 30;
     var wrap = h("div", { class: "chart" });
-    if (points.length < 2) { wrap.appendChild(h("p", { class: "muted", text: "Log this exercise in two sessions to see a trend." })); return wrap; }
+    if (points.length < 2) { wrap.appendChild(h("p", { class: "muted", text: opts.empty || "Log this exercise in two sessions to see a trend." })); return wrap; }
     var xs = points.map(function (p) { return new Date(p.date + "T12:00:00").getTime(); });
     var ys = points.map(function (p) { return p.value; });
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
     var lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
-    var pad = Math.max(5, (hi - lo) * 0.15); lo = Math.max(0, Math.floor((lo - pad) / 5) * 5); hi = Math.ceil((hi + pad) / 5) * 5;
+    if (opts.round) { var ax = roundAxis(lo, hi); lo = ax[0]; hi = ax[1]; }
+    else { var pad = Math.max(5, (hi - lo) * 0.15); lo = Math.max(0, Math.floor((lo - pad) / 5) * 5); hi = Math.ceil((hi + pad) / 5) * 5; }
     var sx = function (v) { return L + (x1 === x0 ? (W - L - R) / 2 : (v - x0) / (x1 - x0) * (W - L - R)); };
     var sy = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
     var NS = "http://www.w3.org/2000/svg";
@@ -132,7 +146,7 @@
     for (var i = 0; i <= 3; i++) {
       var v = lo + (hi - lo) * i / 3, y = sy(v);
       svg.appendChild(s("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1 }));
-      var t = s("text", { x: L - 8, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" }); t.textContent = Math.round(v); svg.appendChild(t);
+      var t = s("text", { x: L - 8, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" }); t.textContent = !opts.round ? Math.round(v) : hi >= 10000 ? (v ? fmtNum(v / 1000) + "k" : "0") : fmtNum(v); svg.appendChild(t);
     }
     [0, points.length - 1].forEach(function (k, j) {
       var t = s("text", { x: sx(xs[k]), y: H - 8, "text-anchor": j ? "end" : "start", fill: "var(--muted)", "font-size": 11, "font-family": "var(--f-mono)" });
@@ -142,8 +156,9 @@
     svg.appendChild(s("path", { d: d, fill: "none", stroke: "var(--ink)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
     var last = points.length - 1;
     svg.appendChild(s("circle", { cx: sx(xs[last]), cy: sy(ys[last]), r: 5, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2 }));
-    var lab = s("text", { x: sx(xs[last]) - 8, y: sy(ys[last]) - 10, "text-anchor": "end", fill: "var(--ink)", "font-size": 12, "font-weight": 600, "font-family": "var(--f-mono)" });
-    lab.textContent = fmtNum(ys[last]) + (opts.unit ? " " + opts.unit : ""); svg.appendChild(lab);
+    // the outline in the card's colour keeps the number readable where a busy line runs behind it
+    var lab = s("text", { x: sx(xs[last]) - 8, y: sy(ys[last]) - 10, "text-anchor": "end", fill: "var(--ink)", "font-size": 12, "font-weight": 600, "font-family": "var(--f-mono)", stroke: "var(--surface)", "stroke-width": 4, "stroke-linejoin": "round", "paint-order": "stroke" });
+    lab.textContent = say(ys[last]); svg.appendChild(lab);
     var cross = s("line", { y1: T, y2: H - B, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" });
     var dot = s("circle", { r: 4.5, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" });
     svg.appendChild(cross); svg.appendChild(dot);
@@ -155,7 +170,7 @@
       var cx = sx(xs[best]), cy = sy(ys[best]);
       cross.setAttribute("x1", cx); cross.setAttribute("x2", cx); cross.setAttribute("visibility", "visible");
       dot.setAttribute("cx", cx); dot.setAttribute("cy", cy); dot.setAttribute("visibility", "visible");
-      tip.hidden = false; tip.textContent = fmtDate(points[best].date) + " · " + fmtNum(ys[best]) + (opts.unit ? " " + opts.unit : "");
+      tip.hidden = false; tip.textContent = (points[best].label || fmtDate(points[best].date)) + " · " + say(ys[best]);
       tip.style.left = (cx / W * 100) + "%"; tip.style.top = (cy / H * r.height) + "px";
     }
     function out() { cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); tip.hidden = true; }

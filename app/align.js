@@ -3,7 +3,8 @@
 // faces, pause at the bottom of a rep and drag the 3 white dots onto their own joints. The angle between the dots is
 // measured against the exercise's full-depth standard (app/move-guide.js), with the rest of the checklist to tick.
 // While the video plays, the sample moves with it (at the speed the client sets, so its tempo matches theirs) and
-// the dots and bones stay on, following the sample from where they were placed.
+// the dots and bones stay on, following the sample from where they were placed. Three buttons start the sample on
+// the lowering (eccentric), the hold (isometric) or the lift (concentric) of a rep, from the frame the video is on.
 // Nothing is downloaded and no frame is read, so it works the same on every phone. The automatic tracking
 // (app/tracker.js) is an optional extra on top of it.
 //
@@ -14,7 +15,7 @@
 //         return a promise: the button stays off until it settles), who ("your" / "Jamie's"),
 //         onEdit() (the first change since mounting or the last save)
 import { GUIDE, sampleOf } from "/app/move-guide.js";
-import { samplePicker, speedControl, clampSpeed } from "/app/move-guide-ui.js";
+import { samplePicker, speedControl, clampSpeed, phaseControl, phaseOf } from "/app/move-guide-ui.js";
 import { drawDemo, demoTri, DEMO_STILL_T, DEMO_REP } from "/app/move-demo.js";
 
 const NS = "http://www.w3.org/2000/svg", W = 1000;
@@ -61,6 +62,14 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 const toast = (m) => { try { window.MSP.toast(m); } catch (e) {} };
 const fmt = (s) => (isFinite(s) ? (Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") + "." + String(Math.floor((s % 1) * 10))) : "0:00.0");
 
+// What a client ticks about their own set, under the checklist (saved as lineup.self). A client who has the hang of
+// an exercise can skip it (lineup.self_skip); that is remembered for the exercise, on this device, until they fill
+// it in again.
+const SELF_CHECKS = ["I felt it in the muscles it works", "Every rep was under control", "No pain or discomfort", "I had reps left at the end"];
+const SKIP_KEY = "msp-self-skip";
+function skipped() { try { const a = JSON.parse(localStorage.getItem(SKIP_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function rememberSkip(k, on) { try { const a = skipped().filter((x) => x !== k); if (on) a.push(k); localStorage.setItem(SKIP_KEY, JSON.stringify(a)); } catch (e) {} }
+
 export function mountAligner(box, src, opts = {}) {
   const saved = opts.saved && GUIDE[opts.saved.move] ? opts.saved : null;
   const canEdit = opts.canEdit !== false, who = opts.who || "your";
@@ -76,12 +85,19 @@ export function mountAligner(box, src, opts = {}) {
   // (an older save without placed dots holds the sample's own joints: they follow the figure again)
   const savedJoints = saved && saved.placed !== false && Array.isArray(saved.joints) && saved.joints.length === 3 ? saved.joints.map((p) => p.slice()) : null;
   let joints = savedJoints ? savedJoints.map((p) => p.slice()) : null;
-  let moved = !!g, attached = !joints, checked = new Set(saved && saved.checked || []), playing = false, raf = 0, shown = !!saved, alive = true, aiBusy = false, edited = false;
+  let moved = !!g, attached = !joints, checked = new Set(saved && saved.checked || []), self = new Set(saved && saved.self || []), playing = false, raf = 0, shown = !!saved, alive = true, aiBusy = false, edited = false;
   // The sample's clock runs on the video's: sample time = the bottom of a rep + (video time - anchor) x speed.
   // anchor: the moment of the video the dots were placed on (the bottom of one of the client's reps); with no dots
   // placed, the moment play was pressed. speed: how fast the sample moves, so its tempo can match the client's.
   let speed = saved && saved.speed > 0 ? clampSpeed(saved.speed) : 1;
   let anchor = savedJoints && isFinite(saved.at) ? +saved.at : null, playFrom = 0, upp = 2.8;
+  // sync: the client picked where the sample starts: at moment t of the video it begins part ph of a rep (ecc, iso
+  // or con). It takes the place of the clock above until a dot is placed again.
+  const savedSync = saved && saved.sync && phaseOf(saved.sync.ph) && isFinite(saved.sync.t) ? { t: +saved.sync.t, ph: saved.sync.ph } : null;
+  let sync = savedSync ? Object.assign({}, savedSync) : null;
+  // the self assessment is the client's own (who === "your"): a coach sees it and can't change it
+  const mine = () => who === "your";
+  let skip = saved ? !!saved.self_skip : mine() && skipped().includes(key), skipSet = false;
   // the page is told once that there is something unsaved, so a refresh can wait for it
   const touch = () => { if (!edited) { edited = true; opts.onEdit && opts.onEdit(); } };
   // nothing to show: a video that can't be edited any more and was never lined up
@@ -112,6 +128,15 @@ export function mountAligner(box, src, opts = {}) {
   const speedC = speedControl({ value: speed, label: "Sample speed", onInput: (v) => { speed = v; if (canEdit) touch(); } });
   speedC.el.classList.add("al-speed");
   speedC.el.hidden = blank;
+  // where the sample starts: a tap ties the start of that part of a rep to the frame the video is on, and plays
+  const fromC = phaseControl({ value: sync && sync.ph, label: "Start the sample at", onPick: (k) => {
+    if (video.ended || (video.duration > 0 && video.currentTime >= video.duration - 0.05)) { try { video.currentTime = 0; } catch (x) {} }
+    sync = { t: Math.round((video.ended ? 0 : video.currentTime || 0) * 100) / 100, ph: k };
+    if (canEdit) touch();
+    if (video.paused) { const p = video.play(); if (p && p.catch) p.catch(() => {}); }
+  } });
+  fromC.el.classList.add("al-from");
+  fromC.el.hidden = blank;
 
   // line-up tools
   const size = el("input", { type: "range", min: 30, max: 300, step: 1, value: 100, "aria-label": "Figure size" });
@@ -119,7 +144,8 @@ export function mountAligner(box, src, opts = {}) {
   const flip = el("button", { type: "button", class: "btn ghost small", onclick: () => { if (g) { g.f = -g.f; moved = true; touch(); render(); } } }, "Flip ⇄");
   // back to the saved joints (same sample) or onto the figure
   const reset = el("button", { type: "button", class: "btn ghost small", hidden: true, onclick: () => {
-    if (savedJoints && sampleKey(saved) === key) { joints = savedJoints.map((p) => p.slice()); attached = false; anchor = isFinite(saved.at) ? +saved.at : null; } else { attached = true; joints = null; anchor = null; }
+    if (savedJoints && sampleKey(saved) === key) { joints = savedJoints.map((p) => p.slice()); attached = false; anchor = isFinite(saved.at) ? +saved.at : null; sync = savedSync ? Object.assign({}, savedSync) : null; fromC.set(sync && sync.ph); }
+    else { attached = true; joints = null; anchor = null; }
     reset.hidden = true; render(); if (shown) renderResult();
   } }, "Reset dots");
   const tools = el("div", { class: "al-tools", hidden: !canEdit }, el("label", { class: "al-size" }, el("span", { class: "muted", text: "Size" }), size), flip, reset);
@@ -128,7 +154,7 @@ export function mountAligner(box, src, opts = {}) {
   const assess = el("button", { type: "button", class: "btn al-assess", hidden: !canEdit, onclick: () => { video.pause(); shown = true; renderResult(); opts.onStep && opts.onStep(4); result.scrollIntoView({ behavior: "smooth", block: "nearest" }); } }, "Assess form");
 
   const root = el("div", { class: "al" },
-    el("p", { class: "eyebrow", text: "3 · Line up the sample" }), picker && picker.el, help, stage, ctrl, speedC.el, tools, assess, result);
+    el("p", { class: "eyebrow", text: "3 · Line up the sample" }), picker && picker.el, help, stage, ctrl, speedC.el, fromC.el, tools, assess, result);
   box.appendChild(root);
 
   /* ---------- geometry ---------- */
@@ -145,7 +171,11 @@ export function mountAligner(box, src, opts = {}) {
   function detach() { if (attached) { joints = dots().map((p) => [p[0] / W, p[1] / H]); attached = false; } reset.hidden = !canEdit; }
   const angle = () => { const d = dots(); return angleOf(d[0], d[1], d[2]); };
   // where the sample is in its loop while the video plays
-  const sampleT = () => DEMO_STILL_T + ((video.currentTime || 0) - (anchor != null && !attached ? anchor : playFrom)) * speed;
+  const sampleT = () => {
+    const ct = video.currentTime || 0;
+    if (sync) return phaseOf(sync.ph).at + (ct - sync.t) * speed;
+    return DEMO_STILL_T + (ct - (anchor != null && !attached ? anchor : playFrom)) * speed;
+  };
   // The dots while it plays. Not placed: the sample's own joints. Placed: carried along by the sample from its
   // stillest joint, each bone keeping the length it was placed with; the angle between a placed bone and the
   // sample's (how the client's bottom position differs) fades out toward the top of the rep, where both stand
@@ -181,7 +211,7 @@ export function mountAligner(box, src, opts = {}) {
     drawRig(dots(), false);
     const n = JOINT_NAMES[sampleOf(key).move], G = sampleOf(key);
     help.textContent = canEdit
-      ? "Drag the figure onto your body, then set its size and the way it faces so the floor lines match. Pause " + (G.open ? "where your arms are straightest" : "at the bottom of a rep") + " and drag the 3 white dots onto your " + n[0] + ", " + n[1] + " and " + n[2] + ". Press Play to watch the sample move with you. Set Sample speed to your own tempo."
+      ? "Drag the figure onto your body, then set its size and the way it faces so the floor lines match. Pause " + (G.open ? "where your arms are straightest" : "at the bottom of a rep") + " and drag the 3 white dots onto your " + n[0] + ", " + n[1] + " and " + n[2] + ". Press Play to watch the sample move with you, at the speed and from the part of a rep you pick below."
       : attached ? "The sample lined up on this video. The joints weren't placed." : "The sample lined up on this video, with the joints as they were placed.";
   }
   // live: while the video plays (bones and dots only: no joint names, no angle)
@@ -236,6 +266,27 @@ export function mountAligner(box, src, opts = {}) {
       box.checked = checked.has(c);
       return el("li", null, box, el("label", { for: id, text: c }));
     }));
+    // The client's own read of the set. Theirs to fill in, or to skip once they have the hang of the exercise.
+    // Anyone else (and the client, once the video is reviewed) sees what was ticked, or that it was skipped.
+    const own = mine() && canEdit, had = saved && (saved.self_skip || Array.isArray(saved.self));
+    const selfBoxes = () => el("ul", { class: "al-checks al-self" }, SELF_CHECKS.map((c, i) => {
+      const id = "al-s" + i + "-" + Math.random().toString(36).slice(2, 7);
+      const box = el("input", { type: "checkbox", id, disabled: !own, onchange: (e) => { touch(); if (e.target.checked) self.add(c); else self.delete(c); } });
+      box.checked = self.has(c);
+      return el("li", null, box, el("label", { for: id, text: c }));
+    }));
+    const setSkip = (on) => { skip = on; skipSet = true; rememberSkip(key, on); touch(); renderResult(); const b = result.querySelector(".al-skip button"); if (b) b.focus(); };
+    const person = mine() ? "You" : who.replace(/['’]s$/, "");
+    const selfPart = own
+      ? [el("h4", { text: "Your self assessment" }),
+        skip ? null : selfBoxes(),
+        el("p", { class: "al-skip" }, skip ? "Skipped: you have the hang of this movement. " : "Got the hang of this movement? ",
+          el("button", { type: "button", class: "linkish", onclick: () => setSkip(!skip) }, skip ? "Fill it in" : "Skip the self assessment"))]
+      : had
+        ? [el("h4", { text: mine() ? "Your self assessment" : who + " self assessment" }),
+          saved.self_skip ? el("p", { class: "al-skip", text: person + " skipped the self assessment." })
+            : saved.self.length ? selfBoxes() : el("p", { class: "al-skip", text: "Not filled in." })]
+        : [];
     const saveB = canEdit && opts.onSave ? el("button", { type: "button", class: "btn", onclick: async () => {
       if (attached) return toast("Drag the 3 dots onto " + (who === "your" ? "your" : who) + " joints first, then save.");
       saveB.disabled = true;
@@ -259,6 +310,7 @@ export function mountAligner(box, src, opts = {}) {
       el("p", { class: "muted al-std", text: firstSentence(G.flexion) }),
       unplaced ? el("p", { class: "al-note", text: canEdit ? "The dots are still on the sample's joints. Drag them onto " + (who === "your" ? "your" : who) + " own " + JOINT_NAMES[G.move].join(", ") + " to measure the angle." : "The joints weren't placed on this video, so there's no reading." }) : null,
       el("h4", { text: "Check the rest of " + who + " set" }), list,
+      ...selfPart,
       saveB || aiB ? el("div", { class: "actions" }, saveB, aiB) : null,
       aiB ? el("p", { class: "muted al-ai-note", text: "Optional: FormTrackCheck.Ai can also track every rep automatically. It downloads about 19 MB the first time and can take a few minutes on a phone." }) : null].filter(Boolean));
   }
@@ -266,14 +318,21 @@ export function mountAligner(box, src, opts = {}) {
   // the video the dots were placed on. speed: the sample's speed.
   function state() {
     const G = sampleOf(key), a = Math.round(angle()), gr = grade(key, a), d = dots();
-    return { v: 1, move: G.move, ex: key, name: G.name, joint: G.joint, std: G.angle, open: !!G.open, angle: a, full: gr.full,
+    const m = { v: 1, move: G.move, ex: key, name: G.name, joint: G.joint, std: G.angle, open: !!G.open, angle: a, full: gr.full,
       at: Math.round(((anchor != null && !attached ? anchor : video.currentTime) || 0) * 100) / 100, speed,
       joints: d.map((p) => [r4(p[0] / W), r4(p[1] / H)]), placed: !attached, ghost: { x: r4(g.x), y: r4(g.y), s: +g.s.toPrecision(5), f: g.f },
       checked: [...checked], aspect: r4(W / H), saved_at: new Date().toISOString() };
+    // the self assessment: the client's own (nothing ticked counts as skipped only when they said so); a coach's
+    // save carries it along as the client left it
+    if (mine()) { m.self = skip ? [] : [...self]; if (skip) m.self_skip = true; }
+    else if (saved) { if (Array.isArray(saved.self)) m.self = saved.self; if (saved.self_skip) m.self_skip = true; }
+    if (sync) m.sync = { t: sync.t, ph: sync.ph }; // the picked start of the sample
+    return m;
   }
   function setMove(k) {
     if (!sampleOf(k) || k === key) return;
     key = k; attached = true; joints = null; anchor = null; reset.hidden = true; checked.clear(); store("msp-last-move", k);
+    if (mine() && canEdit && !skipSet && !saved) skip = skipped().includes(k); // the exercises this client skips it for
     if (picker) picker.select(k);
     if (!moved) placeDefault(); // once lined up, the figure keeps its place and size
     render(); if (shown) renderResult();
@@ -311,7 +370,10 @@ export function mountAligner(box, src, opts = {}) {
         detach(); drag.live = true;
       }
       if (drag.pinch) { const [a, b] = [...pts.values()]; g.s = clamp(drag.s * dist(a, b) / drag.pinch, sBase * 0.3, sBase * 3); size.value = Math.round(g.s / sBase * 100); moved = true; }
-      else if (drag.j != null) { joints[drag.j] = [clamp((p[0] + drag.dx) / W, 0, 1), clamp((p[1] + drag.dy) / H, 0, 1)]; anchor = video.currentTime || 0; } // this frame is the bottom of a rep
+      else if (drag.j != null) { // this frame is the bottom of a rep: the sample is tied to it, in place of a picked start
+        joints[drag.j] = [clamp((p[0] + drag.dx) / W, 0, 1), clamp((p[1] + drag.dy) / H, 0, 1)]; anchor = video.currentTime || 0;
+        if (sync) { sync = null; fromC.set(null); }
+      }
       else { g.x = clamp((p[0] + drag.gx) / W, -0.2, 1.2); g.y = clamp((p[1] + drag.gy) / H, 0, 1.3); moved = true; }
       touch();
       if (!playing) render();
@@ -327,7 +389,7 @@ export function mountAligner(box, src, opts = {}) {
     if (!video.videoWidth || !video.videoHeight) return;
     const nh = W * video.videoHeight / video.videoWidth;
     if (Math.abs(nh - H) > 0.5) { H = nh; if (!moved) placeDefault(); }
-    stage.style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
+    stage.style.setProperty("--al-h", r4(video.videoHeight / video.videoWidth * 100) + "%"); // its shape (see .al-stage)
     stage.style.width = "min(100%, calc(62vh * " + r4(video.videoWidth / video.videoHeight) + "))";
     render();
     if (shown) renderResult(); // the angle depends on the video's shape

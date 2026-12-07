@@ -3,7 +3,8 @@
 // speed the member picks), the optimal flexion point at the top of a side checklist, how to get into position and
 // how to film it. Used in step 1 of a member's upload, with a picker for every sample, and folded under the
 // movement picker of the free analysis (the homepage shows one sample video and nothing else). Also the two pieces
-// every sample shares: the grouped picker (samplePicker) and the speed slider (speedControl). No dependencies;
+// every sample shares: the grouped picker (samplePicker), the speed slider (speedControl) and the three buttons that
+// start a sample on the lowering, the hold or the lift of a rep (phaseControl). No dependencies;
 // styles are the .mg-* and .sp-* rules in app/styles.css.
 import { SAMPLE_GROUPS, sampleOf } from "./move-guide.js";
 
@@ -67,11 +68,33 @@ export function speedControl(opts = {}) {
   set(opts.value || 1);
   return { el: el("div", { class: "sp-speed" }, el("div", { class: "sp-speed-top" }, el("label", { class: "sp-speed-k", for: id, text: opts.label || "Speed" }), out), input), set, value: () => clampSpeed(input.value) };
 }
+/* ---------- phase: start the sample on the lowering, the hold or the lift ---------- */
+// The three parts of a rep, with the moment each begins in a sample's rep at 1x (DEMO_PHASES in app/move-demo.js).
+export const PHASES = [
+  { key: "ecc", name: "Eccentric", hint: "lowering", at: 0 },
+  { key: "iso", name: "Isometric", hint: "hold", at: 1.2 },
+  { key: "con", name: "Concentric", hint: "lifting", at: 1.5 },
+];
+export const phaseOf = (k) => PHASES.find((p) => p.key === k) || null;
+// Three buttons in a row: a tap starts the sample from that part of a rep, and the one last picked stays marked.
+// opts: value (a phase key, or none), label, onPick(key). Returns { el, set(key or null), value() }.
+export function phaseControl(opts = {}) {
+  const id = "spp" + (++uid); let cur = null;
+  const btns = PHASES.map((p) => {
+    const b = el("button", { type: "button", "data-phase": p.key, "aria-pressed": "false" }, el("b", { text: p.name }), el("span", { text: p.hint }));
+    b.addEventListener("click", () => { set(p.key); if (opts.onPick) opts.onPick(p.key); });
+    return b;
+  });
+  function set(k) { cur = phaseOf(k) ? k : null; btns.forEach((b) => b.setAttribute("aria-pressed", b.dataset.phase === cur ? "true" : "false")); }
+  set(opts.value);
+  return { el: el("div", { class: "sp-phase", role: "group", "aria-labelledby": id }, el("span", { class: "sp-speed-k", id, text: opts.label || "Start at" }), el("div", { class: "sp-phase-row" }, btns)), set, value: () => cur };
+}
+
 // The sample videos on a page share one speed: set on one card, it carries to the next sample that's opened.
 let RATE = 1; const rateSubs = new Set();
 function setRate(v) { RATE = clampSpeed(v); rateSubs.forEach((f) => f(RATE)); }
 
-/* ---------- the picker: the 7 major movements, then more exercises by Push, Pull, Hinge and Squat ---------- */
+/* ---------- the picker: the 7 major movements, then more exercises by Push, Pull, Curl, Hinge and Squat ---------- */
 // The 7 are always in view under "The 7 major movements (recommended to master these first)". The other exercises
 // sit under 4 groups, one open at a time. Every sample is a radio button with data-move = its key.
 // opts: value (start key), onPick(key) (a tap, also on the one already picked), tab (the guide's numbered tab look),
@@ -191,6 +214,20 @@ function syncedPair(key, name) {
     paint();
   }
   function stop() { vids.forEach((v) => { if (!v.paused) v.pause(); }); paint(); }
+  // The member picked where the sample starts: both videos go to that moment of the loop, then play from it.
+  let seekTo = null;
+  async function startAt(t) {
+    userChose = true; userPaused = false; inView = true; seekTo = t;
+    load();
+    await Promise.all(vids.map((v) => v.readyState >= 1 ? null : new Promise((res) => {
+      const done = () => { v.removeEventListener("loadedmetadata", done); v.removeEventListener("error", done); res(); };
+      v.addEventListener("loadedmetadata", done); v.addEventListener("error", done);
+    })));
+    if (destroyed || seekTo !== t) return; // picked again since: the later pick wins
+    seekTo = null;
+    vids.forEach((v) => { try { v.currentTime = t; } catch (e) {} });
+    start();
+  }
   // Pull the rig video back to the plain one (modulo the loop, so the wrap-around doesn't count as drift).
   function resync() {
     const d = a.duration; if (!isFinite(d) || !d || b.readyState < 2) return;
@@ -236,7 +273,7 @@ function syncedPair(key, name) {
   }
   paint();
   return {
-    a, b, btn, observe, setSpeed,
+    a, b, btn, observe, setSpeed, startAt,
     destroy() {
       destroyed = true; if (io) io.disconnect(); document.removeEventListener("visibilitychange", onVis); offRM();
       vids.forEach((v) => { v.pause(); });
@@ -268,7 +305,9 @@ export function renderGuide(container, key, opts = {}) {
   const speed = speedControl({ value: RATE, onInput: setRate });
   const onRate = (v) => { speed.set(v); pair.setSpeed(v); };
   rateSubs.add(onRate); pair.setSpeed(RATE);
-  const controls = el("div", { class: "mg-controls" }, pair.btn, speed.el);
+  // start: both videos from the lowering, the hold or the lift of the first rep
+  const from = phaseControl({ onPick: (k) => pair.startAt(phaseOf(k).at) });
+  const controls = el("div", { class: "mg-controls" }, pair.btn, speed.el, from.el);
   const cap = el("p", { class: "mg-cap", text: "Film your set like this: from the side, with your whole body in view. Right: what FormTrackCheck.Ai then shows. Set the speed to the tempo of your own reps." });
 
   const steps = el("ol", { class: "mg-steps" }, g.setup.map((s) => el("li", null, el("span", { text: s }))));
@@ -326,7 +365,7 @@ export function guideSwitcher(container, opts = {}) {
 }
 
 // Every sample behind the grouped picker (step 1 of an upload): the 7 major movements, then
-// more exercises by Push, Pull, Hinge and Squat. opts: start (a sample key), level, label.
+// more exercises by Push, Pull, Curl, Hinge and Squat. opts: start (a sample key), level, label.
 export function renderGuideTabs(container, opts = {}) {
   const id = "mgt" + (++uid);
   const panel = el("div", { class: "mg-panel", role: "region", id: id + "-panel" });
