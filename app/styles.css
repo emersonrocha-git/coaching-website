@@ -295,6 +295,8 @@ input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5);
 .steps-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
 /* Health tab: the week's averages are buttons that pick the trend below them */
 .hl-week, .hl-fine { margin: 0; font-size: .8125rem; }
+.hl-steps { margin: 4px 0 14px; padding-left: 1.3em; display: grid; gap: 8px; color: var(--muted); }
+.hl-connect .actions { flex-wrap: wrap; }
 .hl-tiles .stat { font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hl-tiles .stat[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .hl-tiles .stat:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

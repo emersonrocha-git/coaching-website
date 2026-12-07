@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.30.3 — 2026-12-07
+
+- **Connect Apple Health from the iPhone.** A website can't read the Health app, so an iPhone Shortcut does: the member copies their private sync key (Health tab › Connect Apple Health), adds the "Emerson Rocha Health" Shortcut and sets it to run daily. Each run posts that day's steps, sleep, resting heart rate and active energy to `api/health-sync.js`, which merges them into the day (`source = apple`). The key is derived from the member's id and the server secret (nothing new stored), only adds health numbers, can't read anything, and stops working when the membership lapses. The card appears once `HEALTH_SHORTCUT_URL` (the Shortcut's iCloud link) is set in Vercel; how to build the Shortcut: `docs/apple-health-shortcut.md`. Needs `supabase/health.sql` run on the live database.
+
 ## 1.30.2 — 2026-12-07
 
 - **Deleted the authenticator app? Set it up again.** The code screen at login now has "Set up your authenticator again". It emails a link (good for 30 minutes) to the account's address; opening it removes the old authenticator, and the next login shows a new QR code. It needs both the password (the person is signed in, one step short of the code) and the email inbox, so a stolen password alone can't remove it (`api/mfa-reset.js`, `login/app.js`).

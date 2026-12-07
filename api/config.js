@@ -20,5 +20,7 @@ module.exports = (req, res) => {
   const depositInApp = !!(stripeKey && process.env.STRIPE_SECRET_KEY);
   // support address shown on the site (SUPPORT_EMAIL in Vercel); messages sent from the site go to it too (api/support.js)
   const supportEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((process.env.SUPPORT_EMAIL || "").trim()) ? process.env.SUPPORT_EMAIL.trim() : "";
-  res.end(JSON.stringify({ url, anonKey, depositLink, stripeKey, depositInApp, supportEmail }));
+  // iCloud link to the "Emerson Rocha Health" Shortcut that syncs Apple Health (HEALTH_SHORTCUT_URL in Vercel; api/health-sync.js)
+  const healthShortcut = /^https:\/\/www\.icloud\.com\/shortcuts\/[A-Za-z0-9]+$/.test((process.env.HEALTH_SHORTCUT_URL || "").trim()) ? process.env.HEALTH_SHORTCUT_URL.trim() : "";
+  res.end(JSON.stringify({ url, anonKey, depositLink, stripeKey, depositInApp, supportEmail, healthShortcut }));
 };

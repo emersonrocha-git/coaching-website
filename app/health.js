@@ -209,10 +209,60 @@
     return h("details", { class: "card fold hl-import", open: !days.some(function (d) { return d.source === "apple"; }) }, h("summary", { text: "Import from Apple Health" }), body);
   }
 
+  // ---------- Connect Apple Health: an iPhone Shortcut reads the Health app and posts each day here
+  // (api/health-sync.js). The member adds the Shortcut, pastes their private sync key once, and sets it to run daily.
+  // Shown once the Shortcut's iCloud link is set (HEALTH_SHORTCUT_URL in Vercel); the demo shows a sample.
+  var shortcutP = null;
+  function shortcutUrl() {
+    if (window.MSP_BASE === "/demo") return Promise.resolve("#demo");
+    if (!shortcutP) shortcutP = fetch("/api/config").then(function (r) { return r.json(); }).then(function (c) { return (c && c.healthShortcut) || ""; }).catch(function () { return ""; });
+    return shortcutP;
+  }
+  function connectCard(sb, days) {
+    var slot = h("div");
+    shortcutUrl().then(function (url) {
+      if (!url) return;
+      var demo = url === "#demo";
+      var synced = days.filter(function (d) { return d.source === "apple"; }).map(function (d) { return d.updated_at || d.day; }).sort().pop();
+      var msg = h("p", { class: "muted hl-fine", role: "status" });
+      var copy = h("button", { class: "btn", type: "button" }, "Copy my sync key");
+      copy.onclick = async function () {
+        copy.disabled = true; msg.textContent = "";
+        try {
+          var key;
+          if (demo) key = "demo-sync-key";
+          else {
+            var s = (await sb.auth.getSession()).data.session;
+            var r = await fetch("/api/health-sync", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (s && s.access_token) }, body: JSON.stringify({ action: "key" }) });
+            var j = await r.json().catch(function () { return {}; });
+            if (!r.ok || !j.key) throw new Error(j.error || "That didn't work. Try again.");
+            key = j.key;
+          }
+          try { await navigator.clipboard.writeText(key); msg.textContent = "Copied. Paste it when the Shortcut asks for your sync key. Keep it private: it adds health data to your profile."; }
+          catch (e) { msg.textContent = "Your sync key: " + key; }
+        } catch (ex) { msg.textContent = ex.message; }
+        copy.disabled = false;
+      };
+      var add = h("a", { class: "btn btn-primary", href: demo ? "#" : url, target: "_blank", rel: "noopener" }, "Add the Shortcut");
+      if (demo) add.onclick = function (e) { e.preventDefault(); msg.textContent = "In the demo nothing is installed. On the real site this opens the Shortcut on your iPhone."; };
+      slot.replaceWith(h("section", { class: "card hl-connect" },
+        h("p", { class: "eyebrow", text: "iPhone" }),
+        h("h2", { text: "Connect Apple Health" }),
+        h("ol", { class: "hl-steps" },
+          h("li", { text: "On your iPhone, tap Copy my sync key, then Add the Shortcut. Paste the key when it asks." }),
+          h("li", { text: "Run it once and tap Allow, so it can read Steps, Sleep, Resting Heart Rate and Active Energy." }),
+          h("li", { text: "To sync every day: Shortcuts app › Automation › + › Time of Day (9 PM) › Run Immediately › Emerson Rocha Health." })),
+        h("div", { class: "actions" }, copy, add),
+        msg,
+        h("p", { class: "muted hl-fine", text: synced ? "Last synced " + M.fmtDate(String(synced).slice(0, 10)) + "." : "Nothing synced yet." })));
+    });
+    return slot;
+  }
+
   function member(sb, clientId, opts) {
     var days = opts.days || [], frag = document.createDocumentFragment();
     async function run(q, msg) { try { M.check(await q); M.toast(msg); await opts.onChange(); } catch (ex) { M.toast(ex.message); } }
-    frag.append(overview(days), dayForm(sb, clientId, days, opts), importCard(sb, clientId, days, opts));
+    frag.append(overview(days), connectCard(sb, days), dayForm(sb, clientId, days, opts), importCard(sb, clientId, days, opts));
     if (days.length) frag.append(h("section", { class: "card" }, h("h2", { text: "Your days" }),
       dayList(days, { onDelete: function (d) { run(sb.from("health_days").delete().eq("client_id", clientId).eq("day", d.day), "Day deleted"); } }),
       h("p", { class: "hl-fine" }, h("button", { class: "linkish", type: "button", onclick: function () {
@@ -224,7 +274,7 @@
   function coach(opts) {
     var days = opts.days || [], name = opts.name || "This client", frag = document.createDocumentFragment();
     if (opts.missing) { frag.append(h("section", { class: "card" }, h("h2", { text: "Health data" }), h("p", { class: "trial-note", role: "status", text: "Health data needs a one-time database update: run supabase/health.sql in the Supabase SQL editor. Until then, members don't see the Health tab." }))); return frag; }
-    if (!days.length) { frag.append(h("div", { class: "empty", text: "No health data from " + name + " yet. They can type a day in, or import from Apple Health, in their Health tab." })); return frag; }
+    if (!days.length) { frag.append(h("div", { class: "empty", text: "No health data from " + name + " yet. They can connect Apple Health, import it, or type a day in, in their Health tab." })); return frag; }
     frag.append(overview(days), h("section", { class: "card" }, h("h2", { text: name + "'s days" }), dayList(days)));
     return frag;
   }
