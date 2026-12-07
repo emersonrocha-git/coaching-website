@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.30.5 — 2026-12-07
+
+- **Tidier log in.** One column: email, password, then full-width Continue and Create account. "Forgot password?" moved onto the Password label's line, and saved logins no longer turn the email field blue.
+
 ## 1.30.4 — 2026-12-07
 
 - **Build with AI from the coach portal.** A client's Routines tab now opens with "Build with AI": the same questions as the member's program builder, asked about that client (goal, days, session length, equipment, split, focus, exercises per session, notes), plus their details. FormTrackCheck.ai writes the program and saves it as Emerson's routines for that client, ready to adjust, after the ones already there. It isn't marked as built by FormTrackCheck.ai, so a member's own rebuild never replaces it. `api/program.js` accepts the coach's token with a `clientId`; the daily limit per client still applies.

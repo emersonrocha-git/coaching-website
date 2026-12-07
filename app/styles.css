@@ -73,6 +73,14 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 /* sign-in */
 .signin { max-width: 420px; margin: 8vh auto 0; }
 .signin .card { gap: 18px; }
+/* log in: full-width fields and buttons in one column; "Forgot password?" on the Password label's line */
+div.f { display: grid; gap: 6px; min-width: 0; }
+.f-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 600; font-size: .875rem; }
+.link { background: none; border: 0; padding: 0; font: inherit; font-weight: 500; font-size: .8125rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link:hover, .link:focus-visible { color: var(--ink); }
+.actions.stack { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 4px; }
+.actions.stack .btn { width: 100%; justify-content: center; padding-top: 14px; padding-bottom: 14px; }
+.signin .error:not([hidden]) { margin: -4px 0 0; }
 
 /* workouts */
 .workout { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -228,6 +236,8 @@ body { background:
 h1 { background: linear-gradient(180deg, #FFFFFF 0%, #BFBFBF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 input, select, textarea { background: #0C0C0C; border-color: rgb(255 255 255 / .12); }
 input:focus, select:focus, textarea:focus { border-color: rgb(255 255 255 / .5); }
+/* browsers paint saved logins blue; keep them the same dark field */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px #0C0C0C inset; -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 9999s ease 0s; }
 .ex-block, .macro { background: rgb(255 255 255 / .03); border-color: var(--line); }
 .bubble.theirs { background: #2A2A2A; }
 .bubble.mine { background: var(--silver); color: #0A0A0A; }

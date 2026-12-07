@@ -87,10 +87,12 @@
         btn.disabled = false;
         if (r.error) return fail(e, /confirm/i.test(r.error.message) ? "Open the link we emailed you first, then log in." : "Wrong email or password.");
         route();
-      } }, h("label", { class: "f" }, "Email", email), h("label", { class: "f" }, "Password", pw), e,
-        h("div", { class: "actions" }, btn,
-          h("button", { class: "btn ghost", type: "button", onclick: function () { signUp(email.value); } }, "Create account"),
-          h("button", { class: "btn ghost small", type: "button", onclick: function () { forgot(email.value); } }, "Forgot password")))));
+      } }, h("label", { class: "f" }, "Email", email),
+        // the reset link sits on the Password label's line, out of the buttons' way
+        h("div", { class: "f" }, h("div", { class: "f-row" }, h("label", { for: "li-pw", text: "Password" }),
+          h("button", { class: "link", type: "button", onclick: function () { forgot(email.value); } }, "Forgot password?")), pw), e,
+        h("div", { class: "actions stack" }, btn,
+          h("button", { class: "btn ghost", type: "button", onclick: function () { signUp(email.value); } }, "Create account")))));
   }
 
   function signUp(prefill) {
