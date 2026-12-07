@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
 <title>Emerson Rocha Performance + FormTrackCheck.ai</title>
-<meta name="msp-version" content="1.28.0">
+<meta name="msp-version" content="1.28.1">
 <meta name="description" content="Emerson Rocha Performance + FormTrackCheck.ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.ai, which measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -631,7 +631,7 @@ footer { border-top-color: var(--line); }
           </div>
           <figcaption>Sample video: a squat from the side, with FormTrackCheck.ai tracking.</figcaption>
           <div class="player player-real">
-            <video src="img/demo/squat-real-rig.mp4" poster="img/demo/squat-real-rig.jpg" width="720" height="406" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" aria-label="A real squat video filmed from the side, 3 reps, with FormTrackCheck.ai tracking the shoulder, hip, knee and ankle and showing the live knee angle against the parallel line."></video>
+            <video src="img/demo/squat-real-rig.mp4?v=2" poster="img/demo/squat-real-rig.jpg?v=2" width="720" height="406" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" aria-label="A real squat video filmed from the side, 3 reps, with FormTrackCheck.ai tracking the shoulder, hip, knee and ankle and showing the live knee angle against the parallel line."></video>
           </div>
           <figcaption>Real video: a squat from the side, tracked by FormTrackCheck.ai.</figcaption>
         </figure>
@@ -1202,6 +1202,23 @@ footer { border-top-color: var(--line); }
   if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { es.forEach(function (e) { e.isIntersecting ? go() : v.pause(); }); }, { threshold: 0.2 }).observe(v);
   ["touchstart", "pointerdown", "scroll"].forEach(function (t) { window.addEventListener(t, function once() { if (v.paused) go(); window.removeEventListener(t, once); }, { passive: true }); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) go(); });
+  // The real squat clip under it is cut to the same 9-second, 3-rep timeline, so it follows this clip's clock.
+  var r = document.querySelector(".player-real video"); if (!r) return;
+  r.muted = true; r.defaultMuted = true; r.setAttribute("muted", ""); r.removeAttribute("autoplay"); r.preload = "auto";
+  function rplay() { if (r.paused) { var p = r.play(); if (p && p.catch) p.catch(function () {}); } }
+  function sync() {
+    if (v.paused) { if (!r.paused) r.pause(); return; }
+    rplay();
+    var d = v.currentTime - r.currentTime, n = r.duration || 9;
+    if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
+    if (Math.abs(d) > 0.12 && r.readyState >= 2) r.currentTime = v.currentTime % n;
+    r.playbackRate = Math.abs(d) > 0.03 ? (d > 0 ? 1.04 : 0.96) : 1;
+  }
+  v.addEventListener("play", sync); v.addEventListener("playing", sync); v.addEventListener("pause", sync);
+  v.addEventListener("seeked", function () { r.currentTime = v.currentTime % (r.duration || 9); sync(); });
+  v.addEventListener("timeupdate", sync);
+  (function loop() { if (!v.paused) sync(); setTimeout(loop, 250); })();
+  ["touchstart", "pointerdown", "scroll"].forEach(function (t) { window.addEventListener(t, function once() { if (!v.paused) rplay(); window.removeEventListener(t, once); }, { passive: true }); });
 })();
 
 // Scroll reveal. Anything already on screen shows at once; the rest fades in as it scrolls into view.

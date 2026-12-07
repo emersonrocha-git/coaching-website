@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.28.1 — 2026-12-07
+
+- **Real squat video plays in step with the sample.** The real clip under the illustrated sample was stuck on one frame; it's re-rendered from the original video and cut to the same 9-second, 3-rep timeline, so both reach the bottom and stand up together. It follows the sample's clock (`index.html`, the `form-video` script), plays and pauses with it, and corrects any drift.
+
 ## 1.28.0 — 2026-12-07
 
 - **Routines: Build your own or Use AI.** Members can build their own routines (exercises, sets, reps, load, rest and a cue for each) and edit or delete them; they're saved through `api/my-routine.js`. The AI builder now has 9 steps the member controls: goal, days, session length, equipment, split, muscles to bring up, exercises per session, notes, and a review page where any step can be changed.
