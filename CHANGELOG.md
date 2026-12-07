@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.30.4 — 2026-12-07
+
+- **Build with AI from the coach portal.** A client's Routines tab now opens with "Build with AI": the same questions as the member's program builder, asked about that client (goal, days, session length, equipment, split, focus, exercises per session, notes), plus their details. FormTrackCheck.ai writes the program and saves it as Emerson's routines for that client, ready to adjust, after the ones already there. It isn't marked as built by FormTrackCheck.ai, so a member's own rebuild never replaces it. `api/program.js` accepts the coach's token with a `clientId`; the daily limit per client still applies.
+
 ## 1.30.3 — 2026-12-07
 
 - **Connect Apple Health from the iPhone.** A website can't read the Health app, so an iPhone Shortcut does: the member copies their private sync key (Health tab › Connect Apple Health), adds the "Emerson Rocha Health" Shortcut and sets it to run daily. Each run posts that day's steps, sleep, resting heart rate and active energy to `api/health-sync.js`, which merges them into the day (`source = apple`). The key is derived from the member's id and the server secret (nothing new stored), only adds health numbers, can't read anything, and stops working when the membership lapses. The card appears once `HEALTH_SHORTCUT_URL` (the Shortcut's iCloud link) is set in Vercel; how to build the Shortcut: `docs/apple-health-shortcut.md`. Needs `supabase/health.sql` run on the live database.

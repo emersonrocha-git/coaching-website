@@ -308,6 +308,17 @@
   function confirmDelete(msg) { try { return window.confirm(msg); } catch (e) { return true; } }
 
   function routinesTab(p) {
+    // FormTrackCheck.ai writes a program for this client from a few questions; it's saved as your routines below
+    if (window.MSPProgram) {
+      var first = cur.full_name.split(" ")[0];
+      var pg = MSPProgram.section(sb, { clientId: cur.id, routines: [], workouts: data.workouts, profile: data.profile || {}, intro: false, forName: first, onBuilt: refresh });
+      p.appendChild(h("section", { class: "card rt-choose" },
+        h("p", { class: "eyebrow", text: "FormTrackCheck.ai" }),
+        h("h2", { text: "Build with AI" }),
+        h("p", { class: "muted", text: "Answer a few questions about " + first + ". FormTrackCheck.ai writes the program and saves it below as your routines to adjust." }),
+        h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: function () { pg.start(); } }, "Build with AI"))));
+      p.appendChild(pg);
+    }
     data.routines.concat([{ id: null, name: "", body: "" }]).forEach(function (r) {
       var ai = r.id ? MSPRoutines.aiMeta(r.body) : null;
       p.appendChild(MSPRoutines.editor({ routine: r, workouts: data.workouts,

@@ -21,15 +21,15 @@
   async function keepAwake() { try { return navigator.wakeLock ? await navigator.wakeLock.request("screen") : null; } catch (e) { return null; } }
   function startBuild(sb, opts, answers, prevAt) {
     var a = { goal: answers.goal, days: answers.days, minutes: answers.minutes, equipment: answers.equipment, split: answers.split || "auto", focus: (answers.focus || []).slice(0, 3), per_day: Number(answers.per_day) || 0, notes: String(answers.notes || "").trim().slice(0, 300) };
-    job = { answers: a, note: "" };
+    job = { answers: a, note: "", who: opts.forName || "" };
     var me = job;
     me.done = (async function () {
       var lock = await keepAwake();
       M.status(STATUS);
       try {
-        var n = M.base ? await demoBuild(sb, opts, a) : await serverBuild(sb, a, { clientId: opts.clientId, prevAt: prevAt, onLost: function () { me.note = "The connection dropped while FormTrackCheck.ai was writing. Checking whether your program was saved…"; live && live.refresh(); } });
+        var n = M.base ? await demoBuild(sb, opts, a) : await serverBuild(sb, a, { clientId: opts.clientId, coach: !!opts.forName, prevAt: prevAt, onLost: function () { me.note = "The connection dropped while FormTrackCheck.ai was writing. Checking whether your program was saved…"; live && live.refresh(); } });
         job = null; clearStatus();
-        M.toast("Your program is ready: " + n + " training days" + (live && live.visible() ? "." : ", in Routines."));
+        M.toast((me.who ? me.who + "'s program is ready: " : "Your program is ready: ") + n + " training days" + (live && live.visible() ? "." : ", in Routines."));
         if (live && live.onBuilt) await live.onBuilt();
       } catch (ex) {
         job = null; clearStatus();
@@ -40,7 +40,10 @@
   }
 
   // opts: routines (the member's FormTrackCheck.ai routines), workouts, profile, coaching, onBuilt(), onStart(name, parsed)
+  // forName: the coach building for this client (first name); the questions ask about them
   function section(sb, opts) {
+    var who = opts.forName || "";
+    function you(mine, theirs) { return who ? theirs : mine; }
     var box = h("div", { class: "list pg" });
     var ai = (opts.routines || []).slice().sort(function (a, b) { return a.position - b.position; });
     // the newest program, if two were briefly saved side by side
@@ -55,8 +58,8 @@
     function waiting() {
       clear(box).appendChild(h("section", { class: "card ob pg-ob" }, h("div", { class: "pg-wait", role: "status" },
         h("div", { class: "loader-mark", "aria-hidden": "true" }),
-        h("h1", { class: "ob-q", text: "Writing your program" }),
-        h("p", { class: "muted", text: job.note || "FormTrackCheck.ai is fitting " + R.aiSummary(job.answers).toLowerCase() + " to your details. This can take a minute or two. Keep this page open and your screen on." }))));
+        h("h1", { class: "ob-q", text: job.who ? "Writing " + job.who + "'s program" : "Writing your program" }),
+        h("p", { class: "muted", text: job.note || "FormTrackCheck.ai is fitting " + R.aiSummary(job.answers).toLowerCase() + (job.who ? " to their details" : " to your details") + ". This can take a minute or two. Keep this page open and your screen on." }))));
     }
     function home() {
       clear(box);
@@ -99,7 +102,7 @@
         bar.style.width = ((i + 1) / steps.length * 100) + "%";
         count.textContent = (i + 1) + " of " + steps.length;
         back.textContent = i ? "Back" : "Cancel";
-        next.textContent = cur.last ? "Build my program" : "Next";
+        next.textContent = cur.last ? you("Build my program", "Build the program") : "Next";
         // keyboard and screen reader users land on the new question (the notes box opens the keyboard on phones)
         var f = cur.el.querySelector("textarea") || (focus && (cur.el.querySelector('[aria-checked="true"]') || cur.el.querySelector(".ob-choice")));
         if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
@@ -137,18 +140,18 @@
       return group;
     }
     function head(t, sub) { var id = "pg-q" + (++uid); return { id: id, el: [h("h1", { class: "ob-q", id: id, text: t }), sub ? h("p", { class: "muted ob-sub", text: sub }) : null] }; }
-    function goal() { var q = head("What's your main goal?"); return { el: h("div", null, q.el, choices(GOALS, "goal", q.id)), check: function () { if (!answers.goal) return "Pick a goal."; } }; }
-    function days() { var q = head("How many days a week can you train?"); return { el: h("div", null, q.el, choices(DAYS, "days", q.id, "row4"), h("p", { class: "muted ob-sub pg-unit", text: "days a week" })), check: function () { if (!answers.days) return "Pick how many days."; } }; }
+    function goal() { var q = head(you("What's your main goal?", "What's " + who + "'s main goal?")); return { el: h("div", null, q.el, choices(GOALS, "goal", q.id)), check: function () { if (!answers.goal) return "Pick a goal."; } }; }
+    function days() { var q = head(you("How many days a week can you train?", "How many days a week can " + who + " train?")); return { el: h("div", null, q.el, choices(DAYS, "days", q.id, "row4"), h("p", { class: "muted ob-sub pg-unit", text: "days a week" })), check: function () { if (!answers.days) return "Pick how many days."; } }; }
     function minutes() { var q = head("How long can a session be?", "Including a short warm-up."); return { el: h("div", null, q.el, choices(MINUTES, "minutes", q.id, "row4"), h("p", { class: "muted ob-sub pg-unit", text: "minutes" })), check: function () { if (!answers.minutes) return "Pick how long a session can be."; } }; }
-    function equipment() { var q = head("What equipment do you have?"); return { el: h("div", null, q.el, choices(EQUIPMENT, "equipment", q.id)), check: function () { if (!answers.equipment) return "Pick your equipment."; } }; }
+    function equipment() { var q = head(you("What equipment do you have?", "What equipment does " + who + " have?")); return { el: h("div", null, q.el, choices(EQUIPMENT, "equipment", q.id)), check: function () { if (!answers.equipment) return "Pick your equipment."; } }; }
     function notes() {
-      var q = head("Anything else?", "Muscles to focus on, exercises you like or skip, your schedule. Optional.");
-      var t = h("textarea", { id: "pg-notes", maxlength: "300", "aria-labelledby": q.id, placeholder: "e.g. Bring up my legs. No barbell squats. I run on Saturdays." }); t.value = answers.notes || "";
+      var q = head("Anything else?", you("Muscles to focus on, exercises you like or skip, your schedule. Optional.", "Muscles to focus on, exercises they like or skip, their schedule. Optional."));
+      var t = h("textarea", { id: "pg-notes", maxlength: "300", "aria-labelledby": q.id, placeholder: you("e.g. Bring up my legs. No barbell squats. I run on Saturdays.", "e.g. Bring up legs. No barbell squats. Runs on Saturdays.") }); t.value = answers.notes || "";
       t.addEventListener("input", function () { answers.notes = t.value; });
       var p = opts.profile || {}, age = window.MSPProfile && MSPProfile.age ? MSPProfile.age(p.birth_date) : null;
-      var uses = [LEVEL_TXT[p.experience], age != null && age > 0 ? age + " years old" : "", p.injuries ? "the injuries you noted" : ""].filter(Boolean);
+      var uses = [LEVEL_TXT[p.experience], age != null && age > 0 ? age + " years old" : "", p.injuries ? you("the injuries you noted", "the injuries they noted") : ""].filter(Boolean);
       return { el: h("div", null, q.el, t,
-        uses.length ? h("p", { class: "muted pg-uses", text: "Also using your details: " + uses.join(" · ") + "." }) : null) };
+        uses.length ? h("p", { class: "muted pg-uses", text: you("Also using your details: ", "Also using their details: ") + uses.join(" · ") + "." }) : null) };
     }
     function split() { var q = head("How should the week be split?"); return { el: h("div", null, q.el, choices(SPLITS, "split", q.id)) }; }
     function focus() {
@@ -187,7 +190,7 @@
     if (!s) throw new Error("Sign in again to build a program.");
     var started = Date.now(), ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 295000); // the server gives up at 4 minutes (api/_program.js)
     try {
-      var r = await fetch("/api/program", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.access_token }, body: JSON.stringify({ answers: answers }) });
+      var r = await fetch("/api/program", { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.access_token }, body: JSON.stringify(o.coach ? { answers: answers, clientId: o.clientId } : { answers: answers }) });
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok) throw new Error(j.error || "Couldn't build the program (error " + r.status + "). Try again in a minute.");
       return j.days;
@@ -196,6 +199,7 @@
       if (!(ex instanceof TypeError)) throw ex;
       // The connection dropped (a locked screen, another app, a weak signal). The server carries on, so look for
       // the program in the routines until it would have finished.
+      if (o.coach) throw new Error("The connection dropped. Check Routines in a minute before you build again.");
       o.onLost && o.onLost();
       var n = await savedSince(sb, o.clientId, o.prevAt, started + 270000);
       if (n) return n;
