@@ -766,4 +766,17 @@ details > .body { animation: open-in .25s ease both; }
 @keyframes pane-in { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 18px)); } to { opacity: 1; transform: none; } }
 @keyframes open-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .ob-stage > .ob-in { animation: pane-in .25s ease both; }
+/* Portal sidebar: on wider screens the tab strip becomes a menu down the left side (phones keep the row of tabs). */
+@media (min-width: 900px) {
+  main.wrap:has(> .tabs) { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 28px; align-items: start; }
+  main.wrap:has(> .tabs) > * { grid-column: 2; min-width: 0; }
+  main.wrap > .tabs { grid-column: 1; grid-row: 1 / span 30; position: sticky; top: 16px; flex-direction: column; overflow: visible; gap: 4px;
+    max-height: calc(100vh - 32px); overflow-y: auto; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  main.wrap > .tabs .tab { width: 100%; text-align: left; border-radius: 10px; border-color: transparent; background: transparent; padding: 11px 14px; flex: none; }
+  main.wrap > .tabs .tab:hover:not([aria-selected="true"]) { border-color: transparent; background: rgb(255 255 255 / .06); }
+  main.wrap > .tabs .tab[aria-selected="true"] { background: var(--silver, var(--ink)); color: #0A0A0A; }
+}
+/* with the menu down the side, a new tab's page comes in from above or below, toward the tab that was tapped */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) { main.wrap:has(> .tabs) > .pane-in { animation-name: pane-in-y; } }
+@keyframes pane-in-y { from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 14px)); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pane-in, details > .body, .ob-stage > .ob-in { animation: none; } .btn:active, .tab:active, .x-btn:active, summary:active { transform: none; } }
