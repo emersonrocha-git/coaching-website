@@ -27,13 +27,13 @@ function fields(sub) {
 }
 
 // Members are billed from the day they join: no trial wording here.
-function welcome(first) {
+function welcome(first, cents) {
   const login = R.SITE + "/login/?signup=1";
   const lines = [
     "Hi " + R.esc(first) + ",",
     "Welcome to <b>FormTrackCheck.ai</b>. Your membership is active.",
     "Create your login with this email address, then set up your authenticator app. That's it: you can log workouts, track goals and habits, and use the AI form tracker straight away.",
-    "FormTrackCheck.ai is $19.99/month. Your first month was charged today, and it renews on the same date each month until you cancel.",
+    "FormTrackCheck.ai is " + R.usd(cents || R.PRICE_CENTS) + "/month" + (cents && cents < R.PRICE_CENTS ? " (Christmas sale price, yours for as long as you stay)" : "") + ". Your first month was charged today, and it renews on the same date each month until you cancel.",
     ["Manage or cancel any time from your account (Account → Manage membership). If you cancel, you keep access until the end of the month you've paid for.", "color:#A6A6A6;font-size:14px"],
     ["Need help? Message support at " + R.SITE.replace(/^https?:\/\//, "") + "/support, or from your account (Account → Message support).", "color:#A6A6A6;font-size:14px"],
     ["FormTrackCheck.ai is self-guided: it doesn't include coaching, personalized programming or consultations. Want Emerson in your corner? Apply for personalized coaching on the website; FormTrackCheck.ai comes included.", "color:#A6A6A6;font-size:14px"],
@@ -62,7 +62,8 @@ async function activate(session) {
   }
   if (existing) await R.db("PATCH", "clients?id=eq." + existing.id, Object.assign({ active: true, plan: "rig" }, f));
   else await R.db("POST", "clients", Object.assign({ email, full_name: name.slice(0, 120), plan: "rig", active: true }, f));
-  const mail = welcome((existing && existing.full_name || name).split(/\s+/)[0]);
+  const item = sub.items && sub.items.data && sub.items.data[0];
+  const mail = welcome((existing && existing.full_name || name).split(/\s+/)[0], item && item.price && item.price.unit_amount);
   await R.email(email, mail.subject, mail.html, mail.text);
 }
 

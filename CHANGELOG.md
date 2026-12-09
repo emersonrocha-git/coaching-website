@@ -2,6 +2,10 @@
 
 What changed on emersonrochaperformance.com, newest first. Add an entry with every release and update the version in `index.html` (`<meta name="msp-version">`, which the footer reads) and in `sw.js` (`VERSION`).
 
+## 1.30.6 — 2026-12-09
+
+- **FormTrackCheck.ai Christmas sale: $15.99/month.** Anyone who joins before midnight Eastern on New Year's pays $15.99 a month for as long as they stay (their Stripe subscription keeps that price). `api/_rig.js` holds the sale end and price; checkout charges it (skipping `STRIPE_RIG_PRICE_ID` during the sale) and the welcome email states the price the member actually pays. The homepage buy box, sale strip, free analysis page, terms and lapsed-member page show the sale price until it ends, then go back to $19.99 on their own. The member account card and coach view no longer print a fixed price.
+
 ## 1.30.5 — 2026-12-07
 
 - **Tidier log in.** One column: email, password, then full-width Continue and Create account. "Forgot password?" moved onto the Password label's line, and saved logins no longer turn the email field blue.

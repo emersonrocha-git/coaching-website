@@ -151,7 +151,7 @@
     var first = cur.sub_status === "trialing" && cur.trial_ends_at ? cur.trial_ends_at : null, end = first || cur.period_ends_at;
     var when = end ? (cur.cancel_at_period_end ? "ends " : first ? "first payment " : "renews ") + M.fmtDate(end.slice(0, 10)) : "";
     var btn = h("button", { class: "btn small", type: "button", onclick: async function () {
-      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their $19.99 FormTrackCheck.ai subscription is cancelled now (coaching includes FormTrackCheck.ai). Set up their coaching billing as usual.")) return;
+      if (!confirmDelete("Move " + cur.full_name + " to personalized coaching? Their FormTrackCheck.ai subscription is cancelled now (coaching includes FormTrackCheck.ai). Set up their coaching billing as usual.")) return;
       btn.disabled = true;
       try {
         if (M.base) throw new Error("Not available in the demo.");
@@ -163,7 +163,7 @@
         await loadClients(); cur = clients.find(function (c) { return c.id === cur.id; }) || cur; render();
       } catch (ex) { btn.disabled = false; M.toast(ex.message); }
     } }, "Move to coaching");
-    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "FormTrackCheck.ai" }), " Self-guided member · $19.99/mo · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
+    return h("div", { class: "trial-note" }, h("span", { class: "plan-tag", text: "FormTrackCheck.ai" }), " Self-guided member · " + st + (when ? " · " + when : "") + ". Logs their own training; can't message you. ", btn);
   }
 
   // The changelog is private: /api/changelog sends it only to the signed-in coach.

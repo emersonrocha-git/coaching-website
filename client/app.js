@@ -102,7 +102,7 @@
       h("h1", { text: "No membership on this email yet" }),
       h("p", null, "You're signed in as ", h("b", { text: email }), "."),
       h("p", { class: "muted", text: "Joined FormTrackCheck.ai? Log in with the same email you used at checkout. Coaching client? Ask Emerson to add this email to your profile, then sign in again." }),
-      h("p", { text: "The FormTrackCheck.ai membership is $19.99/month, billed from the day you join until you cancel. Want to see it first? Run one free analysis on a video of your own." }),
+      h("p", { text: "The FormTrackCheck.ai membership is " + (Date.now() < Date.UTC(2027, 0, 1, 5, 0, 0) ? "$15.99/month in the Christmas sale (kept while you stay)" : "$19.99/month") + ", billed from the day you join until you cancel. Want to see it first? Run one free analysis on a video of your own." }),
       h("div", { class: "actions" }, join, h("a", { class: "btn ghost", href: "/rig/try" }, "Try one free analysis"), h("button", { class: "btn ghost", type: "button", onclick: signOut }, "Use a different email")))));
   }
   var unread = 0, openThread = null;
@@ -437,7 +437,7 @@
       note: isRig() ? "Private to you. Emerson can see it for support." : "Only you and Emerson can see this.", onSaved: async function () { await load(); render(); } }));
     var billBtn = h("button", { class: "btn", type: "button", onclick: function () { openBilling(billBtn); } }, "Manage membership");
     if (isRig()) {
-      p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "FormTrackCheck.ai · $19.99/month" }),
+      p.appendChild(h("section", { class: "card" }, h("p", { class: "eyebrow", text: "Membership" }), h("h2", { text: "FormTrackCheck.ai membership" }),
         row("Status", status),
         row(me.cancel_at_period_end ? "Ends on" : first ? "First payment" : "Renews on", fmtLong(first || me.period_ends_at)),
         row("Email", me.email),
@@ -462,7 +462,7 @@
     var bill = h("button", { class: "btn ghost", type: "button", onclick: function () { openBilling(bill); } }, "Billing and receipts");
     clear(root).append(M.topbar("FormTrackCheck.ai", signOut, me.email), h("main", { class: "wrap" }, h("div", { class: "card" },
       h("p", { class: "eyebrow", text: "FormTrackCheck.ai membership" }), h("h1", { text: me.sub_status === "unpaid" || me.sub_status === "past_due" ? "Your payment didn't go through" : "Your membership has ended" }),
-      h("p", { text: "Everything you logged is saved. Restart FormTrackCheck.ai for $19.99/month to pick up where you left off, or apply for personalized coaching, which includes FormTrackCheck.ai." }),
+      h("p", { text: "Everything you logged is saved. Restart FormTrackCheck.ai for " + (Date.now() < Date.UTC(2027, 0, 1, 5, 0, 0) ? "$15.99/month (Christmas sale)" : "$19.99/month") + " to pick up where you left off, or apply for personalized coaching, which includes FormTrackCheck.ai." }),
       h("div", { class: "actions" }, go, bill, h("a", { class: "btn ghost", href: (M.base || "") + "/#programs" }, "Explore Personalized Coaching")))));
   }
 

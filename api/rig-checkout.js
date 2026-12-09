@@ -1,4 +1,4 @@
-// Starts a RIG membership: $19.99/month, billed from the day they join until they cancel.
+// Starts a RIG membership: $19.99/month ($15.99 for anyone joining in the Christmas sale, see _rig.js), billed from the day they join until they cancel.
 // No free trial (the free taste is one FormTrackCheck.ai analysis at /rig/try, see api/rig-demo.js).
 // POST {email, embedded} -> {clientSecret} for Stripe's Embedded Checkout in our own page (embedded: true),
 // or {url} of a Stripe Checkout page. The membership turns on automatically
@@ -16,6 +16,7 @@ module.exports = async (req, res) => {
     if (c && c.plan === "coaching" && c.active) return R.json(res, 409, { error: "FormTrackCheck.ai is already included in your coaching membership. Log in to use it.", login: true });
     if (c && c.plan === "rig" && R.LIVE.includes(c.sub_status)) return R.json(res, 409, { error: "This email already has a FormTrackCheck.ai membership. Log in to use it.", login: true });
 
+    const cents = R.priceNow(), sale = cents !== R.PRICE_CENTS;
     const params = {
       mode: "subscription",
       success_url: R.SITE + "/login/?signup=1",
@@ -23,12 +24,13 @@ module.exports = async (req, res) => {
       client_reference_id: email,
       allow_promotion_codes: "true",
       payment_method_collection: "always",
-      line_items: { 0: process.env.STRIPE_RIG_PRICE_ID
+      // During the sale the price is set here, so a saved STRIPE_RIG_PRICE_ID ($19.99) is skipped.
+      line_items: { 0: process.env.STRIPE_RIG_PRICE_ID && !sale
         ? { price: process.env.STRIPE_RIG_PRICE_ID, quantity: 1 }
-        : { quantity: 1, price_data: { currency: "usd", unit_amount: R.PRICE_CENTS, recurring: { interval: "month" }, product_data: { name: "FormTrackCheck.ai Membership", description: "Self-guided fitness tracking by Emerson Rocha Performance. No coaching included." } } } },
+        : { quantity: 1, price_data: { currency: "usd", unit_amount: cents, recurring: { interval: "month" }, product_data: { name: "FormTrackCheck.ai Membership", description: "Self-guided fitness tracking by Emerson Rocha Performance. No coaching included." } } } },
       subscription_data: { metadata: { product: "rig" }, description: "FormTrackCheck.ai Membership" },
       metadata: { product: "rig" },
-      custom_text: { submit: { message: "You'll be charged $19.99 today and every month until you cancel. Cancel any time in your account; access lasts until the end of the paid month." } },
+      custom_text: { submit: { message: "You'll be charged " + R.usd(cents) + " today and every month until you cancel." + (sale ? " Christmas sale: that price stays for as long as you're a member." : "") + " Cancel any time in your account; access lasts until the end of the paid month." } },
     };
     // Someone who was a member before keeps their Stripe customer (saved card, invoices).
     if (c && c.stripe_customer_id) params.customer = c.stripe_customer_id; else params.customer_email = email;

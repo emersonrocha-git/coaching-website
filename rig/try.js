@@ -221,6 +221,8 @@ function memberStep() {
     h("p", { class: "fine" }, "Not your email? ", h("button", { class: "btn ghost small", type: "button", onclick: () => { store.set(null); emailStep(); } }, "Use a different email"))));
 }
 
+// Christmas sale (same end as api/_rig.js): $15.99/month for anyone joining before midnight Eastern on New Year's.
+const SALE = Date.now() < Date.UTC(2027, 0, 1, 5, 0, 0);
 // FormTrackCheck.ai membership: $19.99/month, billed from the day you join. Email -> Stripe Checkout, as on the homepage.
 function joinCard(email, title) {
   const input = h("input", { id: "join-email", type: "email", autocomplete: "email", inputmode: "email", placeholder: "you@example.com", value: email || "" });
@@ -245,7 +247,8 @@ function joinCard(email, title) {
       h("p", { class: "eyebrow", text: "FormTrackCheck.ai membership" }),
       h("h2", { text: title }),
       h("p", { class: "muted", text: "FormTrackCheck.ai on every video, workout logging, goals and habits, and your progress over time. Self-guided, on phone and desktop." }),
-      h("div", { class: "price" }, h("b", { text: "$19.99" }), h("span", { text: "/ month" })),
+      h("div", { class: "price" }, SALE ? h("s", { class: "was", text: "$19.99" }) : null, h("b", { text: SALE ? "$15.99" : "$19.99" }), h("span", { text: "/ month" })),
+      SALE ? h("p", { class: "sale", text: "Christmas sale: join before New Year's and keep $15.99/month for as long as you stay." }) : null,
       h("p", { class: "fine", text: "Billed monthly from the day you join, until you cancel. Cancel any time from your account and keep access to the end of the month you've paid for." })),
     h("div", { class: "join-copy" }, form,
       h("p", { class: "fine" }, "Payments are processed securely by Stripe. Want a coach instead? ", h("a", { href: "/#programs", text: "See personalized coaching" }), ".")));

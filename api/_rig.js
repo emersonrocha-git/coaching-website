@@ -3,8 +3,13 @@ const crypto = require("crypto");
 
 const SITE = (process.env.SITE_URL || "https://emersonrochaperformance.com").replace(/\/$/, "");
 const FROM = process.env.CONFIRM_FROM || "Emerson Rocha Performance <noreply@emersonrochaperformance.com>";
-// RIG is $19.99/month for everyone, billed from the day they join. There is no free trial.
+// RIG is $19.99/month, billed from the day they join. There is no free trial.
 const PRICE_CENTS = 1999;
+// Christmas sale: anyone who joins before midnight Eastern on New Year's (05:00 UTC, Jan 1 2027)
+// pays $15.99/month for as long as they stay. Their Stripe subscription keeps that price after the sale.
+const SALE_END = Date.UTC(2027, 0, 1, 5, 0, 0), SALE_CENTS = 1599;
+const priceNow = () => (Date.now() < SALE_END ? SALE_CENTS : PRICE_CENTS);
+const usd = (c) => "$" + (c / 100).toFixed(2);
 // Stripe statuses that keep a RIG membership open. "trialing" only appears on old test data.
 const LIVE = ["trialing", "active", "past_due"];
 
@@ -105,4 +110,4 @@ ${button ? `<p style="margin:0 0 16px"><a href="${esc(button[1])}" style="displa
 </div></body></html>`;
 }
 
-module.exports = { SITE, PRICE_CENTS, LIVE, json, readBody, validEmail, stripe, verifyStripe, db, asUser, bearer, email, esc, emailShell, form };
+module.exports = { SITE, PRICE_CENTS, SALE_END, SALE_CENTS, priceNow, usd, LIVE, json, readBody, validEmail, stripe, verifyStripe, db, asUser, bearer, email, esc, emailShell, form };

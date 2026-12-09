@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ER Performance">
 <title>Emerson Rocha Performance + FormTrackCheck.ai</title>
-<meta name="msp-version" content="1.30.5">
+<meta name="msp-version" content="1.30.6">
 <meta name="description" content="Emerson Rocha Performance + FormTrackCheck.ai: 1:1 fitness and mindset coaching with Emerson Rocha, backed by FormTrackCheck.ai, which measures the joint angles on every rep of your videos.">
 <link rel="canonical" href="https://emersonrochaperformance.com/">
 <meta property="og:type" content="website">
@@ -257,6 +257,8 @@ section { padding-block: clamp(64px, 9vw, 112px); }
 .pf-features b { color: var(--ink); font-weight: 600; }
 .rig-buy { display: grid; gap: 18px; padding: clamp(22px, 3vw, 32px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
 .rig-buy .price b { font-size: 3rem; }
+.rig-buy .price s.was { color: var(--muted); font-size: 1.25rem; text-decoration-thickness: 2px; }
+.rig-buy .price s.was[hidden] { display: none; }
 .rig-billing { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
 .rig-alt { font-size: .875rem; color: var(--muted); }
 .rig-alt a { color: var(--ink); }
@@ -560,6 +562,7 @@ footer { border-top-color: var(--line); }
 .cd-big span { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 @media (max-width: 760px) { .sale-card { grid-template-columns: minmax(0, 1fr); } .cd-big div { flex: 1; min-width: 0; } }
 .sale-price { font-family: var(--f-mono); font-size: .8rem; margin-top: -8px; color: var(--ink); }
+.sale-price.rig-sale { margin: 0; }
 .plan .price.on-sale b { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
 </style>
 <script src="/app/loader.js"></script>
@@ -573,7 +576,7 @@ footer { border-top-color: var(--line); }
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10.5l5-3v9l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 </svg>
 
-<a class="sale-strip" href="#programs" data-sale hidden>Christmas sale: <u>25% off your first month of coaching</u> · ends New Year's in <span class="cd" data-cd></span></a>
+<a class="sale-strip" href="#programs" data-sale hidden>Christmas sale: <u>25% off your first month of coaching</u> · FormTrackCheck.ai $15.99/mo · ends New Year's in <span class="cd" data-cd></span></a>
 
 <header class="bar">
   <div class="wrap">
@@ -660,7 +663,8 @@ footer { border-top-color: var(--line); }
           </ul>
         </div>
         <div class="rig-buy" id="rig" data-no-gloss>
-          <div class="price"><b>$19.99</b><span>/ month</span></div>
+          <div class="price"><s class="was" data-sale hidden>$19.99</s><b data-sale-text="$15.99">$19.99</b><span>/ month</span></div>
+          <p class="sale-price rig-sale" data-sale hidden>Christmas sale: join before New Year's and keep $15.99/month for as long as you stay.</p>
           <p class="rig-billing">Billed monthly from the day you join</p>
           <form class="rig-form" id="rig-form" novalidate>
             <label for="rig-email">Email</label>
@@ -668,7 +672,7 @@ footer { border-top-color: var(--line); }
             <button class="btn btn-primary" type="submit">Join FormTrackCheck.ai</button>
             <p class="rig-msg" id="rig-msg" role="status" hidden></p>
           </form>
-          <p class="rig-terms">$19.99/month, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you&rsquo;ve paid for, and partial months aren&rsquo;t refunded. Payments are processed securely by Stripe. See the <a href="/terms">Terms</a>.</p>
+          <p class="rig-terms"><span data-sale hidden>Join before New Year's to lock in $15.99/month. </span>$19.99/month after the sale, billed from the day you join and every month until you cancel. Cancel any time from your account: you keep access until the end of the month you&rsquo;ve paid for, and partial months aren&rsquo;t refunded. Payments are processed securely by Stripe. See the <a href="/terms">Terms</a>.</p>
           <p class="rig-alt">Want a coach to build your plan and review your form? <a href="#programs">Explore personalized coaching</a>. FormTrackCheck.ai is included.</p>
         </div>
       </div>
@@ -1369,7 +1373,8 @@ import { glossObserve } from "./app/glossary.js";
 ["formtrackcheck", "programs", "faq"].forEach((id) => { const el = document.getElementById(id); if (el) glossObserve(el); });
 </script>
 <script>
-// Christmas sale: 25% off the first month of coaching (not FormTrackCheck.ai on its own), until midnight Eastern on
+// Christmas sale: 25% off the first month of coaching, and FormTrackCheck.ai at $15.99/month for anyone who joins
+// (kept while they stay; set in api/_rig.js), until midnight Eastern on
 // New Year's (05:00 UTC on Jan 1, 2027). Everything marked data-sale shows only before then; the countdown ticks each second.
 (function () {
   var END = Date.UTC(2027, 0, 1, 5, 0, 0);
@@ -1378,14 +1383,15 @@ import { glossObserve } from "./app/glossary.js";
   function set(sel, v) { var e = document.querySelector(sel); if (e) e.textContent = v; }
   function tick() {
     var left = END - Date.now();
-    if (left <= 0) { els.forEach(function (e) { e.hidden = true; }); document.querySelectorAll(".price.on-sale").forEach(function (e) { e.classList.remove("on-sale"); }); clearInterval(timer); return; }
+    if (left <= 0) { els.forEach(function (e) { e.hidden = true; }); document.querySelectorAll("[data-sale-text]").forEach(function (e) { if (e.dataset.reg) e.textContent = e.dataset.reg; }); document.querySelectorAll(".price.on-sale").forEach(function (e) { e.classList.remove("on-sale"); }); clearInterval(timer); return; }
     var t = Math.floor(left / 1000), d = Math.floor(t / 86400), h = Math.floor(t / 3600) % 24, m = Math.floor(t / 60) % 60, sec = t % 60;
     document.querySelectorAll("[data-cd]").forEach(function (e) { e.textContent = d + "d " + pad(h) + ":" + pad(m) + ":" + pad(sec); });
     set("[data-cd-d]", d); set("[data-cd-h]", pad(h)); set("[data-cd-m]", pad(m)); set("[data-cd-s]", pad(sec));
   }
   if (END - Date.now() > 0) {
     els.forEach(function (e) { e.hidden = false; });
-    document.querySelectorAll(".sale-price").forEach(function (e) { var p = e.previousElementSibling; if (p && p.classList.contains("price")) p.classList.add("on-sale"); });
+    document.querySelectorAll(".sale-price:not(.rig-sale)").forEach(function (e) { var p = e.previousElementSibling; if (p && p.classList.contains("price")) p.classList.add("on-sale"); });
+    document.querySelectorAll("[data-sale-text]").forEach(function (e) { e.dataset.reg = e.textContent; e.textContent = e.dataset.saleText; });
     tick(); timer = setInterval(tick, 1000);
   }
 })();
